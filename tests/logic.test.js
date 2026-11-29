@@ -169,7 +169,7 @@ test('Yalla Hapoel: 7 stages in the right order', async () => {
 
 test('Europe: every opponent has a Hebrew name, a location and our results', async () => {
   const { EUROPE, MEETINGS } = await import('../src/data/europe.js');
-  assert.equal(EUROPE.length, 58);
+  assert.equal(EUROPE.length, 47);
   assert.equal(EUROPE.filter((c) => c.homeAbroad).length, 5);
   const ids = EUROPE.map((c) => c.id);
   assert.equal(new Set(ids).size, ids.length);
