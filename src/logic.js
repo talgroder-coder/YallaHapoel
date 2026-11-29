@@ -33,10 +33,16 @@ export function pointsAt(distance, start = START_DISTANCE) {
 }
 
 /** Score a guess. Clubs in the same `group` (shared ground) all count as correct. */
-export function scoreGuess(answer, guess, distance, { countryCredit = true, start = START_DISTANCE } = {}) {
+/** The 3-club hint costs half of the points still on offer. */
+export const HINT_FACTOR = 0.5;
+
+export function scoreGuess(answer, guess, distance, { countryCredit = true, start = START_DISTANCE, hint = false } = {}) {
   if (!guess) return { result: 'none', points: 0 };
   const sameClub = guess.id === answer.id || (answer.group && guess.group === answer.group);
-  if (sameClub) return { result: 'correct', points: pointsAt(distance, start) };
+  if (sameClub) {
+    const full = pointsAt(distance, start);
+    return { result: 'correct', points: hint ? Math.round(full * HINT_FACTOR) : full };
+  }
   // Right country only earns points when there is more than one country to choose from.
   if (countryCredit && guess.league === answer.league) return { result: 'country', points: COUNTRY_POINTS };
   return { result: 'wrong', points: 0 };
@@ -130,4 +136,18 @@ export function relativeDirection(headingToStadium, viewHeading) {
   else if (rel < 225) words = 'behind you';
   else words = 'to your left';
   return { rel, words };
+}
+
+/** Hint: the right club plus two others from the same list, never from the same ground. */
+export function hintChoices(answer, clubs, rand = Math.random) {
+  const same = (c) => c.id === answer.id || c.stadium === answer.stadium || (answer.group && c.group === answer.group);
+  const others = pickClubs(clubs.filter((c) => !same(c)), 2, rand);
+  return [answer, ...others];
+}
+
+/** Correct answers in a row at the end of the history (for the celebrations). */
+export function streakOf(history) {
+  let n = 0;
+  for (let i = history.length - 1; i >= 0 && history[i].result === 'correct'; i--) n += 1;
+  return n;
 }

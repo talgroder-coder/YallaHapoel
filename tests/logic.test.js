@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  pointsAt, scoreGuess, trend, heatSegments, pickClubs, parseStreetViewUrl, haversine, COUNTRY_POINTS,
+  pointsAt, scoreGuess, hintChoices, streakOf, trend, heatSegments, pickClubs, parseStreetViewUrl, haversine, COUNTRY_POINTS,
 } from '../src/logic.js';
 import { CLUBS, LEAGUES } from '../src/data/clubs.js';
 
@@ -180,4 +180,30 @@ test('Europe: every opponent has a Hebrew name, a location and our results', asy
     assert.ok(MEETINGS[c.id]?.length, `results for ${c.id}`);
   }
   for (const id of ['chelsea', 'milan', 'home-gsp', 'home-miskolc', 'atalanta']) assert.ok(ids.includes(id), id);
+});
+
+test('hint halves the points still on offer, only for a right answer', () => {
+  const a = club('hapoel-tlv') || CLUBS.find((c) => c.league === 'il');
+  const full = scoreGuess(a, a, 700, { start: 1000 }).points;
+  assert.equal(scoreGuess(a, a, 700, { start: 1000, hint: true }).points, Math.round(full / 2));
+  const wrong = CLUBS.find((c) => c.league === 'il' && c.stadium !== a.stadium);
+  assert.equal(scoreGuess(a, wrong, 700, { start: 1000, hint: true, countryCredit: false }).points, 0);
+});
+
+test('hint keeps 3 clubs: the answer and two from other grounds', () => {
+  const il = CLUBS.filter((c) => c.league === 'il');
+  for (const a of il) {
+    const h = hintChoices(a, il);
+    assert.equal(h.length, 3);
+    assert.equal(h[0].id, a.id);
+    assert.equal(new Set(h.map((c) => c.id)).size, 3);
+    assert.ok(h.slice(1).every((c) => c.stadium !== a.stadium));
+  }
+});
+
+test('streak counts correct answers in a row at the end', () => {
+  const r = (x) => ({ result: x });
+  assert.equal(streakOf([]), 0);
+  assert.equal(streakOf([r('correct'), r('wrong'), r('correct'), r('correct')]), 2);
+  assert.equal(streakOf([r('correct'), r('wrong')]), 0);
 });
