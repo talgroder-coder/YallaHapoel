@@ -808,6 +808,7 @@ function nextStep() {
 function showTier2Intro(next) {
   const look = next.mode === 'look';
   $('#tier2-badge').textContent = t(look ? 'lookBadge' : 'euBadge');
+  show($('#tier2-badge'), !!$('#tier2-badge').textContent);
   $('#tier2-title').textContent = t(look ? 'lookTitle' : 'euTitle');
   $('#tier2-text').innerHTML = t(look ? 'lookText' : 'euText');
   $('#tier2-go').textContent = t(look ? 'lookGo' : 'euGo');
