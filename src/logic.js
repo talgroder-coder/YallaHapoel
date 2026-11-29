@@ -26,21 +26,28 @@ export const MAX_POINTS = 1000;
 export const MIN_POINTS = 100;
 export const COUNTRY_POINTS = 150;
 
-/** Points a correct guess is worth at `distance` metres from the ground. */
-export function pointsAt(distance, start = START_DISTANCE) {
-  const raw = Math.round((MAX_POINTS * distance) / start);
-  return Math.max(MIN_POINTS, Math.min(MAX_POINTS, raw));
+/** Full value of a stage: 1,000 for the 1 km stages (and the one-look stage), 500 for the 500 m stages. */
+export const maxPointsFor = (round) => (stageFor(round).distance === 500 ? 500 : MAX_POINTS);
+
+/**
+ * Points a correct guess is worth at `distance` metres from the ground.
+ * `start` is where THIS round really started, so the first step is always worth the
+ * stage's full value (1,000 or 500), even if the start point is not exactly 1 km / 500 m out.
+ */
+export function pointsAt(distance, start = START_DISTANCE, max = MAX_POINTS) {
+  const raw = Math.round((max * distance) / (start || 1));
+  return Math.max(Math.round(max * (MIN_POINTS / MAX_POINTS)), Math.min(max, raw));
 }
 
 /** Score a guess. Clubs in the same `group` (shared ground) all count as correct. */
 /** The 3-club hint costs half of the points still on offer. */
 export const HINT_FACTOR = 0.5;
 
-export function scoreGuess(answer, guess, distance, { countryCredit = true, start = START_DISTANCE, hint = false } = {}) {
+export function scoreGuess(answer, guess, distance, { countryCredit = true, start = START_DISTANCE, max = MAX_POINTS, hint = false } = {}) {
   if (!guess) return { result: 'none', points: 0 };
   const sameClub = guess.id === answer.id || (answer.group && guess.group === answer.group);
   if (sameClub) {
-    const full = pointsAt(distance, start);
+    const full = pointsAt(distance, start, max);
     return { result: 'correct', points: hint ? Math.round(full * HINT_FACTOR) : full };
   }
   // Right country only earns points when there is more than one country to choose from.

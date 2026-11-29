@@ -7,7 +7,7 @@ import { STADIUM_INFO } from './data/stadiums.js';
 import { flagSvg } from './flags.js';
 import {
   ROUNDS, ARRIVED_DISTANCE, HINT_AFTER_COLD, pointsAt, scoreGuess, trend, heatSegments, pickClubs,
-  tierFor, startDistanceFor, stageFor, hintChoices, streakOf,
+  tierFor, startDistanceFor, stageFor, hintChoices, streakOf, maxPointsFor,
   nextColdStreak, relativeDirection,
 } from './logic.js';
 import { celebrate, stopCelebration } from './celebrate.js';
@@ -171,7 +171,7 @@ function renderTeams(leagueId) {
 
 // ---------- the 3-club hint ----------
 function hintPoints() {
-  const now = pointsAt(game.look ? game.startDist : game.distance, game.startDist);
+  const now = pointsAt(game.distance, game.startActual, game.maxPts);
   return { now, half: Math.round(now / 2) };
 }
 function renderHint3() {
@@ -250,7 +250,7 @@ function renderScorebug() {
 
 function updateHud() {
   renderScorebug();
-  $('#worth-chip').textContent = t('guessNow', { n: num(pointsAt(game.distance, game.startDist)) });
+  $('#worth-chip').textContent = t('guessNow', { n: num(pointsAt(game.distance, game.startActual, game.maxPts)) });
   $('#distance').textContent = game.look ? t('lookLabel') : t('fromStadium', { km: km(game.distance) });
   $('#walked').textContent = t('walked', { km: km(game.walked) });
   renderSegments(heatSegments(game.distance, (game.startDist || 1000) * 1.25));
@@ -387,6 +387,9 @@ async function startRound() {
     distance: stage.mode === 'look' ? startDist : google.maps.geometry.spherical.computeDistanceBetween(prepared.start.position, prepared.stadium),
     over: false,
   });
+  // Points are measured from where this round really started: the first step is always full value.
+  game.startActual = game.distance;
+  game.maxPts = maxPointsFor(game.round);
   renderLeagues();
   setPanelOpen(false);
   setTrend('same');
@@ -417,7 +420,7 @@ function endRound(guess, reason) {
   setPanelOpen(false);
   const { result, points } = reason === 'arrived'
     ? { result: 'arrived', points: 0 }
-    : scoreGuess(game.club, guess, game.distance, { countryCredit: !SINGLE_LEAGUE, start: game.startDist, hint: game.hint3 });
+    : scoreGuess(game.club, guess, game.distance, { countryCredit: !SINGLE_LEAGUE, start: game.startActual, max: game.maxPts, hint: game.hint3 });
   game.total += points;
   if (result === 'correct') game.correct += 1;
   game.history.push({ club: game.club, guess, result, points, distance: game.distance, walked: game.walked, hint: game.hint3 });

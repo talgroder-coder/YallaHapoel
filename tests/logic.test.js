@@ -207,3 +207,15 @@ test('streak counts correct answers in a row at the end', () => {
   assert.equal(streakOf([r('correct'), r('wrong'), r('correct'), r('correct')]), 2);
   assert.equal(streakOf([r('correct'), r('wrong')]), 0);
 });
+
+test('every stage starts at full value: 1,000 for 1 km, 500 for 500 m', async () => {
+  const { maxPointsFor } = await import('../src/logic.js');
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map(maxPointsFor), [1000, 1000, 500, 500, 1000, 1000, 1000]);
+  // start point 930 m out: still 1,000 at the start, half way = 500
+  assert.equal(pointsAt(930, 930, 1000), 1000);
+  assert.equal(pointsAt(465, 930, 1000), 500);
+  // 500 m stage that starts 470 m out
+  assert.equal(pointsAt(470, 470, 500), 500);
+  assert.equal(pointsAt(235, 470, 500), 250);
+  assert.equal(pointsAt(5, 470, 500), 50);
+});
