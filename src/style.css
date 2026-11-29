@@ -557,3 +557,9 @@ h1, h2, h3 { font-family: var(--cond); margin: 0; }
 #home.drive .lead b { color: #FFFFFF; background: var(--orange); padding: 0 6px; border-radius: 4px; text-shadow: none; }
 #home.drive .lead b { white-space: nowrap; }
 .drive-phone .freshener { display: none; }
+
+/* score dots: V green, X red */
+.sb-dot.ok, .summary-dots .sb-dot.ok { background: #1E9E4A; color: #FFFFFF; }
+.sb-dot.miss, .summary-dots .sb-dot.miss { background: #E2001A; color: #FFFFFF; }
+/* Hapoel's "home" grounds abroad: picked = red frame, text stays black */
+.team-btn.home-abroad.selected { background: #FFD9DD; border: 2px solid var(--orange); color: var(--black); font-weight: 800; }
