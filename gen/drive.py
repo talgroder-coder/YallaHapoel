@@ -160,6 +160,11 @@ def scene(view_box='0 0 1600 1000', cls='drive-art', align='xMidYMax slice', sca
     <rect x="1340" y="357" width="100" height="75"/><rect x="1460" y="337" width="50" height="95"/>
   </g>
   <g fill="#C3D0DE">{''.join(f'<rect x="{x}" y="{y}" width="5" height="6"/>' for x,y in [(92,364),(110,374),(170,345),(182,365),(372,352),(390,368),(1192,360),(1215,372),(1282,340),(1292,360),(1350,368),(1470,350),(1488,372)])}</g>
+  <!-- graffiti on the grey building -->
+  <g class="graffiti" transform="translate(1215 398) rotate(-6)" font-family="'Permanent Marker', 'Comic Sans MS', 'Arial Black', sans-serif">
+    <text x="0" y="0" text-anchor="middle" font-size="26" font-weight="900" font-style="italic" fill="#111" letter-spacing="1">HTA</text>
+    <path d="M-17 3 l0 7 M-4 4 l0 11 M11 3 l0 6 M19 2 l0 9" stroke="#111" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
   <g class="stadium-far">
     <path d="M840 420 Q840 386 905 384 Q970 386 970 420 Z" fill="#D9DEE5"/>
     <path d="M846 396 Q905 380 964 396" stroke="#E2001A" stroke-width="5" fill="none"/>
