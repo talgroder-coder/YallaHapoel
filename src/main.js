@@ -16,7 +16,7 @@ import {
   t, num, km, clubName, countryName, leagueName, getLang, setLang, initialLang,
 } from './i18n.js';
 import {
-  leaderboardOn, submitScore, fetchTop, rankFor, savedNickname, cleanNickname, playerId, submitSuggestion,
+  leaderboardOn, submitScore, startGame, fetchTop, rankFor, savedNickname, cleanNickname, playerId, submitSuggestion,
 } from './leaderboard.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -692,6 +692,7 @@ async function newGame() {
   const pool = (id) => { setPool(id); return pickClubs(CLUBS.filter((c) => !c.noStart), CLUBS.length); };
   const clubs2 = pool('eu');
   Object.assign(game, { clubs: pool('il'), clubs2, round: 0, total: 0, correct: 0, history: [] });
+  startGame(); // server ticket for this game's score
   lastScore = { correct: 0, total: 0 };
   await startRound();
 }

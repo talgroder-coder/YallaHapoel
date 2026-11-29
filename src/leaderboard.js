@@ -58,7 +58,34 @@ export function periodStart(period, now = new Date()) {
 // yet, save and read without it instead of failing.
 let hasClubColumn = true;
 
+// A one-time game ticket from the server (start_hapoel_game). Scores are only accepted with one.
+let gameTicket = null;
+export async function startGame() {
+  gameTicket = null;
+  if (!leaderboardOn()) return;
+  try {
+    const res = await fetch(`${URL_}/rest/v1/rpc/start_hapoel_game`, {
+      method: 'POST',
+      headers: headers({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ p_player: playerId() }),
+    });
+    if (res.ok) gameTicket = await res.json();
+  } catch { /* offline: the score just won't be saved */ }
+}
+
 export async function submitScore({ nickname, points, correct, rounds, league, fanClub }) {
+  const nick0 = cleanNickname(nickname);
+  if (nick0 && gameTicket) {
+    const res = await fetch(`${URL_}/rest/v1/rpc/submit_hapoel_score`, {
+      method: 'POST',
+      headers: headers({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ p_game: gameTicket, p_nickname: nick0, p_points: points, p_correct: correct, p_rounds: rounds }),
+    });
+    gameTicket = null;
+    try { localStorage.setItem(NICK, nick0); } catch { /* private mode */ }
+    if (res.ok) return;
+    throw new Error(`save ${res.status}`);
+  }
   const nick = cleanNickname(nickname);
   if (!nick) throw new Error('nickname');
   try { localStorage.setItem(NICK, nick); } catch { /* private mode */ }
