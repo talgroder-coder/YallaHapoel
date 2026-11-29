@@ -54,27 +54,38 @@ export function periodStart(period, now = new Date()) {
   return null;
 }
 
-export async function submitScore({ nickname, points, correct, rounds, league }) {
+// The fan_club column is newer than the table: if the database doesn't have it
+// yet, save and read without it instead of failing.
+let hasClubColumn = true;
+
+export async function submitScore({ nickname, points, correct, rounds, league, fanClub }) {
   const nick = cleanNickname(nickname);
   if (!nick) throw new Error('nickname');
   try { localStorage.setItem(NICK, nick); } catch { /* private mode */ }
-  const res = await fetch(`${URL_}/rest/v1/hapoel_scores`, {
+  const row = { player_id: playerId(), nickname: nick, points, correct, rounds, league };
+  const post = (body) => fetch(`${URL_}/rest/v1/hapoel_scores`, {
     method: 'POST',
     headers: headers({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
-    body: JSON.stringify({ player_id: playerId(), nickname: nick, points, correct, rounds, league }),
+    body: JSON.stringify(body),
   });
+  let res = await post(hasClubColumn && fanClub ? { ...row, fan_club: String(fanClub).slice(0, 30) } : row);
+  if (!res.ok && hasClubColumn && fanClub && res.status === 400) { hasClubColumn = false; res = await post(row); }
   if (!res.ok) throw new Error(`save ${res.status}`);
 }
 
 export async function fetchTop(period, limit = 20) {
   const since = periodStart(period);
-  const q = new URLSearchParams({
-    select: 'nickname,points,correct,rounds,created_at,player_id',
-    order: 'points.desc,created_at.asc',
-    limit: String(limit),
-  });
-  if (since) q.append('created_at', `gte.${since}`);
-  const res = await fetch(`${URL_}/rest/v1/hapoel_scores?${q}`, { headers: headers() });
+  const load = (withClub) => {
+    const q = new URLSearchParams({
+      select: `nickname,points,correct,rounds,created_at,player_id${withClub ? ',fan_club' : ''}`,
+      order: 'points.desc,created_at.asc',
+      limit: String(limit),
+    });
+    if (since) q.append('created_at', `gte.${since}`);
+    return fetch(`${URL_}/rest/v1/hapoel_scores?${q}`, { headers: headers() });
+  };
+  let res = await load(hasClubColumn);
+  if (!res.ok && hasClubColumn && res.status === 400) { hasClubColumn = false; res = await load(false); }
   if (!res.ok) throw new Error(`load ${res.status}`);
   return res.json();
 }

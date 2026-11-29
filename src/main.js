@@ -510,15 +510,54 @@ function showSummary() {
   $('#summary-sub').textContent = t('summarySub', { c: game.correct, n: game.history.length || ROUNDS });
   $('#summary-dots').innerHTML = game.history.map((h) =>
     (h.result === 'correct' ? `<i class="sb-dot ok">${CHECK}</i>` : `<i class="sb-dot miss">${CROSS}</i>`)).join('');
-  $('#summary-list').innerHTML = game.history.map((h) => `
-    <li><b>${clubName(h.club)}</b><span>${t(SUM_KEY[h.result] || 'sumWrong')} · ${t('kmOut', { km: km(h.distance) })}</span><em>+${num(h.points)}</em></li>`).join('');
   resetSaveForm();
   show($('#summary'), true);
+  if (leaderboardOn() && fan?.name) autoSave();
+  else renderTop5();
+}
+
+// ---------- full time: the top 5 Reds ----------
+async function renderTop5() {
+  const box = $('#top5');
+  if (!leaderboardOn()) return show(box, false);
+  show(box, true);
+  const list = $('#top5-list');
+  list.innerHTML = `<li class="top5-msg">${t('boardLoading')}</li>`;
+  let rows;
+  try { rows = await fetchTop('all', 5); } catch { list.innerHTML = `<li class="top5-msg">${t('boardError')}</li>`; return; }
+  if (!rows.length) { list.innerHTML = `<li class="top5-msg">${t('boardEmpty')}</li>`; return; }
+  const me = playerId();
+  list.innerHTML = rows.map((r, i) => {
+    const mine = r.player_id === me && game.saved && r.points === game.total;
+    return `<li class="${mine ? 'me' : ''}"><i>${i + 1}</i><b>${escapeHtml(r.nickname)}</b><span class="top5-club"></span><em>${num(r.points)}</em></li>`;
+  }).join('');
+}
+function escapeHtml(x) {
+  return String(x).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+async function autoSave() {
+  $('#nick-input').value = fan.name;
+  show($('#save-form'), false);
+  const status = $('#auto-status');
+  status.textContent = t('saving');
+  try {
+    await submitScore({ nickname: fan.name, points: game.total, correct: game.correct, rounds: game.history.length, league: countriesCode() });
+    game.saved = true;
+    let rank = null;
+    try { rank = await rankFor(game.total, 'all'); } catch { rank = null; }
+    status.textContent = rank ? t('savedAll', { rank: num(rank) }) : t('savedNoRank');
+  } catch {
+    status.textContent = '';
+    show($('#save-form'), true);
+  }
+  renderTop5();
 }
 
 // ---------- shared leaderboard ----------
 function resetSaveForm() {
   if (!leaderboardOn()) return;
+  show($('#save-form'), true);
+  $('#auto-status').textContent = '';
   game.saved = false;
   $('#nick-input').value = savedNickname();
   $('#nick-input').disabled = false;
@@ -546,6 +585,7 @@ async function saveScore(e) {
       nickname, points: game.total, correct: game.correct, rounds: game.history.length, league: countriesCode(),
     });
     game.saved = true;
+    renderTop5();
     $('#nick-input').disabled = true;
     let rank = null;
     try { rank = await rankFor(game.total, 'today'); } catch { rank = null; }

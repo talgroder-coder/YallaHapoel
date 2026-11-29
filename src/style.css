@@ -472,3 +472,22 @@ h1, h2, h3 { font-family: var(--cond); margin: 0; }
   .pov .lead { display: none; }
   .team-grid.euro { max-height: 30vh; }
 }
+
+.top5 { width: 100%; text-align: start; }
+.top5 h3 { font-family: var(--cond); font-weight: 800; font-size: 22px; margin: 4px 0 8px; text-transform: uppercase; letter-spacing: 0.04em; }
+.top5 ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.top5 li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; background: var(--off); border-radius: 10px; padding: 8px 12px; font-size: 17px; }
+.top5 li i { font-style: normal; font-family: var(--cond); font-weight: 800; font-size: 20px; color: var(--orange-2); text-align: center; }
+.top5 li b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top5-club { display: inline-flex; align-items: center; gap: 6px; color: #555; font-size: 15px; white-space: nowrap; max-width: 46vw; overflow: hidden; }
+.top5-club span { overflow: hidden; text-overflow: ellipsis; }
+.top5-club .flag { border-radius: 2px; flex: none; }
+.top5 li em { font-style: normal; font-family: var(--cond); font-weight: 800; font-size: 20px; }
+.top5 li.me { background: var(--orange); color: var(--black); }
+.top5 li.me i, .top5 li.me .top5-club { color: var(--black); }
+.top5 li.top5-msg { display: block; text-align: center; color: #666; }
+
+.top5 li.me, .top5 li.me i { color: var(--white); }
+@media (max-width: 900px) {
+  .summary-card .hero-actions .btn { flex: 1 1 100%; }
+}

@@ -157,6 +157,8 @@ const STRINGS = {
     saveScore: 'Save my score',
     saving: 'Saving…',
     saved: 'Saved! You’re #{rank} today.',
+    savedAll: 'Saved! You’re #{rank} of all time.',
+    top5Title: 'Top 5',
     savedNoRank: 'Saved!',
     saveError: 'Couldn’t save right now. Try again.',
     nickNeeded: 'Type a name first.',
@@ -169,6 +171,8 @@ const STRINGS = {
   },
 
   he: {
+    savedAll: 'נשמר! אתה במקום {rank} בכל הזמנים.',
+    top5Title: 'טופ 5 של האדומים',
     lookLabel: 'תצפית · בלי לזוז',
     loadingLook: 'עוצרים ליד מגרש באירופה… מחפשים זווית טובה',
     euBadge: 'טסים לאירופה',
