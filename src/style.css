@@ -545,3 +545,11 @@ h1, h2, h3 { font-family: var(--cond); margin: 0; }
 .fan-pill { min-width: 140px; justify-content: space-between; }
 #home.drive h1, #home.drive .pub-eyebrow, #home.drive .brand { text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6), 0 1px 2px rgba(0, 0, 0, 0.5); }
 #home.drive .pub-eyebrow { background: rgba(10, 10, 12, 0.6); align-self: flex-start; padding: 4px 12px; border-radius: 999px; text-shadow: none; }
+
+/* how to play: goal → idea → details */
+#howto .how-goal { margin: 0; background: var(--black); color: var(--white); border-radius: 10px; padding: 10px 14px; font-size: 18px; }
+.how-goal b { color: #FF4D5E; }
+.how-sub { font-size: 24px; margin: 6px 0 0; color: var(--orange-2); }
+.how-text { margin: 0; line-height: 1.5; color: #2B2B2B; }
+#howto .modal-card { max-height: calc(100dvh - 32px); overflow-y: auto; }
+#howto .rules { list-style: disc; }
