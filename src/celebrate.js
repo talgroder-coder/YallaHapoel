@@ -466,17 +466,17 @@ function banner(text, at = 0.15) {
 
 // ---------- the seven scenes ----------
 const SCENES = {
-  1() { length = 4.2; confetti(170); confetti(90, false); },
-  2() {
+  2() { length = 4.2; confetti(170); confetti(90, false); },
+  3() {
     length = 5.2;
     emitters.push({ type: 'bottomSmoke', from: 0, to: 3.2, rate: 34, size: 1, speed: 1 });
   },
-  3() {
+  4() {
     length = 5.6;
     emitters.push({ type: 'bottomSmoke', from: 0, to: 3.6, rate: 22, size: 0.9, speed: 0.9 });
     [0.18, 0.42, 0.62, 0.84].forEach((k, i) => flare(W * k, { from: 0.15 + i * 0.2, to: 4.2 }));
   },
-  4() {
+  5() {
     length = 5.6;
     tint = 'rgba(120,0,14,0.18)';
     const n = W < 600 ? 34 : 56;
@@ -484,7 +484,7 @@ const SCENES = {
     confetti(80);
     later(1.2, () => confetti(80));
   },
-  5() { length = 5.2; ultraScene(); },
+  1() { length = 5.2; ultraScene(); },
   6() {
     length = 6.6;
     tint = 'rgba(80,0,10,0.15)';
@@ -500,7 +500,8 @@ const SCENES = {
   },
 };
 
-const BANNERS = { 2: '2 ברצף!', 3: '3 ברצף! 🔥', 4: '4 ברצף! משוגעים!', 6: '6 ברצף! 🔥🔥', 7: '7 מתוך 7! אלופים!' };
+// streak → scene: 1 masked ultra · 2 confetti · 3 smoke · 4 smoke + flares · 5 shirtless fans · 6 massive smoke + flares · 7 fireworks
+const BANNERS = { 2: '2 ברצף!', 3: '3 ברצף! 🔥', 4: '4 ברצף! טירוף!', 5: '5 ברצף! משוגעים!', 6: '6 ברצף! 🔥🔥', 7: '7 מתוך 7! אלופים!' };
 
 /** Play the scene for `streak` correct answers in a row (1–7). */
 export function celebrate(streak) {
@@ -508,7 +509,7 @@ export function celebrate(streak) {
   const level = Math.max(1, Math.min(7, streak));
   if (!SCENES[level]) return;
   layer = document.createElement('div');
-  layer.className = `celebrate cel-${level}`;
+  layer.className = `celebrate cel-${level}${level === 1 ? ' cel-ultra' : ''}`;
   layer.setAttribute('aria-hidden', 'true');
   canvas = document.createElement('canvas');
   layer.appendChild(canvas);
@@ -526,7 +527,6 @@ export function celebrate(streak) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced) { length = 2.4; confetti(40); } else SCENES[level]();
   if (BANNERS[level]) banner(BANNERS[level]);
-  if (level === 5) banner('5 ברצף!', 4.3);
   raf = requestAnimationFrame(frame);
 }
 

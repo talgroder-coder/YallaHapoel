@@ -199,7 +199,7 @@ def scene(view_box='0 0 1600 1000', cls='drive-art', align='xMidYMax slice', sca
       <g transform="skewX(-8)">{stripes}<rect x="0" y="0" width="760" height="60" fill="url(#scarfshade)"/>
       <rect x="190" y="8" width="380" height="44" fill="#E2001A"/>
       <text x="380" y="42" text-anchor="middle" font-family="Heebo, Arial" font-weight="800" font-size="32" fill="#FFFFFF">הפועל תל אביב</text>
-      {fringe}</g>
+      </g>
     </g>
   </g>
   <g class="dash-glow"><rect x="1080" y="880" width="160" height="28" rx="6" fill="#120607"/><text x="1160" y="900" text-anchor="middle" font-family="Heebo, Arial" font-weight="700" font-size="16" fill="#FF5A5A">⚽ 90:00</text></g>

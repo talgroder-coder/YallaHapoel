@@ -527,7 +527,7 @@ h1, h2, h3 { font-family: var(--cond); margin: 0; }
 @keyframes cel-flash { from { opacity: 1; } to { opacity: 0; } }
 .cel-black { position: absolute; inset: 0; background: #000; animation: cel-black 2s ease-in forwards; }
 @keyframes cel-black { 0%, 50% { opacity: 1; } 100% { opacity: 0; } }
-.cel-5 .cel-banner { z-index: 2; }
+.cel-ultra .cel-banner { z-index: 2; }
 
 /* ---------- 3-club hint ---------- */
 .hint3-btn { width: 100%; margin-bottom: 8px; background: var(--black); color: var(--white); border: 2px solid var(--orange); border-radius: 8px; min-height: 44px; font-family: var(--cond); font-weight: 700; font-size: 20px; display: flex; align-items: center; justify-content: center; gap: 8px; }
