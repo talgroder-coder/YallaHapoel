@@ -328,8 +328,7 @@ function onMove() {
 // Stage 6: a street spot 120–250 m from a European ground, from a random side, facing it.
 async function prepareLook(club) {
   const stadium = await stadiumLocation(google, club);
-  const view = await findStadiumView(google, stadium, { dists: [200, 230, 180, 260], offset: Math.floor(Math.random() * 360), needLinks: false, band: [170, 290], radius: 60 })
-    || await findStadiumView(google, stadium, { dists: [200, 260], offset: Math.floor(Math.random() * 360), needLinks: false });
+  const view = await findStadiumView(google, stadium, { dists: [130, 200, 260], offset: Math.floor(Math.random() * 360), needLinks: false });
   if (!view) return null;
   return { club, stadium, start: { pano: view.pano, heading: view.heading, pitch: 8, position: view.position } };
 }
