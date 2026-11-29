@@ -177,7 +177,8 @@ export function handpickedStart(google, entry) {
  * Tries points around the ground on 8 bearings and takes the first Google
  * street panorama it finds. Returns { pano, heading } or null.
  */
-export async function findStadiumView(google, stadium, { dists = [180, 300], offset = 0, needLinks = true } = {}) {
+// band: [min, max] metres from the centre the camera must stand (≈100 m from the stands for stage 6).
+export async function findStadiumView(google, stadium, { dists = [180, 300], offset = 0, needLinks = true, band = null, radius = 120 } = {}) {
   const sv = new google.maps.StreetViewService();
   const { computeOffset, computeHeading } = google.maps.geometry.spherical;
   const SVS = google.maps.StreetViewSource || {};
@@ -188,12 +189,16 @@ export async function findStadiumView(google, stadium, { dists = [180, 300], off
       try {
         const { data } = await sv.getPanorama({
           location: computeOffset(stadium, dist, b),
-          radius: 120,
+          radius,
           preference: google.maps.StreetViewPreference.NEAREST,
           ...sourceOptions,
         });
         const pos = data?.location?.latLng;
         if (!pos || (needLinks && !isWalkableStreet(data))) continue;
+        if (band) {
+          const d = google.maps.geometry.spherical.computeDistanceBetween(pos, stadium);
+          if (d < band[0] || d > band[1]) continue;
+        }
         return { pano: data.location.pano, heading: computeHeading(pos, stadium), position: pos };
       } catch {
         // nothing on this side: try the next bearing

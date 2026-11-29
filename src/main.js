@@ -328,7 +328,8 @@ function onMove() {
 // Stage 6: a street spot 120–250 m from a European ground, from a random side, facing it.
 async function prepareLook(club) {
   const stadium = await stadiumLocation(google, club);
-  const view = await findStadiumView(google, stadium, { dists: [130, 200, 260], offset: Math.floor(Math.random() * 360), needLinks: false });
+  const view = await findStadiumView(google, stadium, { dists: [200, 230, 180, 260], offset: Math.floor(Math.random() * 360), needLinks: false, band: [170, 290], radius: 60 })
+    || await findStadiumView(google, stadium, { dists: [200, 260], offset: Math.floor(Math.random() * 360), needLinks: false });
   if (!view) return null;
   return { club, stadium, start: { pano: view.pano, heading: view.heading, pitch: 8, position: view.position } };
 }
@@ -347,6 +348,7 @@ async function startRound() {
   game.over = true;
   show($('#result'), false);
   show($('#loading'), true);
+  const shownAt = performance.now();
 
   const stage = stageFor(game.round);
   const tier = tierFor(game.round);
@@ -390,6 +392,11 @@ async function startRound() {
   setPanelOpen(false);
   setTrend('same');
   updateHud();
+
+  // Keep the stage text up long enough to read it (longer text, longer wait).
+  const readMs = Math.max(3200, 1400 + $('#loading-text').textContent.length * 55);
+  const wait = readMs - (performance.now() - shownAt);
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
 
   const p = ensurePanorama();
   // Stage 6: one fixed look – no arrows, no clicking to move.

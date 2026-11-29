@@ -41,7 +41,7 @@ def scarf(side, delay):
     # an arm out of the side window; the scarf streams BACK in the wind (toward us, behind the car):
     # a wavy ribbon that ripples along its length, getting wider as it comes closer, tassels at the end
     sx = 1 if side == 'r' else -1
-    fx, fy = 126 * sx, -30
+    fx, fy = 112 * sx, -32
     def wave(ph):
         import math
         pts = []
@@ -71,7 +71,9 @@ def scarf(side, delay):
     x8, y8, _ = frames[0][0][8]
     tassels = (f'<g><path d="M{x8-8:.1f} {y8+6:.1f} l-2 9 M{x8:.1f} {y8+8:.1f} l0 10 M{x8+8:.1f} {y8+6:.1f} l2 9" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>'
                f'<animateTransform attributeName="transform" type="translate" values="{";".join(f"{float(v)-x8:.1f} 0" for v in ex.split(";"))}" dur="{dur}" repeatCount="indefinite"/></g>')
-    return (f'<path d="M{100*sx} -30 L{fx} {fy}" stroke="#E0AC82" stroke-width="10" stroke-linecap="round"/>'
+    # the arm comes out of the side window (glass edge ≈ x 64 at this height) and rests on the door
+    return (f'<path d="M{62*sx} -33 Q{80*sx} -38 {fx} {fy}" stroke="#E0AC82" stroke-width="10" fill="none" stroke-linecap="round"/>'
+            f'<path d="M{60*sx} -27 L{74*sx} -27" stroke="#141418" stroke-width="3" stroke-linecap="round" opacity="0.5"/>'
             f'{ribbon("#E2001A")}{bands}{tassels}<circle cx="{fx}" cy="{fy}" r="8" fill="#E0AC82"/>')
 
 
