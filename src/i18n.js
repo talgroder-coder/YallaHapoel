@@ -178,6 +178,8 @@ const STRINGS = {
   },
 
   he: {
+    suggestTitleMid: 'שני שלבים מאחוריך! יש רעיון בשבילנו?',
+    suggestTitleEnd: 'הגענו לסוף הדרך! מה להוסיף למשחק?',
     guidePointsTitle: 'איך מקבלים נקודות',
     guideSkip: 'דלג',
     guideWalkStage: 'שלבים 1–3',

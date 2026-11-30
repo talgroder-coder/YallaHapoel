@@ -968,7 +968,7 @@ let afterSuggest = null;
 function openSuggest(stage, then) {
   suggestStage = stage;
   afterSuggest = then;
-  $('#suggest-title').textContent = t(stage === 1 ? 'suggestTitle1' : stage === 3 ? 'suggestTitle3' : 'suggestTitle5');
+  $('#suggest-title').textContent = t(stage === ROUNDS ? 'suggestTitleEnd' : 'suggestTitleMid');
   $('#suggest-text').value = '';
   $('#suggest-send').disabled = false;
   openModal('#suggest');
