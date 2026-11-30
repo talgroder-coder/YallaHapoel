@@ -65,9 +65,9 @@ begin
     raise exception 'busy' using errcode = '22023';
   end if;
   update hapoel_games set used_at = now() where id = g.id;
-  -- the table's own checks still apply (0–7000 points, ≤1000 per right answer, etc.)
+  -- the table's own checks still apply (0–10,000 points, ≤1000 per right answer, etc.)
   insert into hapoel_scores (player_id, nickname, points, correct, rounds, league)
-  values (g.player_id, nick, p_points, p_correct, coalesce(p_rounds, 7), 'hapoel');
+  values (g.player_id, nick, p_points, p_correct, coalesce(p_rounds, 10), 'hapoel');
 end;
 $$;
 

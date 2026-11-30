@@ -486,10 +486,11 @@ const SCENES = {
   },
   1() { length = 5.2; ultraScene(); },
   6() {
-    length = 7;
-    tint = 'rgba(0,0,0,0.55)';
-    for (let i = 0; i < 16; i++) rocket(i * 0.32 + rnd(0, 0.2));
-    confetti(60);
+    length = 6.6;
+    tint = 'rgba(80,0,10,0.15)';
+    emitters.push({ type: 'bottomSmoke', from: 0, to: 4.8, rate: 55, size: 1.25, speed: 1.1, sides: true });
+    const n = W < 600 ? 6 : 10;
+    for (let i = 0; i < n; i++) flare(W * ((i + 0.5) / n) + rnd(-20, 20), { from: rnd(0, 0.9), to: rnd(4.6, 5.4), reach: rnd(0.15, 0.5) });
   },
   7() {
     length = 7;
@@ -499,7 +500,7 @@ const SCENES = {
   },
 };
 
-// streak → scene: 1 masked ultra · 2 confetti · 3 smoke · 4 smoke + flares · 5 shirtless fans · 6 (a perfect game) fireworks
+// streak → scene: 1 masked ultra · 2 confetti · 3 smoke · 4 smoke + flares · 5 shirtless fans · 6 massive smoke + flares · 7–10 fireworks
 const BANNERS = { 2: '2 ברצף!', 3: '3 ברצף! 🔥', 4: '4 ברצף! טירוף!', 5: '5 ברצף! משוגעים!', 6: '6 ברצף! 🔥🔥', 7: '7 ברצף! 🔥🔥🔥', 8: '8 ברצף! מטורף!', 9: '9 ברצף! עוד אחד!', 10: '10 מתוך 10! אלופים!' };
 
 /** Play the scene for `streak` correct answers in a row (1–7). */

@@ -192,8 +192,8 @@ export const CLUBS = [
   c('il', 'tiberias', 'Ironi Tiberias', 'Barel Stadium', 'Nof HaGalil', 32.6899, 35.3111),
   c('il', 'hapoel-pt', 'Hapoel Petah Tikva', 'HaMoshava Stadium', 'Petah Tikva', 32.1042, 34.8651, { group: 'hamoshava' }),
   c('il', 'maccabi-pt', 'Maccabi Petah Tikva', 'HaMoshava Stadium', 'Petah Tikva', 32.1042, 34.8651, { group: 'hamoshava' }),
-  // Hapoel Ramat Gan host in Rehovot until Ramat Gan Stadium meets top-flight standards.
-  c('il', 'hapoel-rg', 'Hapoel Ramat Gan', 'Rehovot Stadium', 'Rehovot', 31.9153, 34.8125),
+  // Hapoel Ramat Gan: Ramat Gan Stadium (OSM 'אצטדיון רמת גן').
+  c('il', 'hapoel-rg', 'Hapoel Ramat Gan', 'Ramat Gan Stadium', 'Ramat Gan', 32.1003, 34.8244),
 
 
   // ===== Second divisions (rounds 4 and 5) =====
