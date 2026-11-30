@@ -9,9 +9,21 @@ import {
   ROUNDS, ARRIVED_DISTANCE, HINT_AFTER_COLD, pointsAt, scoreGuess, trend, heatSegments, pickClubs,
   tierFor, startDistanceFor, stageFor, hintChoices, streakOf, maxPointsFor, skyPoints, SKY_SECONDS, SKY_OPTIONS, quizPoints, speedPoints,
   nextColdStreak, relativeDirection,
+  drawQuestions,
 } from './logic.js';
 import { celebrate, stopCelebration } from './celebrate.js';
-import { QUESTIONS, SPEED } from './data/questions.js';
+import { BANK, SPEED_BANK } from './data/bank.js';
+
+const SPEED_SECONDS = 15;
+const SEEN_STORE = 'hapoel-seen-questions';
+
+function drawForGame() {
+  let seen = [];
+  try { seen = JSON.parse(localStorage.getItem(SEEN_STORE) || '[]'); } catch { /* fresh start */ }
+  const draw = drawQuestions(BANK, SPEED_BANK, seen);
+  try { localStorage.setItem(SEEN_STORE, JSON.stringify(draw.seen)); } catch { /* private mode */ }
+  return draw;
+}
 import { GUIDES } from './data/guides.js';
 import { loadGoogleMaps, stadiumLocation, findStart, handpickedStart, findStadiumView } from './maps.js';
 import {
@@ -359,7 +371,7 @@ async function startRound() {
     show($('#sky'), false);
     Object.assign(game, { club: null, sky: false, look: false, hint3: false, hintIds: null });
     renderScorebug();
-    return stage.mode === 'quiz' ? startQuiz(QUESTIONS[stage.q]) : startSpeed();
+    return stage.mode === 'quiz' ? startQuiz(game.qs.questions[stage.q]) : startSpeed();
   }
   const tier = tierFor(game.round);
   const startDist = startDistanceFor(game.round);
@@ -565,20 +577,20 @@ function startSpeed() {
   show($('#quiz-next'), false);
   show($('#bonus'), true);
   const showStatement = () => {
-    const st = SPEED.statements[i];
+    const st = game.qs.speed[i];
     $('#bonus-q').textContent = `${i + 1}/3 · ${st.text}`;
     $('#bonus-options').className = 'bonus-options two';
     $('#bonus-options').innerHTML = '<button type="button" class="sky-option" data-v="1">נכון</button><button type="button" class="sky-option" data-v="0">לא נכון</button>';
     $('#bonus-options').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => answer(b.dataset.v === '1')));
   };
   const worth = () => { $('#bonus-worth').textContent = `${right}/3 נכונות`; };
-  const clock = quizClock(SPEED.seconds, worth, () => end());
+  const clock = quizClock(SPEED_SECONDS, worth, () => end());
   function answer(v) {
     if (done) return;
-    if (v === SPEED.statements[i].truth) right += 1;
+    if (v === game.qs.speed[i].truth) right += 1;
     i += 1;
     worth();
-    if (i >= SPEED.statements.length) end();
+    if (i >= game.qs.speed.length) end();
     else showStatement();
   }
   function end() {
@@ -588,7 +600,7 @@ function startSpeed() {
     $('#bonus-options').querySelectorAll('button').forEach((b) => { b.disabled = true; });
     const pts = speedPoints(right);
     const ok = right >= 2;
-    const facts = SPEED.statements.map((s) => `${s.truth ? '✓' : '✕'} ${s.text}`).join('\n');
+    const facts = game.qs.speed.map((s) => `${s.truth ? '✓' : '✕'} ${s.text}`).join('\n');
     finishQuizRound(ok, pts, `${right} מתוך 3 נכונות · +${num(pts)} נקודות\n${facts}`);
   }
   worth();
@@ -901,7 +913,7 @@ async function newGame() {
   renderMiniFlags();
   const pool = (id) => { setPool(id); return pickClubs(CLUBS.filter((c) => !c.noStart), CLUBS.length); };
   const clubs2 = pool('eu');
-  Object.assign(game, { clubs: pool('il'), clubs2, round: 0, total: 0, correct: 0, history: [], suggestAsked: [], fiftyUsed: false });
+  Object.assign(game, { qs: drawForGame(), clubs: pool('il'), clubs2, round: 0, total: 0, correct: 0, history: [], suggestAsked: [], fiftyUsed: false });
   startGame(); // server ticket for this game's score
   lastScore = { correct: 0, total: 0 };
   showGuide(stageFor(1));

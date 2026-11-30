@@ -243,3 +243,21 @@ test('every stage starts at full value: 1,000 for 1 km, 500 for 500 m', async ()
   assert.equal(pointsAt(5, 470, 500), 50);
 });
 
+
+test('question bank: one per type, no repeats until a type runs out, speed mixes true and false', async () => {
+  const { BANK, SPEED_BANK } = await import('../src/data/bank.js');
+  const { drawQuestions } = await import('../src/logic.js');
+  let seen = [];
+  const got = new Set();
+  for (let g = 0; g < 11; g++) {
+    const d = drawQuestions(BANK, SPEED_BANK, seen);
+    seen = d.seen;
+    for (const type of Object.keys(BANK)) assert.ok(d.questions[type]);
+    assert.equal(d.speed.length, 3);
+    assert.ok(d.speed.some((s) => s.truth) && d.speed.some((s) => !s.truth));
+    assert.equal(new Set(d.speed).size, 3);
+    got.add(BANK.first.indexOf(d.questions.first));
+  }
+  assert.equal(got.size, 11);
+  for (const [type, list] of Object.entries(BANK)) for (const q of list) assert.ok(q.answer >= 0 && q.answer < q.options.length, type);
+});

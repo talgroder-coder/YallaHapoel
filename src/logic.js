@@ -197,3 +197,31 @@ export const quizPoints = (left, seconds = 10, half = false) => {
 };
 /** Speed round: 300 per right answer, +100 when all three are right. */
 export const speedPoints = (right) => right * 300 + (right === 3 ? 100 : 0);
+
+// One question per type per game, drawn from the bank without repeating on this device until a type runs out.
+// `seen` is an array of "type:index" (and "speed:index") keys; returns the picks and the updated seen list.
+export function drawQuestions(bank, speedBank, seen = [], rand = Math.random) {
+  const used = new Set(seen);
+  const pick = (type, list, n) => {
+    let free = list.map((_, i) => i).filter((i) => !used.has(`${type}:${i}`));
+    if (free.length < n) {
+      for (const k of [...used]) if (k.startsWith(`${type}:`)) used.delete(k);
+      free = list.map((_, i) => i);
+    }
+    const out = [];
+    while (out.length < n) out.push(free.splice(Math.floor(rand() * free.length), 1)[0]);
+    out.forEach((i) => used.add(`${type}:${i}`));
+    return out;
+  };
+  const questions = {};
+  for (const [type, list] of Object.entries(bank)) questions[type] = list[pick(type, list, 1)[0]];
+  let speed = pick('speed', speedBank, 3).map((i) => speedBank[i]);
+  // keep the speed round honest: at least one true and one false
+  if (speed.every((s) => s.truth) || speed.every((s) => !s.truth)) {
+    const need = !speed[0].truth;
+    const swap = speedBank.findIndex((s) => s.truth === need && !speed.includes(s));
+    used.add(`speed:${swap}`);
+    speed[2] = speedBank[swap];
+  }
+  return { questions, speed, seen: [...used] };
+}
