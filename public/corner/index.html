@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>זריקת קרן</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="זריקת קרן · מצאת את המשחק הסודי">
+<meta property="og:description" content="קרן ליד היציע האדום. 5 כוסות מים. צריך סקילס.">
+<meta property="og:image" content="https://yallahapoel.com/og.jpg">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/png" href="../hapoel.png">
+<script src="config.js"></script>
+<script src="../analytics.js?v=7"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* זריקת קרן: a hidden game on YallaHapoel.com, opened from the red flag on the round building.
+   You stand in the red end; the other side's player comes to take a corner right under you.
+   Five paper cups of water, each from another seat. Direction and power by pulling back and letting go.
+   No sound at all. */
+:root{color-scheme:dark;--ink:#f4f7ff;--glass:rgba(7,12,22,.82);--red:#e30613;--red2:#ff3b45}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;color:var(--ink);font:16px/1.45 'Rubik',system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+#hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:min(620px,calc(100vw - 20px));display:flex;align-items:center;gap:8px;background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:7px 10px 9px;overflow:hidden;z-index:3}
+#hud[hidden]{display:none}
+#tNum{flex:none;background:var(--red);color:#fff;font-weight:900;font-size:13px;border-radius:999px;padding:2px 9px}
+#tSeat{flex:1;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{flex:none;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:#dfe6f3}
+#wind{flex:none;font-size:13px;font-weight:800;direction:ltr;background:rgba(255,255,255,.1);border-radius:999px;padding:1px 8px}
+#clockBar{position:absolute;right:0;bottom:0;height:4px;width:100%;background:#fff;transform-origin:right;opacity:.9}
+#clockBar.late{background:var(--red2)}
+#hint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--glass);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 16px;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;z-index:3;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis}
+#hint:empty{display:none}
+#pop{position:fixed;top:64px;left:50%;transform:translate(-50%,-10px);background:#fff;color:#0c1220;border:3px solid var(--red);border-radius:16px;padding:8px 18px;font-weight:900;font-size:18px;text-align:center;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:4;white-space:nowrap}
+#pop.on{opacity:1;transform:translate(-50%,0)}
+#pop small{display:block;font-size:13px;font-weight:700;color:#4a5468}
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(7,12,22,.6);z-index:6;overflow:auto}
+.screen[hidden]{display:none}
+.card{width:min(460px,100%);background:#111a2e;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.5);max-height:calc(100vh - 32px);overflow:auto}
+.kick{display:inline-block;background:var(--red);color:#fff;font-weight:900;font-size:13px;border-radius:999px;padding:2px 12px}
+.card h2{margin:8px 0 6px;font-size:clamp(26px,7vw,34px);line-height:1.1}
+.card p{margin:6px 0;color:#c9d2e3}
+.card ol{margin:8px 0 4px;padding-inline-start:20px;color:#dfe6f3}
+.card ol li{margin:5px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border-radius:14px;border:0;background:var(--red);color:#fff;font:900 18px 'Rubik',sans-serif;cursor:pointer;text-decoration:none}
+.btn.ghost{background:rgba(255,255,255,.12);font-size:15px}
+.btn:disabled{opacity:.6}
+.small{font-size:12px;color:#7f8aa0;margin-top:12px}
+.fl{display:block;font-weight:800;font-size:14px;margin:12px 0 6px}
+#nameIn{width:100%;height:48px;border-radius:12px;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--ink);font:600 16px 'Rubik',sans-serif;padding:0 14px}
+#nameIn:focus-visible{outline:none;border-color:#fff}
+.gates{display:flex;flex-wrap:wrap;gap:8px}
+.gates button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:var(--ink);font:800 15px 'Rubik',sans-serif;cursor:pointer}
+.gates button[aria-checked=true]{background:var(--red);border-color:var(--red)}
+.gates.need button{border-color:var(--red2)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.stats div{background:rgba(255,255,255,.06);border-radius:14px;padding:10px;text-align:center}
+.stats strong{display:block;font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+.stats span{font-size:12px;color:#9aa6bd}
+.throws{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:4px 0 10px}
+.throws div{background:rgba(255,255,255,.06);border-radius:10px;padding:6px 2px;text-align:center;font-size:12px;color:#9aa6bd}
+.throws b{display:block;font-size:15px;color:#fff;font-variant-numeric:tabular-nums}
+.throws .hit{background:rgba(227,6,19,.35)}
+h3{margin:16px 0 8px;font-size:16px}
+.lb{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.lb li{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:10px;align-items:center;background:rgba(255,255,255,.05);border-radius:10px;padding:7px 10px;font-size:14px}
+.lb li.me{background:rgba(227,6,19,.28);outline:2px solid var(--red2)}
+.lb li.empty{display:block;color:#9aa6bd}
+.lb .rk{font-weight:900;color:#ff8a8f;text-align:center}
+.lb .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .gt{font-size:12px;color:#9aa6bd;white-space:nowrap}
+.lb strong{font-variant-numeric:tabular-nums}
+#intro{position:fixed;inset:0;z-index:8;background:#000;cursor:pointer}
+#intro[hidden]{display:none}
+#introCv{position:absolute;inset:0}
+#introTitle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;pointer-events:none;opacity:0;transition:opacity .5s}
+#introTitle.on{opacity:1}
+#introTitle h1{margin:0;color:#fff;font:900 clamp(48px,16vw,120px)/.95 'Rubik',sans-serif;letter-spacing:-.03em;text-shadow:0 6px 0 #e30613,0 14px 30px rgba(0,0,0,.6)}
+#introTitle p{color:#dfe6f3;font-weight:700;font-size:clamp(15px,4.2vw,20px);margin:16px 0 0}
+#introTitle .tap{margin-top:26px;font-size:15px;color:#fff;animation:blink 1.4s infinite}
+#skip{position:absolute;top:12px;left:12px;z-index:2;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.4);color:#fff;font:700 13px 'Rubik',sans-serif;border-radius:999px;padding:6px 14px;cursor:pointer}
+@keyframes blink{50%{opacity:.35}}
+@media (max-width:600px){#tSeat{font-size:12.5px}.chip,#wind{font-size:12px}#pop{font-size:16px;top:60px}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud" hidden>
+  <span id="tNum">1/5</span>
+  <span id="tSeat"></span>
+  <span id="wind" title="רוח"></span>
+  <span class="chip" id="tScore">0</span>
+  <i id="clockBar"></i>
+</div>
+<div id="hint"></div>
+<div id="pop" role="status" aria-live="polite"></div>
+
+<div id="intro">
+  <canvas id="introCv"></canvas>
+  <button type="button" id="skip">דלג</button>
+  <div id="introTitle"><h1>זריקת קרן</h1><p>היריב בא להרים קרן מתחת ליציע האדום.<br>יש לך 5 כוסות מים.</p><span class="tap">לחצו כדי להתחיל</span></div>
+</div>
+
+<div class="screen" id="brief" hidden>
+  <div class="card">
+    <span class="kick">מצאת את המשחק הסודי</span>
+    <h2>זריקת קרן</h2>
+    <p>שחקן של ה*כבי בא לבעוט קרן, בדיוק מתחת ליציע שלנו. יש לך 5 כוסות מים, כל אחת ממקום אחר ביציע.</p>
+    <ol>
+      <li><b>מושכים אחורה ומשחררים.</b> כמה מושכים = העוצמה. לאן מושכים = הכיוון (מושכים שמאלה, הכוס הולכת ימינה).</li>
+      <li><b>שימו לב לרוח</b> למעלה, ולשחקן שזז. הקו המקווקו מראה רק את ההתחלה.</li>
+      <li><b>יש לכם 10 שניות</b> לכל כוס, עד שהשופט שורק והקרן נבעטת.</li>
+      <li><b>ניקוד:</b> בול בראש 1,000 · פגיעה 800 · התזה 600 · ככל שקרוב יותר, יותר נקודות.</li>
+    </ol>
+    <div class="actions"><button class="btn" id="goBtn" type="button">יאללה הפועל!</button><a class="btn ghost" href="../">חזרה לאחרייך הפועל</a></div>
+  </div>
+</div>
+
+<div class="screen" id="over" hidden>
+  <div class="card">
+    <span class="kick">סוף המשחק</span>
+    <h2 id="overTitle"></h2>
+    <p id="overText"></p>
+    <div class="stats">
+      <div><strong id="sScore">0</strong><span>ניקוד</span></div>
+      <div><strong id="sHits">0/5</strong><span>פגיעות</span></div>
+      <div><strong id="sBest">0</strong><span>הזריקה הכי טובה</span></div>
+    </div>
+    <div class="throws" id="throws"></div>
+    <form id="scoreForm" autocomplete="off">
+      <label class="fl" for="nameIn">איך קוראים לך?</label>
+      <input id="nameIn" maxlength="16" placeholder="השם שלך ביציע" required>
+      <span class="fl" id="gateLbl">באיזה שער אתה יושב?</span>
+      <div class="gates" id="gatePick" role="radiogroup" aria-labelledby="gateLbl"></div>
+      <div class="actions"><button class="btn" type="submit" id="saveBtn">לטבלה!</button><button class="btn ghost" id="againBtn" type="button">עוד פעם</button><a class="btn ghost" href="../">חזרה לאחרייך הפועל</a></div>
+    </form>
+    <h3>טבלת הזורקים</h3>
+    <ol class="lb" id="lbList"><li class="empty">טוען את הטבלה…</li></ol>
+    <p class="small" id="lbNote"></p>
+  </div>
+</div>
+
+<script>
+{
+'use strict';
+const $ = id => document.getElementById(id);
+const track = (name, params) => { try { if (window.yhTrack) window.yhTrack(name, Object.assign({game: 'corner'}, params || {})); } catch (e) { /* never break the game */ } };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const V = (x, y, z) => ({x, y, z});
+const add = (a, b) => V(a.x + b.x, a.y + b.y, a.z + b.z);
+const sub = (a, b) => V(a.x - b.x, a.y - b.y, a.z - b.z);
+const mul = (a, s) => V(a.x * s, a.y * s, a.z * s);
+const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+const len = a => Math.hypot(a.x, a.y, a.z);
+const GATE_NAMES = ['שער 2', 'שער 7', 'שער 5', 'שער 13', 'כורסא'];
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- the stadium (metres). Corner flag at the origin; pitch x 0..68 (goal line), z 0..105 (touch line).
+// The red end: a stand behind the goal line (z < 0) and one along the touch line (x < 0).
+const PITCH = {w: 68, l: 105};
+const BOARD = 3.5, BOARD_H = 0.9;                 // advertising boards, 3.5 m outside the lines
+const ROWS = 15, ROW_D = 0.8, ROW_H = 0.42, STAND0 = 5;
+const rowFront = k => STAND0 + ROW_D * k;           // distance of row k from the line
+const rowY = k => 0.6 + ROW_H * k;                  // height of row k
+const BALL = V(0.45, 0.11, 0.45);
+
+// the five seats (behind the goal = 'b', along the touch line = 's')
+const SEATS = [
+  {side: 'b', row: 1, at: 5, name: 'שורה 2, מאחורי השער'},
+  {side: 's', row: 4, at: 7.5, name: 'שורה 5, ביציע הצד'},
+  {side: 'b', row: 8, at: -3, name: 'שורה 9, מעל הפינה'},
+  {side: 'b', row: 3, at: 15, name: 'שורה 4, מול השער'},
+  {side: 's', row: 12, at: 18, name: 'השורה העליונה, רחוק'},
+];
+function seatPos(s) {
+  const d = rowFront(s.row) + 0.4, y = rowY(s.row);
+  return s.side === 'b' ? V(s.at, y, -d) : V(-d, y, s.at);
+}
+
+// fans: precomputed once
+const FANS = [];
+(function makeFans() {
+  const pick = () => { const r = Math.random(); return r < .72 ? '#d8121f' : r < .86 ? '#f2f2f2' : r < .95 ? '#1b1b1f' : '#9b0d16'; };
+  for (let k = 0; k < ROWS; k++) {
+    const d = rowFront(k) + 0.35, y = rowY(k);
+    for (let a = -6 - d * 0.0; a < 72; a += rnd(0.55, 0.85)) FANS.push({p: V(a + rnd(-.1, .1), y, -d), c: pick(), h: rnd(.92, 1.08), arm: Math.random() < .18 ? rnd(0, 6.28) : -1});
+    for (let a = -6; a < 106; a += rnd(0.55, 0.85)) FANS.push({p: V(-d, y, a + rnd(-.1, .1)), c: pick(), h: rnd(.92, 1.08), arm: Math.random() < .18 ? rnd(0, 6.28) : -1});
+  }
+})();
+// the far stands: just shapes with a few lights
+const FAR_DOTS = [];
+for (let i = 0; i < 900; i++) {
+  if (Math.random() < .5) FAR_DOTS.push(V(rnd(-5, 75), rnd(2, 14), PITCH.l + 6 + rnd(0, 14)));
+  else FAR_DOTS.push(V(PITCH.w + 6 + rnd(0, 14), rnd(2, 14), rnd(-5, 110)));
+}
+
+// ---------- camera ----------
+function makeCam(pos, yaw, pitch, w, h, fov) {
+  const cp = Math.cos(pitch), f = V(Math.sin(yaw) * cp, Math.sin(pitch), Math.cos(yaw) * cp);
+  const r = V(Math.cos(yaw), 0, -Math.sin(yaw));
+  const u = V(f.y * r.z - f.z * r.y, f.z * r.x - f.x * r.z, f.x * r.y - f.y * r.x);
+  const F = (h / 2) / Math.tan((fov || 0.95) / 2);
+  return {pos, f, r, u, F, w, h, yaw, pitch};
+}
+function toCam(c, p) { const d = sub(p, c.pos); return V(dot(d, c.r), dot(d, c.u), dot(d, c.f)); }
+function proj(c, p) { const q = toCam(c, p); if (q.z < 0.05) return null; return {x: c.w / 2 + q.x / q.z * c.F, y: c.h / 2 - q.y / q.z * c.F, z: q.z, s: c.F / q.z}; }
+const NEAR = 0.12;
+function clipPoly(c, pts) {
+  const cs = pts.map(p => toCam(c, p)); const out = [];
+  for (let i = 0; i < cs.length; i++) {
+    const a = cs[i], b = cs[(i + 1) % cs.length], ain = a.z >= NEAR, bin = b.z >= NEAR;
+    if (ain) out.push(a);
+    if (ain !== bin) { const t = (NEAR - a.z) / (b.z - a.z); out.push(V(lerp(a.x, b.x, t), lerp(a.y, b.y, t), NEAR)); }
+  }
+  return out.map(q => ({x: c.w / 2 + q.x / q.z * c.F, y: c.h / 2 - q.y / q.z * c.F, z: q.z}));
+}
+function poly(g, c, pts, fill, stroke, lw) {
+  const s = clipPoly(c, pts); if (s.length < 3) return;
+  g.beginPath(); g.moveTo(s[0].x, s[0].y); for (let i = 1; i < s.length; i++) g.lineTo(s[i].x, s[i].y); g.closePath();
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 1; g.stroke(); }
+}
+function line3(g, c, a, b, col, wM) {
+  const s = clipPoly(c, [a, b, b]); if (s.length < 2) return;
+  const zm = (s[0].z + s[1].z) / 2;
+  g.beginPath(); g.moveTo(s[0].x, s[0].y); g.lineTo(s[1].x, s[1].y);
+  g.strokeStyle = col; g.lineWidth = Math.max(1, (wM || .12) * c.F / zm); g.lineCap = 'round'; g.stroke();
+}
+const avgDepth = (c, pts) => pts.reduce((s, p) => s + toCam(c, p).z, 0) / pts.length;
+
+// ---------- static scene, drawn once per camera into two layers (behind and in front of the player) ----------
+function sceneItems(c, cutDepth, lite) {
+  const back = [], front = [];
+  const put = (depth, fn) => (depth < cutDepth ? front : back).push({depth, fn});
+  // stand steps: one quad per row and stand
+  for (let k = ROWS - 1; k >= 0; k--) {
+    const d = rowFront(k), y = rowY(k), d2 = d + ROW_D, col = k % 2 ? '#3a0a10' : '#30080d', rise = '#22060a';
+    const segs = 8;
+    for (let i = 0; i < segs; i++) {
+      const a0 = -6 - d + i * (78 + d) / segs, a1 = -6 - d + (i + 1) * (78 + d) / segs;
+      const tread = [V(a0, y, -d), V(a1, y, -d), V(a1, y, -d2), V(a0, y, -d2)];
+      const riser = [V(a0, y, -d), V(a1, y, -d), V(a1, y - ROW_H, -d), V(a0, y - ROW_H, -d)];
+      put(avgDepth(c, tread), g => { poly(g, c, riser, rise); poly(g, c, tread, col); });
+    }
+    for (let i = 0; i < 12; i++) {
+      const a0 = -6 + i * 112 / 12, a1 = -6 + (i + 1) * 112 / 12;
+      const tread = [V(-d, y, a0), V(-d, y, a1), V(-d2, y, a1), V(-d2, y, a0)];
+      const riser = [V(-d, y, a0), V(-d, y, a1), V(-d, y - ROW_H, a1), V(-d, y - ROW_H, a0)];
+      put(avgDepth(c, tread), g => { poly(g, c, riser, rise); poly(g, c, tread, col); });
+    }
+  }
+  // fans
+  const step = lite ? 2 : 1;
+  for (let i = 0; i < FANS.length; i += step) {
+    const f = FANS[i], q = toCam(c, f.p);
+    if (q.z < 4 || q.z > 140) continue;               // the rows right in front of us would hide the corner
+    if (c.clearTo && q.z < c.clearTo && f.p.y < c.pos.y - 1) continue;
+    put(q.z, g => drawFan(g, c, f));
+  }
+  // advertising boards
+  const boardSeg = (a, b, i) => {
+    const pts = [V(a.x, BOARD_H, a.z), V(b.x, BOARD_H, b.z), V(b.x, 0, b.z), V(a.x, 0, a.z)];
+    put(avgDepth(c, pts) - .3, g => { poly(g, c, pts, i % 2 ? '#e30613' : '#f4f4f4'); poly(g, c, [V(a.x, BOARD_H, a.z), V(b.x, BOARD_H, b.z), V(b.x, BOARD_H - .12, b.z), V(a.x, BOARD_H - .12, a.z)], '#111'); });
+  };
+  for (let i = 0; i < 18; i++) boardSeg(V(-BOARD + i * 4.2, 0, -BOARD), V(-BOARD + (i + 1) * 4.2, 0, -BOARD), i);
+  for (let i = 0; i < 26; i++) boardSeg(V(-BOARD, 0, -BOARD + i * 4.2), V(-BOARD, 0, -BOARD + (i + 1) * 4.2), i + 1);
+  // the goal
+  const gx0 = 30.34, gx1 = 37.66;
+  put(avgDepth(c, [V(34, 1.2, 0)]), g => {
+    poly(g, c, [V(gx0, 2.44, 0), V(gx1, 2.44, 0), V(gx1, 2.44, -1.6), V(gx0, 2.44, -1.6)], 'rgba(255,255,255,.12)');
+    poly(g, c, [V(gx0, 0, -1.8), V(gx1, 0, -1.8), V(gx1, 2.44, -1.6), V(gx0, 2.44, -1.6)], 'rgba(255,255,255,.1)');
+    line3(g, c, V(gx0, 0, 0), V(gx0, 2.44, 0), '#fff', .12); line3(g, c, V(gx1, 0, 0), V(gx1, 2.44, 0), '#fff', .12); line3(g, c, V(gx0, 2.44, 0), V(gx1, 2.44, 0), '#fff', .12);
+  });
+  // corner flag
+  put(avgDepth(c, [V(0, .8, 0)]), g => {
+    line3(g, c, V(0, 0, 0), V(0, 1.5, 0), '#e8e8e8', .035);
+    poly(g, c, [V(0, 1.5, 0), V(.38, 1.38, .2), V(0, 1.22, 0)], '#e30613');
+  });
+  back.sort((a, b) => b.depth - a.depth); front.sort((a, b) => b.depth - a.depth);
+  return {back, front};
+}
+function drawFan(g, c, f, t) {
+  const feet = proj(c, f.p); if (!feet) return;
+  const s = feet.s * f.h, x = feet.x, y = feet.y;
+  if (x < -40 || x > c.w + 40 || y < -60 || y > c.h + 120) return;
+  g.fillStyle = f.c;
+  g.fillRect(x - .22 * s, y - 1.35 * s, .44 * s, .75 * s);                 // body (seated rows hide the legs)
+  g.fillStyle = '#e0a98a'; g.beginPath(); g.arc(x, y - 1.5 * s, .12 * s, 0, 6.283); g.fill();
+  if (f.arm >= 0) {
+    const ph = Math.sin((t || 0) * 3 + f.arm);
+    g.strokeStyle = f.c; g.lineWidth = Math.max(1, .09 * s); g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x + .18 * s, y - 1.3 * s); g.lineTo(x + (.3 + ph * .1) * s, y - 1.85 * s); g.stroke();
+  }
+}
+function drawGround(g, c, t) {
+  // sky and floodlights
+  const sky = g.createLinearGradient(0, 0, 0, c.h);
+  sky.addColorStop(0, '#05070f'); sky.addColorStop(.6, '#0d1730'); sky.addColorStop(1, '#13203d');
+  g.fillStyle = sky; g.fillRect(0, 0, c.w, c.h);
+  // far stands
+  poly(g, c, [V(-6, 0, PITCH.l + 5), V(75, 0, PITCH.l + 5), V(75, 16, PITCH.l + 22), V(-6, 16, PITCH.l + 22)], '#1a2132');
+  poly(g, c, [V(PITCH.w + 5, 0, -6), V(PITCH.w + 5, 0, 111), V(PITCH.w + 22, 16, 111), V(PITCH.w + 22, 16, -6)], '#171d2c');
+  g.fillStyle = 'rgba(210,215,230,.35)';
+  for (const p of FAR_DOTS) { const q = proj(c, p); if (q && q.x > -5 && q.x < c.w + 5) g.fillRect(q.x, q.y, Math.max(1, q.s * .25), Math.max(1, q.s * .25)); }
+  for (const L of [V(-14, 34, -14), V(PITCH.w + 14, 34, -14), V(-14, 34, PITCH.l + 14), V(PITCH.w + 14, 34, PITCH.l + 14)]) {
+    const q = proj(c, L); if (!q) continue;
+    const r = Math.max(14, q.s * 4), gr = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, r);
+    gr.addColorStop(0, 'rgba(255,255,240,.95)'); gr.addColorStop(.25, 'rgba(255,250,220,.35)'); gr.addColorStop(1, 'rgba(255,250,220,0)');
+    g.fillStyle = gr; g.fillRect(q.x - r, q.y - r, 2 * r, 2 * r);
+  }
+  // grass around the pitch and the pitch in stripes
+  poly(g, c, [V(-60, 0, -60), V(140, 0, -60), V(140, 0, 170), V(-60, 0, 170)], '#173a22');
+  for (let i = 0; i < 20; i++) poly(g, c, [V(0, 0, i * 5.25), V(PITCH.w, 0, i * 5.25), V(PITCH.w, 0, (i + 1) * 5.25), V(0, 0, (i + 1) * 5.25)], i % 2 ? '#2f8a3e' : '#287a36');
+  const W = 'rgba(255,255,255,.92)';
+  line3(g, c, V(0, 0, 0), V(PITCH.w, 0, 0), W); line3(g, c, V(0, 0, 0), V(0, 0, PITCH.l), W);
+  line3(g, c, V(PITCH.w, 0, 0), V(PITCH.w, 0, PITCH.l), W); line3(g, c, V(0, 0, PITCH.l), V(PITCH.w, 0, PITCH.l), W);
+  line3(g, c, V(0, 0, PITCH.l / 2), V(PITCH.w, 0, PITCH.l / 2), W);
+  const box = (x0, x1, d) => { line3(g, c, V(x0, 0, 0), V(x0, 0, d), W); line3(g, c, V(x1, 0, 0), V(x1, 0, d), W); line3(g, c, V(x0, 0, d), V(x1, 0, d), W); };
+  box(13.84, 54.16, 16.5); box(24.84, 43.16, 5.5);
+  for (let i = 0; i < 8; i++) { const a0 = i / 8 * Math.PI / 2, a1 = (i + 1) / 8 * Math.PI / 2; line3(g, c, V(Math.cos(a0), 0, Math.sin(a0)), V(Math.cos(a1), 0, Math.sin(a1)), W, .1); }
+  // the strip between the boards and the stands
+  poly(g, c, [V(-BOARD - .1, 0, -BOARD - .1), V(72, 0, -BOARD - .1), V(72, 0, -STAND0), V(-STAND0, 0, -STAND0)], '#2a2f38');
+  poly(g, c, [V(-BOARD - .1, 0, -BOARD - .1), V(-STAND0, 0, -STAND0), V(-STAND0, 0, 108), V(-BOARD - .1, 0, 108)], '#2a2f38');
+}
+function renderStatic(c, cutDepth, lite) {
+  const mk = () => { const cv = document.createElement('canvas'); cv.width = Math.round(c.w * DPR); cv.height = Math.round(c.h * DPR); const g = cv.getContext('2d'); g.scale(DPR, DPR); return {cv, g}; };
+  const B = mk(), Fr = mk();
+  drawGround(B.g, c, 0);
+  const it = sceneItems(c, cutDepth, lite);
+  for (const o of it.back) o.fn(B.g);
+  for (const o of it.front) o.fn(Fr.g);
+  return {back: B.cv, front: Fr.cv};
+}
+
+// ---------- the player (the other side's: yellow shirt, no name, no number) ----------
+const PL = {pos: V(-1.2, 0, -1), face: 0, pose: 'stand', t: 0, wet: 0, look: 0};
+function drawPlayer(g, c, t) {
+  const p = PL.pos, feet = proj(c, p); if (!feet) return;
+  const s = feet.s, x = feet.x, y = feet.y;
+  let bend = 0, armUp = 0, legSw = 0, sway = Math.sin(t * 1.7) * .03;
+  if (PL.pose === 'walk' || PL.pose === 'run') legSw = Math.sin(t * (PL.pose === 'run' ? 16 : 9)) * (PL.pose === 'run' ? .28 : .18);
+  if (PL.pose === 'bend') bend = .42;
+  if (PL.pose === 'wet') { armUp = 1; sway = Math.sin(t * 22) * .05; }
+  if (PL.pose === 'cheer') armUp = .6;
+  const hipY = y - .92 * s, shY = y - (1.48 - bend * .55) * s, headY = y - (1.66 - bend * .62) * s;
+  const lean = bend * .35 * s + sway * s;
+  g.lineCap = 'round';
+  // shadow
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x, y, .4 * s, .1 * s, 0, 0, 6.283); g.fill();
+  // legs: yellow socks, dark boots
+  for (const side of [-1, 1]) {
+    const k = side * legSw;
+    g.strokeStyle = '#d9a37f'; g.lineWidth = .13 * s;
+    g.beginPath(); g.moveTo(x + side * .1 * s, hipY); g.lineTo(x + (side * .12 + k * .4) * s, y - .5 * s); g.stroke();
+    g.strokeStyle = '#ffd400'; g.lineWidth = .14 * s;
+    g.beginPath(); g.moveTo(x + (side * .12 + k * .4) * s, y - .48 * s); g.lineTo(x + (side * .12 + k) * s, y - .08 * s); g.stroke();
+    g.fillStyle = '#111'; g.beginPath(); g.ellipse(x + (side * .12 + k) * s, y - .04 * s, .09 * s, .05 * s, 0, 0, 6.283); g.fill();
+  }
+  // shorts
+  g.fillStyle = '#1d3f9a'; g.beginPath();
+  g.moveTo(x - .24 * s + lean * .3, hipY - .1 * s); g.lineTo(x + .24 * s + lean * .3, hipY - .1 * s); g.lineTo(x + .26 * s, hipY + .22 * s); g.lineTo(x - .26 * s, hipY + .22 * s); g.closePath(); g.fill();
+  // shirt
+  g.fillStyle = PL.wet > 0 ? '#e0b800' : '#ffd400'; g.beginPath();
+  g.moveTo(x - .27 * s + lean, shY); g.lineTo(x + .27 * s + lean, shY); g.lineTo(x + .25 * s + lean * .3, hipY - .06 * s); g.lineTo(x - .25 * s + lean * .3, hipY - .06 * s); g.closePath(); g.fill();
+  g.fillStyle = '#1d3f9a'; g.fillRect(x - .27 * s + lean, shY, .54 * s, .05 * s);
+  // arms
+  for (const side of [-1, 1]) {
+    const ax = x + side * .27 * s + lean, ay = shY + .04 * s;
+    const hx = ax + side * (.1 + armUp * .12) * s, hy = ay + (.55 - armUp * 1.05) * s + (PL.pose === 'walk' ? side * legSw * .3 * s : 0);
+    g.strokeStyle = '#ffd400'; g.lineWidth = .12 * s; g.beginPath(); g.moveTo(ax, ay); g.lineTo(lerp(ax, hx, .45), lerp(ay, hy, .45)); g.stroke();
+    g.strokeStyle = '#d9a37f'; g.lineWidth = .09 * s; g.beginPath(); g.moveTo(lerp(ax, hx, .45), lerp(ay, hy, .45)); g.lineTo(hx, hy); g.stroke();
+  }
+  // head (back of the head: hair)
+  g.fillStyle = '#d9a37f'; g.beginPath(); g.arc(x + lean, headY, .13 * s, 0, 6.283); g.fill();
+  g.fillStyle = '#2a1a12'; g.beginPath(); g.arc(x + lean + PL.look * .04 * s, headY - .03 * s, .13 * s, Math.PI * 1.02, Math.PI * 1.98); g.fill();
+  if (PL.wet > 0) {   // drips
+    g.fillStyle = 'rgba(170,220,255,.9)';
+    for (let i = 0; i < 6; i++) { const k = (t * 1.6 + i / 6) % 1; g.beginPath(); g.arc(x + lean + (i - 2.5) * .07 * s, headY + k * 1.1 * s, .025 * s, 0, 6.283); g.fill(); }
+  }
+}
+function drawBall(g, c) {
+  const q = proj(c, BALL.pos || BALL); if (!q) return;
+  const r = .11 * q.s;
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(q.x, q.y + r * .9, r, r * .3, 0, 0, 6.283); g.fill();
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(q.x, q.y, r, 0, 6.283); g.fill();
+  g.fillStyle = '#222';
+  g.beginPath(); for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * 1.2566; g.lineTo(q.x + Math.cos(a) * r * .32, q.y + Math.sin(a) * r * .32); } g.closePath(); g.fill();
+  for (let j = 0; j < 5; j++) { const a = -Math.PI / 2 + j * 1.2566 + .63, cx = q.x + Math.cos(a) * r * .82, cy = q.y + Math.sin(a) * r * .82; g.beginPath(); g.arc(cx, cy, r * .2, 0, 6.283); g.fill(); }
+  g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = Math.max(1, r * .06); g.beginPath(); g.arc(q.x, q.y, r, 0, 6.283); g.stroke();
+}
+function drawCup(g, c, p, spin, scale) {
+  const q = proj(c, p); if (!q) return;
+  const s = q.s * (scale || 1), h = .13 * s, top = .09 * s, bot = .06 * s;
+  g.save(); g.translate(q.x, q.y); g.rotate(spin);
+  g.fillStyle = '#d10a17'; g.beginPath(); g.moveTo(-top, -h / 2); g.lineTo(top, -h / 2); g.lineTo(bot, h / 2); g.lineTo(-bot, h / 2); g.closePath(); g.fill();
+  g.fillStyle = '#fff'; g.fillRect(-top, -h / 2, top * 2, h * .14);
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(-top * .7, -h * .05, top * 1.4, h * .12);
+  g.strokeStyle = '#f4f4f4'; g.lineWidth = Math.max(1, .012 * s); g.beginPath(); g.moveTo(top * .3, -h / 2); g.lineTo(top * .75, -h * .95); g.stroke();
+  g.restore();
+}
+
+// ---------- canvas sizing ----------
+const cv = $('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  for (const k of [cv, $('introCv')]) { k.width = Math.round(W * DPR); k.height = Math.round(H * DPR); }
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (G.cam) setupCamera(true);
+}
+addEventListener('resize', resize);
+
+// ---------- the game ----------
+const G = {state: 'intro', n: 0, total: 0, results: [], cam: null, layers: null, aimBase: 0, t: 0, clock: 10, wind: 0, speedK: 1, cup: null, drops: [], splash: [], drag: null, ticket: null, startedAt: 0, schedule: null};
+function fov() { return W / H < 0.8 ? 1.05 : 0.9; }
+function setupCamera(keep) {
+  const s = SEATS[G.n], eye = add(seatPos(s), V(0, 1.55, 0));
+  const target = add(PL.home, V(G.aimOff.x, .9, G.aimOff.z));
+  const d = sub(target, eye), yaw = Math.atan2(d.x, d.z), pitch = Math.atan2(d.y, Math.hypot(d.x, d.z));
+  const dist = Math.hypot(d.x, d.z);
+  G.cam = makeCam(eye, yaw, pitch, W, H, clamp(fov() * Math.sqrt(9 / dist), 0.5, fov()));
+  const cut = toCam(G.cam, PL.home).z - 0.6;
+  G.cam.clearTo = cut * 0.85;
+  G.layers = renderStatic(G.cam, cut, false);
+}
+function newThrow() {
+  const s = SEATS[G.n];
+  PL.home = V(rnd(-1.6, -0.9), 0, rnd(-1.5, -0.8));
+  PL.start = V(rnd(-3.0, -2.3), 0, rnd(-.8, 1.8));
+  G.aimOff = V(rnd(-.9, .9), 0, rnd(-.9, .9));
+  PL.pos = PL.start; PL.pose = 'walk'; PL.wet = 0; PL.look = 0;
+  G.wind = (Math.random() < .5 ? -1 : 1) * rnd(0.3, 1.2 + G.n * 0.35);    // m/s² across the throw
+  G.speedK = rnd(0.95, 1.05);
+  G.t = 0; G.clock = 10; G.cup = null; G.drops = []; G.splash = []; G.drag = null; G.state = 'aim';
+  setupCamera();
+  // what speed lands the cup on the player from here? (no wind) — power 0..1 then maps around it
+  const from = launchPoint(), dist = Math.hypot(PL.home.x - from.x, PL.home.z - from.z), dy = 1.2 - from.y, a = ELEV;
+  const vNeed = Math.sqrt(9.81 * dist * dist / (2 * Math.cos(a) ** 2 * (dist * Math.tan(a) - dy)));
+  G.vNeed = isFinite(vNeed) ? vNeed : 12;
+  $('tNum').textContent = (G.n + 1) + '/5';
+  $('tSeat').textContent = s.name;
+  const wk = Math.round(Math.abs(G.wind) * 9);
+  $('wind').textContent = (G.wind < 0 ? '← ' : '') + 'רוח ' + wk + ' קמ״ש' + (G.wind > 0 ? ' →' : '');
+  hint(isTouch ? 'מושכים אחורה עם האצבע ומשחררים' : 'לוחצים, מושכים אחורה ומשחררים');
+}
+const ELEV = 0.36;                     // launch angle above the horizon (about 21°)
+function launchPoint() { const c = G.cam; return add(add(c.pos, mul(c.r, .25)), add(mul(c.u, -.25), mul(c.f, .45))); }
+function launchVel(aimYaw, power) {
+  const yaw = G.cam.yaw + aimYaw, v = G.vNeed * G.speedK * (0.5 + 0.9 * power);
+  return V(Math.sin(yaw) * Math.cos(ELEV) * v, Math.sin(ELEV) * v, Math.cos(yaw) * Math.cos(ELEV) * v);
+}
+function windVec() { const y = G.cam.yaw; return mul(V(Math.cos(y), 0, -Math.sin(y)), G.wind); }
+
+// the player's little routine before the corner
+function playerAt(t) {
+  if (t < 1.7) { PL.pose = 'walk'; PL.pos = V(lerp(PL.start.x, -.1, ease(t / 1.7)), 0, lerp(PL.start.z, -.05, ease(t / 1.7))); }
+  else if (t < 3.1) { PL.pose = 'bend'; PL.pos = V(-.1, 0, -.05); }
+  else if (t < 4.2) { PL.pose = 'walk'; const k = ease((t - 3.1) / 1.1); PL.pos = V(lerp(-.1, PL.home.x, k), 0, lerp(-.05, PL.home.z, k)); }
+  else { PL.pose = 'stand'; PL.pos = add(PL.home, V(Math.sin(t * .9) * .25, 0, Math.cos(t * .7) * .2)); PL.look = Math.sin(t * .8); }
+}
+
+// ---------- input: pull back and let go ----------
+const isTouch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+function aimFrom(d) {
+  const dx = d.x - d.sx, dy = d.y - d.sy;
+  return {yaw: clamp(-dx / (W * .55), -1, 1) * .62, power: clamp(dy / (H * .36), 0, 1)};
+}
+cv.addEventListener('pointerdown', e => {
+  if (G.state !== 'aim') return;
+  cv.setPointerCapture(e.pointerId);
+  G.drag = {sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY};
+});
+cv.addEventListener('pointermove', e => { if (G.drag) { G.drag.x = e.clientX; G.drag.y = e.clientY; } });
+const release = () => {
+  if (!G.drag || G.state !== 'aim') { G.drag = null; return; }
+  const a = aimFrom(G.drag); G.drag = null;
+  if (a.power < .05) { hint('צריך למשוך יותר אחורה'); return; }
+  throwCup(a);
+};
+cv.addEventListener('pointerup', release);
+cv.addEventListener('pointercancel', () => { G.drag = null; });
+
+function throwCup(a) {
+  G.state = 'fly'; hint('');
+  G.cup = {p: launchPoint(), v: launchVel(a.yaw, a.power), spin: 0, t: 0, power: a.power};
+}
+function stepCup(dt) {
+  const c = G.cup, w = windVec();
+  const sp = len(c.v), drag = mul(c.v, -0.012 * sp);
+  c.v = add(c.v, mul(add(add(V(0, -9.81, 0), w), drag), dt));
+  const prev = c.p; c.p = add(c.p, mul(c.v, dt)); c.t += dt; c.spin += dt * 9;
+  if (Math.random() < .5) G.drops.push({p: c.p, v: add(mul(c.v, .7), V(rnd(-.4, .4), rnd(-.2, .3), rnd(-.4, .4))), life: .6});
+  // the player: head first, then the body
+  const head = add(PL.pos, V(0, 1.68 - (PL.pose === 'bend' ? .5 : 0), 0));
+  if (len(sub(c.p, head)) < .22) return land('head', c.p);
+  const top = PL.pose === 'bend' ? 1.1 : 1.55;
+  if (c.p.y > .1 && c.p.y < top && Math.hypot(c.p.x - PL.pos.x, c.p.z - PL.pos.z) < .33) return land('body', c.p);
+  // the boards
+  for (const ax of ['z', 'x']) {
+    if (prev[ax] < -BOARD && c.p[ax] >= -BOARD && c.p.y < BOARD_H) {
+      const o = ax === 'z' ? 'x' : 'z';
+      if (c.p[o] > -BOARD - .2 && c.p[o] < 106) return land('board', c.p);
+    }
+  }
+  if (c.p.y <= 0) return land('ground', V(c.p.x, 0, c.p.z));
+  if (c.t > 6) return land('ground', V(c.p.x, 0, c.p.z));
+}
+function land(kind, at) {
+  const d = Math.hypot(at.x - PL.pos.x, at.z - PL.pos.z);
+  let pts, title, sub_;
+  if (kind === 'head') { pts = 1000; title = 'בול בראש! 💦'; sub_ = 'ה*כבי רטוב עד העצמות'; }
+  else if (kind === 'body') { pts = 800; title = 'פגיעה ישירה!'; sub_ = 'החולצה ה*הובה כבר לא יבשה'; }
+  else if (d < .7) { pts = 600; title = 'התזת עליו!'; sub_ = 'הנעליים שלו רטובות'; }
+  else { pts = Math.round(500 * Math.max(0, 1 - (d - .7) / 4.3)); if (kind === 'board') pts = Math.round(pts * .6); title = kind === 'board' ? 'פגעת בשלט' : (pts ? 'קרוב…' : 'פספוס'); sub_ = d.toFixed(1) + ' מ׳ ממנו'; }
+  const hit = kind === 'head' || kind === 'body';
+  for (let i = 0; i < 26; i++) G.splash.push({p: add(at, V(0, .05, 0)), v: V(rnd(-1.6, 1.6), rnd(.8, 3), rnd(-1.6, 1.6)), life: rnd(.4, .9)});
+  if (hit || d < .7) { PL.pose = 'wet'; PL.wet = 1; }
+  G.cup = null; G.state = 'result'; G.resT = 0;
+  G.results.push({pts, kind: hit ? kind : (d < .7 ? 'splash' : kind === 'board' ? 'board' : 'miss'), d: +d.toFixed(2)});
+  G.total += pts; $('tScore').textContent = G.total.toLocaleString('he-IL');
+  pop(title + '  +' + pts.toLocaleString('he-IL'), sub_);
+  track('stage', {stage: G.n + 1, result: G.results[G.n].kind, points: pts, seat: SEATS[G.n].name});
+}
+function timeUp() {
+  G.state = 'result'; G.resT = 0; PL.pose = 'run';
+  G.results.push({pts: 0, kind: 'late', d: null});
+  pop('השופט שרק!', 'הקרן נבעטה לפני שזרקת');
+  track('stage', {stage: G.n + 1, result: 'late', points: 0, seat: SEATS[G.n].name});
+}
+
+// ---------- the frame ----------
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (G.state === 'aim' || G.state === 'fly' || G.state === 'result') update(dt);
+  if (G.cam) draw(now / 1000);
+  requestAnimationFrame(frame);
+}
+function update(dt) {
+  G.t += dt;
+  if (G.state === 'aim' || G.state === 'fly') {
+    playerAt(G.t);
+    if (G.state === 'aim') { G.clock -= dt; if (G.clock <= 0) timeUp(); }
+    else for (let i = 0; i < 4 && G.cup; i++) stepCup(dt / 4);
+  } else if (G.state === 'result') {
+    G.resT += dt;
+    if (PL.pose === 'run') { const k = Math.min(1, G.resT / .7); PL.pos = V(lerp(PL.pos.x, .1, k * .2), 0, lerp(PL.pos.z, .1, k * .2)); }
+    if (G.resT > 2.3) nextThrow();
+  }
+  for (const arr of [G.drops, G.splash]) for (const d of arr) { d.v = add(d.v, mul(V(0, -9.81, 0), dt)); d.p = add(d.p, mul(d.v, dt)); d.life -= dt; }
+  G.drops = G.drops.filter(d => d.life > 0 && d.p.y > 0); G.splash = G.splash.filter(d => d.life > 0 && d.p.y > -.05);
+  const cb = $('clockBar'); cb.style.transform = 'scaleX(' + clamp(G.clock / 10, 0, 1) + ')'; cb.classList.toggle('late', G.clock < 3);
+}
+function draw(t) {
+  const c = G.cam;
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(G.layers.back, 0, 0, W, H);
+  const cupNear = G.cup && toCam(c, G.cup.p).z < toCam(c, PL.pos).z - .6;
+  drawBall(ctx, c); drawPlayer(ctx, c, t);
+  if (G.cup && !cupNear) drawCup(ctx, c, G.cup.p, G.cup.spin);
+  ctx.drawImage(G.layers.front, 0, 0, W, H);
+  ctx.fillStyle = 'rgba(160,215,255,.85)';
+  for (const d of G.drops.concat(G.splash)) { const q = proj(c, d.p); if (q) { ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(1, .025 * q.s), 0, 6.283); ctx.fill(); } }
+  if (G.cup && cupNear) drawCup(ctx, c, G.cup.p, G.cup.spin);
+  if (G.state === 'aim') drawAim(c);
+}
+function drawAim(c) {
+  const hand = launchPoint();
+  if (!G.drag) {   // the cup in your hand
+    const q = proj(c, hand);
+    if (q) { ctx.globalAlpha = .9; drawCup(ctx, c, hand, 0, .5); ctx.globalAlpha = 1; }
+    return;
+  }
+  const a = aimFrom(G.drag);
+  // the pull
+  ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 3; ctx.setLineDash([2, 8]);
+  ctx.beginPath(); ctx.moveTo(G.drag.sx, G.drag.sy); ctx.lineTo(G.drag.x, G.drag.y); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.arc(G.drag.sx, G.drag.sy, 10, 0, 6.283); ctx.fill();
+  // the first part of the flight (no wind shown)
+  let p = hand, v = launchVel(a.yaw, a.power);
+  ctx.fillStyle = '#fff';
+  for (let i = 1; i <= 14; i++) {
+    const dt = .025; v = add(v, mul(V(0, -9.81, 0), dt)); p = add(p, mul(v, dt));
+    const q = proj(c, p); if (q && i % 2 === 0) { ctx.globalAlpha = 1 - i / 16; ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(2, Math.min(7, .04 * q.s)), 0, 6.283); ctx.fill(); }
+  }
+  ctx.globalAlpha = 1;
+  // the power meter
+  const bx = W - 26, by = H * .3, bh = H * .4;
+  ctx.fillStyle = 'rgba(7,12,22,.7)'; ctx.fillRect(bx - 8, by - 4, 16, bh + 8);
+  const gr = ctx.createLinearGradient(0, by + bh, 0, by); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#e30613');
+  ctx.fillStyle = gr; ctx.fillRect(bx - 5, by + bh * (1 - a.power), 10, bh * a.power);
+  ctx.fillStyle = '#fff'; ctx.font = '800 12px Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(Math.round(a.power * 100) + '%', bx, by - 10);
+}
+function nextThrow() {
+  G.n++;
+  if (G.n >= SEATS.length) return endGame();
+  newThrow();
+}
+
+// ---------- messages ----------
+let hintT = 0;
+function hint(s) { $('hint').textContent = s; }
+let popT = 0;
+function pop(title, small) {
+  const p = $('pop'); p.innerHTML = ''; p.append(document.createTextNode(title));
+  if (small) { const sm = document.createElement('small'); sm.textContent = small; p.append(sm); }
+  p.classList.add('on'); clearTimeout(popT); popT = setTimeout(() => p.classList.remove('on'), 2100);
+}
+
+// ---------- intro: the corner taker's eyes ----------
+const ic = $('introCv'), ig = ic.getContext('2d');
+let introT0 = 0, introDone = false, introStatic = null;
+const IEYE = V(-.75, 1.72, -.75), ISEAT = V(-6, rowY(5) + 1.2, -rowFront(5) - .4);
+function introCam(t) {
+  // 0–1.6 s: look down at the ball · 1.6–3.4 s: turn round to the red end · 3.4–4.6 s: a cup comes at us
+  const down = {yaw: Math.PI / 4, pitch: -.85}, back = {yaw: Math.PI / 4 + Math.PI, pitch: .22};
+  let yaw, pitch;
+  if (t < 1.6) { yaw = down.yaw + Math.sin(t * 1.3) * .05; pitch = down.pitch + Math.sin(t * 2) * .02; }
+  else if (t < 3.4) { const k = ease((t - 1.6) / 1.8); yaw = lerp(down.yaw, back.yaw, k); pitch = lerp(down.pitch, back.pitch, k); }
+  else { yaw = back.yaw + Math.sin(t * 11) * .006; pitch = back.pitch; }
+  const bob = Math.sin(t * 5) * .015;
+  return makeCam(add(IEYE, V(0, bob, 0)), yaw, pitch, W, H, 1.05);
+}
+function drawIntro(now) {
+  if (introDone) return;
+  const t = (now - introT0) / 1000;
+  const c = introCam(t);
+  ig.setTransform(DPR, 0, 0, DPR, 0, 0);
+  drawGround(ig, c, t);
+  const it = sceneItems(c, 0, true);
+  for (const o of it.back) o.fn(ig);
+  drawBall(ig, c);
+  // the cup: from a seat in the red end straight at our face
+  if (t > 3.3) {
+    const k = clamp((t - 3.3) / 1.2, 0, 1), kk = k * k;
+    const p = V(lerp(ISEAT.x, IEYE.x, kk), lerp(ISEAT.y, IEYE.y, kk) + Math.sin(k * Math.PI) * 1.4, lerp(ISEAT.z, IEYE.z, kk));
+    drawCup(ig, c, p, t * 8, 1);
+    if (k > .55) { ig.fillStyle = 'rgba(0,0,0,' + clamp((k - .55) / .4, 0, 1) + ')'; ig.fillRect(0, 0, W, H); }
+    if (k >= 1 && !$('introTitle').classList.contains('on')) { $('introTitle').classList.add('on'); }
+  }
+  if (t > 4.6) { ig.fillStyle = '#000'; ig.fillRect(0, 0, W, H); }
+  if (t < 6) requestAnimationFrame(drawIntro);
+}
+function startIntro() {
+  track('game_start', {});
+  if (reduce) { $('introTitle').classList.add('on'); return; }
+  introT0 = performance.now(); requestAnimationFrame(drawIntro);
+}
+function endIntro() {
+  if (introDone) return; introDone = true;
+  $('intro').hidden = true; $('brief').hidden = false;
+}
+$('intro').addEventListener('click', e => {
+  if (e.target.id === 'skip' || $('introTitle').classList.contains('on') || reduce) endIntro();
+});
+
+// ---------- start / end ----------
+function newGame() {
+  G.n = 0; G.total = 0; G.results = []; G.startedAt = performance.now();
+  $('tScore').textContent = '0'; $('over').hidden = true; $('brief').hidden = true; $('hud').hidden = false;
+  $('saveBtn').disabled = false; $('saveBtn').textContent = 'לטבלה!';
+  LB.startGame();
+  newThrow();
+}
+$('goBtn').addEventListener('click', newGame);
+$('againBtn').addEventListener('click', () => { track('play_again', {}); track('game_start', {}); newGame(); });
+function endGame() {
+  G.state = 'over'; $('hud').hidden = true; hint('');
+  const hits = G.results.filter(r => r.kind === 'head' || r.kind === 'body').length;
+  const best = Math.max(0, ...G.results.map(r => r.pts));
+  $('sScore').textContent = G.total.toLocaleString('he-IL'); $('sHits').textContent = hits + '/5'; $('sBest').textContent = best.toLocaleString('he-IL');
+  const KIND = {head: 'בראש', body: 'פגיעה', splash: 'התזה', board: 'שלט', miss: 'פספוס', late: 'שריקה'};
+  $('throws').innerHTML = G.results.map((r, i) => `<div class="${r.kind === 'head' || r.kind === 'body' ? 'hit' : ''}">כוס ${i + 1}<b>${r.pts}</b>${KIND[r.kind]}</div>`).join('');
+  const [title, text] = G.total >= 4200 ? ['אגדה של היציע', 'ה*כבי ביקש להחליף חולצה לפני הקרן. כל היציע האדום שר את השם שלך.']
+    : G.total >= 3000 ? ['זורק של אולטראס', 'רוב הכוסות מצאו אותו. עוד קצת דיוק בעוצמה וזה מושלם.']
+    : G.total >= 1500 ? ['לא רע בכלל', 'הוא הרגיש אותך. בפעם הבאה: תסתכלו על הרוח לפני שאתם מושכים.']
+    : ['הוא נשאר יבש', 'הכוסות נחתו על הדשא. מושכים פחות או יותר, ומכוונים לפי הרוח.'];
+  $('overTitle').textContent = title; $('overText').textContent = text;
+  G.lastEntry = {score: G.total, hits, best, time: (performance.now() - G.startedAt) / 1000};
+  track('game_end', {score: G.total, hits, best, duration_s: Math.round(G.lastEntry.time), won: hits >= 3});
+  $('over').hidden = false;
+  LB.top().then(res => renderBoard(res, null));
+}
+
+// ---------- leaderboard ----------
+const LB = (() => {
+  const sb = window.YALLA_CONFIG && window.YALLA_CONFIG.supabaseUrl ? window.YALLA_CONFIG : null;
+  const limit = p => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]);
+  const headers = () => Object.assign({apikey: sb.supabaseKey, 'Content-Type': 'application/json'}, /^eyJ/.test(sb.supabaseKey) ? {Authorization: 'Bearer ' + sb.supabaseKey} : {});
+  const clean = r => ({name: String(r.name || '').trim().slice(0, 16) || 'אוהד', gate: GATE_NAMES.includes(r.gate) ? r.gate : '?', score: Math.max(0, Math.round(+r.score || 0)), hits: clamp(Math.round(+r.hits || 0), 0, 5)});
+  const localAll = () => { try { return JSON.parse(localStorage.getItem('cornerBoard') || '[]'); } catch (e) { return []; } };
+  function localSave(e) { try { const a = localAll(); a.push(e); a.sort((x, y) => y.score - x.score); localStorage.setItem('cornerBoard', JSON.stringify(a.slice(0, 30))); } catch (err) { /* storage blocked */ } }
+  function playerId() { try { let id = localStorage.getItem('cornerPlayer'); if (!id) { id = crypto.randomUUID(); localStorage.setItem('cornerPlayer', id); } return id; } catch (e) { return crypto.randomUUID(); } }
+  let ticket = null;
+  async function startGame() {
+    ticket = null; if (!sb) return;
+    try { const r = await limit(fetch(sb.supabaseUrl + '/rest/v1/rpc/start_corner_game', {method: 'POST', headers: headers(), body: JSON.stringify({p_player: playerId()})})); if (r.ok) ticket = await r.json(); } catch (e) { /* offline */ }
+  }
+  async function save(e) {
+    localSave(e);
+    if (!sb || !ticket) return false;
+    const t = ticket; ticket = null;
+    try {
+      const r = await limit(fetch(sb.supabaseUrl + '/rest/v1/rpc/submit_corner_score', {method: 'POST', headers: headers(),
+        body: JSON.stringify({p_game: t, p_name: e.name, p_gate: e.gate, p_score: e.score, p_hits: e.hits, p_best: e.best, p_time: Math.round(e.time)})}));
+      return r.ok;
+    } catch (err) { return false; }
+  }
+  async function top() {
+    if (sb) {
+      try {
+        const r = await limit(fetch(sb.supabaseUrl + '/rest/v1/corner_scores?select=name,gate,score,hits&order=score.desc,created_at.asc&limit=300', {headers: headers()}));
+        if (r.ok) { const seen = new Set(), rows = []; for (const x of await r.json()) { const c = clean(x), k = c.name + '|' + c.gate; if (!seen.has(k)) { seen.add(k); rows.push(c); } } return {rows, shared: true}; }
+      } catch (e) { /* fall through */ }
+    }
+    return {rows: localAll().map(clean), shared: false};
+  }
+  return {startGame, save, top};
+})();
+let pickedGate = null;
+try { pickedGate = localStorage.getItem('derbyDayGate'); $('nameIn').value = localStorage.getItem('derbyDayName') || ''; } catch (e) { /* ignore */ }
+$('gatePick').innerHTML = GATE_NAMES.map(g => `<button type="button" role="radio" aria-checked="${g === pickedGate}">${g}</button>`).join('');
+$('gatePick').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  pickedGate = b.textContent; $('gatePick').classList.remove('need');
+  [...$('gatePick').children].forEach(x => x.setAttribute('aria-checked', x === b));
+});
+function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+function renderBoard(res, mine) {
+  const ol = $('lbList'); ol.textContent = '';
+  if (!res.rows.length) ol.append(el('li', 'empty', 'עוד אין תוצאות. תהיה הראשון!'));
+  res.rows.slice(0, 10).forEach((r, i) => {
+    const li = el('li', mine && r.name === mine.name && r.gate === mine.gate && r.score === mine.score ? 'me' : '');
+    li.append(el('span', 'rk', i + 1), el('span', 'nm', r.name), el('span', 'gt', r.gate + ' · ' + r.hits + '/5'), el('strong', '', r.score.toLocaleString('he-IL')));
+    ol.append(li);
+  });
+  $('lbNote').textContent = res.shared ? 'הטבלה משותפת לכל מי שמשחק. כל שחקן מופיע עם התוצאה הכי טובה שלו.' : 'הטבלה המשותפת לא זמינה כרגע, אז התוצאה נשמרה רק במכשיר הזה.';
+}
+$('scoreForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('nameIn').value.trim();
+  if (!name) { $('nameIn').focus(); return; }
+  if (/מכבי|maccabi/i.test(name)) { pop('לא ביציע שלנו', 'תבחר שם אחר'); return; }
+  if (!pickedGate) { $('gatePick').classList.add('need'); pop('באיזה שער אתה יושב?', ''); return; }
+  try { localStorage.setItem('derbyDayName', name); localStorage.setItem('derbyDayGate', pickedGate); } catch (err) { /* ignore */ }
+  const entry = Object.assign({}, G.lastEntry, {name: name.slice(0, 16), gate: pickedGate});
+  $('saveBtn').disabled = true; $('saveBtn').textContent = 'שומר…';
+  const ok = await LB.save(entry);
+  track('score_saved', {gate: entry.gate, score: entry.score, shared: ok});
+  renderBoard(await LB.top(), entry);
+  $('saveBtn').textContent = ok ? 'נשמר ✓' : 'נשמר במכשיר';
+});
+
+// ---------- go ----------
+G.cam = null;
+resize();
+startIntro();
+requestAnimationFrame(frame);
+window.__corner = G;   // for tests
+}
+</script>
+</body>
+</html>

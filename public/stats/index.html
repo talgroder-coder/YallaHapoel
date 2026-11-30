@@ -90,6 +90,8 @@ td small{color:var(--mute);font-weight:500}
   <div class="grid cols">
     <section class="card"><h2>אחרייך הפועל <span>the main game</span></h2><table id="gA"></table></section>
     <section class="card"><h2>Derby Day <span>the hidden game</span></h2><table id="gD"></table></section>
+    <section class="card"><h2>זריקת קרן <span>the hidden water-cup game</span></h2><table id="gC"></table></section>
+    <section class="card"><h2>זריקת קרן · cup by cup <span>stage reached · how each cup ended</span></h2><div class="bars" id="stC"></div></section>
     <section class="card"><h2>Where players stop · אחרייך הפועל <span>stages finished</span></h2><div class="bars" id="stA"></div></section>
     <section class="card"><h2>Where players stop · Derby Day <span>caught at mission</span></h2><div class="bars" id="stD"></div></section>
     <section class="card"><h2>Last 24 hours <span class="legend"><b style="background:#5b7bd5"></b>visits<b style="background:var(--red)"></b>games</span></h2><div class="chart" id="chart"></div><div class="axis" id="axis"></div></section>
@@ -132,10 +134,10 @@ td small{color:var(--mute);font-weight:500}
   var MISSION = {1: '1 · enter', 2: '2 · finger', 3: '3 · selfie', 4: '4 · smoke', 5: '5 · run', 6: '6 · escape'};
 
   function render(d) {
-    var A = d.games.acharaich || {}, D = d.games.derby || {}, L = d.live || {};
-    var starts = (A.starts || 0) + (D.starts || 0), ends = (A.finishes || 0) + (D.finishes || 0), again = (A.play_again || 0) + (D.play_again || 0);
+    var A = d.games.acharaich || {}, D = d.games.derby || {}, C = d.games.corner || {}, L = d.live || {};
+    var starts = (A.starts || 0) + (D.starts || 0) + (C.starts || 0), ends = (A.finishes || 0) + (D.finishes || 0) + (C.finishes || 0), again = (A.play_again || 0) + (D.play_again || 0) + (C.play_again || 0);
     var sup = d.support || {}, supTotal = (sup.ultras || 0) + (sup.wiki || 0) + (sup.amuta || 0);
-    var car = d.car || {};
+    var car = d.car || {}, ccar = d.corner_car || {};
     var period = days === 1 ? 'today' : 'last ' + days + ' days';
     var homeVisits = d.visits || 0;
     $('kpis').innerHTML = [
@@ -145,6 +147,7 @@ td small{color:var(--mute);font-weight:500}
       kpi('Completion', pct(ends, starts), n(ends) + ' games reached the end'),
       kpi('Play again', pct(again, ends), n(again) + ' clicks on play again'),
       kpi('Hidden car found', pct(car.caught, homeVisits), n(car.caught) + ' caught · ' + n(car.hints) + ' saw the hint'),
+      kpi('Black car found', pct(ccar.caught, homeVisits), n(ccar.caught) + ' opened זריקת קרן · ' + n(ccar.hints) + ' saw the hint'),
       kpi('Cause clicks', pct(supTotal, homeVisits), n(supTotal) + ' clicks on donate / join')
     ].join('');
     function gameRows(G, won) {
@@ -162,6 +165,9 @@ td small{color:var(--mute);font-weight:500}
     }
     $('gA').innerHTML = gameRows(A, false);
     $('gD').innerHTML = gameRows(D, true);
+    $('gC').innerHTML = gameRows(C, false) + rows([['3+ hits (counted as a win)', n(C.wins), pct(C.wins, C.finishes)]]);
+    var RES = {head: 'head (1,000)', body: 'body (800)', splash: 'splash (600)', miss: 'near / missed', board: 'hit the boards', late: 'too late (whistle)'};
+    $('stC').innerHTML = bars(C.stages, function (k) { return 'cup ' + k; }, true) + (Object.keys(C.results || {}).length ? '<div class="legend" style="margin-top:8px">How the cups ended:</div>' + bars(C.results, function (k) { return RES[k] || k; }) : '') + (Object.keys(C.left_at || {}).length ? '<div class="legend" style="margin-top:8px">Left the page after cup:</div>' + bars(C.left_at, function (k) { return 'after ' + k; }) : '');
     $('stA').innerHTML = bars(A.stages, function (k) { return 'stage ' + k; }, true) + (Object.keys(A.left_at || {}).length ? '<div class="legend" style="margin-top:8px">Left the page during stage:</div>' + bars(A.left_at, function (k) { return 'after ' + k; }) : '');
     $('stD').innerHTML = bars(D.caught_at, function (k) { return MISSION[k] || k; }) + (Object.keys(D.left_at || {}).length ? '<div class="legend" style="margin-top:8px">Left the page after mission:</div>' + bars(D.left_at, function (k) { return MISSION[k] || k; }, true) : '');
     var h = d.hourly || [], max = Math.max(1, Math.max.apply(null, h.map(function (x) { return Math.max(x[1], x[2]); })));
@@ -170,6 +176,8 @@ td small{color:var(--mute);font-weight:500}
     $('extra').innerHTML = rows([
       ['Saw "Catch Me If You Can"', n(car.hints)],
       ['Caught the car', n(car.caught), n(car.caught_before_hint) + ' before the hint'],
+      ['Saw the "זריקת קרן" hint on the black car', n(ccar.hints)],
+      ['Opened זריקת קרן from the black car', n(ccar.caught), n(ccar.caught_before_hint) + ' before the hint'],
       ['Donate · Ultras', n(sup.ultras)],
       ['Visit WikiHapoel', n(sup.wiki)],
       ['Join · Hapoel Ussishkin', n(sup.amuta)],
@@ -179,7 +187,7 @@ td small{color:var(--mute);font-weight:500}
     ]);
     var dev = d.devices || {};
     $('src').innerHTML = bars(d.sources) + '<div class="legend" style="margin-top:8px">Phone ' + pct(dev.mobile, (dev.mobile || 0) + (dev.desktop || 0)) + ' · Computer ' + pct(dev.desktop, (dev.mobile || 0) + (dev.desktop || 0)) + '</div>';
-    var GN = {home: 'home', acharaich: 'אחרייך', derby: 'Derby'};
+    var GN = {home: 'home', acharaich: 'אחרייך', derby: 'Derby', corner: 'קרן'};
     $('feed').innerHTML = (d.recent || []).map(function (e) {
       var t = new Date(e.t).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Jerusalem'});
       var what = e.n + (e.v != null ? ' · ' + e.v : '') + (e.l ? ' · ' + e.l : '');
