@@ -3,18 +3,17 @@
 export const START_DISTANCE = 1000; // metres from the stadium
 export const START_TOLERANCE = 200; // accept starts 0.8–1.2 km out
 export const ARRIVED_DISTANCE = 150; // closer than this = you reached the ground
-// Yalla Hapoel: 7 stages.
-//  1, 2, 5, 7: Ligat HaAl ground, walk from 1 km.
-//  3, 4: a ground from Hapoel's European nights (2000–2026), walk from 500 m.
-//  6: one look at a European ground from the street – no walking.
+// Yalla Hapoel: 6 stages.
+//  1–3: a Ligat HaAl ground, walk from 1 km (Street View).
+//  4–6: a ground from Hapoel's European nights, seen from above (satellite, no labels):
+//       pick 1 of 6 clubs/grounds before the 20-second countdown runs out.
 export const STAGES = [
   { pool: 'il', mode: 'walk', distance: 1000 },
   { pool: 'il', mode: 'walk', distance: 1000 },
-  { pool: 'eu', mode: 'walk', distance: 500 },
-  { pool: 'eu', mode: 'walk', distance: 500 },
   { pool: 'il', mode: 'walk', distance: 1000 },
-  { pool: 'eu', mode: 'look', distance: 0 },
-  { pool: 'il', mode: 'walk', distance: 1000 },
+  { pool: 'eu', mode: 'sky', distance: 0 },
+  { pool: 'eu', mode: 'sky', distance: 0 },
+  { pool: 'eu', mode: 'sky', distance: 0 },
 ];
 export const ROUNDS = STAGES.length;
 export const stageFor = (round) => STAGES[Math.max(0, Math.min(ROUNDS, round) - 1)];
@@ -28,6 +27,14 @@ export const COUNTRY_POINTS = 150;
 
 /** Full value of a stage: 1,000 for the 1 km stages (and the one-look stage), 500 for the 500 m stages. */
 export const maxPointsFor = (round) => (stageFor(round).distance === 500 ? 500 : MAX_POINTS);
+
+/** Sky stages: 20 seconds on the clock, 50 points for every second left (answer at once = 1,000). */
+export const SKY_SECONDS = 20;
+export const SKY_OPTIONS = 6;
+export function skyPoints(secondsLeft) {
+  const s = Math.max(0, Math.min(SKY_SECONDS, secondsLeft));
+  return Math.round((MAX_POINTS * s) / SKY_SECONDS);
+}
 
 /**
  * Points a correct guess is worth at `distance` metres from the ground.
@@ -146,9 +153,9 @@ export function relativeDirection(headingToStadium, viewHeading) {
 }
 
 /** Hint: the right club plus two others from the same list, never from the same ground. */
-export function hintChoices(answer, clubs, rand = Math.random) {
+export function hintChoices(answer, clubs, rand = Math.random, n = 3) {
   const same = (c) => c.id === answer.id || c.stadium === answer.stadium || (answer.group && c.group === answer.group);
-  const others = pickClubs(clubs.filter((c) => !same(c)), 2, rand);
+  const others = pickClubs(clubs.filter((c) => !same(c)), n - 1, rand);
   return [answer, ...others];
 }
 

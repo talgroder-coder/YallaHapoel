@@ -7,13 +7,13 @@ import { STADIUM_INFO } from './data/stadiums.js';
 import { flagSvg } from './flags.js';
 import {
   ROUNDS, ARRIVED_DISTANCE, HINT_AFTER_COLD, pointsAt, scoreGuess, trend, heatSegments, pickClubs,
-  tierFor, startDistanceFor, stageFor, hintChoices, streakOf, maxPointsFor,
+  tierFor, startDistanceFor, stageFor, hintChoices, streakOf, maxPointsFor, skyPoints, SKY_SECONDS, SKY_OPTIONS,
   nextColdStreak, relativeDirection,
 } from './logic.js';
 import { celebrate, stopCelebration } from './celebrate.js';
 import { loadGoogleMaps, stadiumLocation, findStart, handpickedStart, findStadiumView } from './maps.js';
 import {
-  t, num, km, clubName, countryName, leagueName, getLang, setLang, initialLang,
+  t, tList, num, km, clubName, countryName, leagueName, getLang, setLang, initialLang,
 } from './i18n.js';
 import {
   leaderboardOn, submitScore, startGame, fetchTop, rankFor, savedNickname, cleanNickname, playerId, submitSuggestion,
@@ -362,7 +362,8 @@ async function startRound() {
     const club = queue.shift();
     $('#loading-text').textContent = attempts === 1 ? t(stage.mode === 'look' ? 'loadingLook' : tier === 2 ? 'loadingTier2' : 'loadingFirst') : t('loadingMore', { n: attempts });
     try {
-      prepared = stage.mode === 'look' ? await prepareLook(club) : await prepareRound(club, startDist);
+      prepared = stage.mode === 'sky' ? prepareSky(club)
+        : stage.mode === 'look' ? await prepareLook(club) : await prepareRound(club, startDist);
     } catch (err) {
       console.warn('Round setup failed for', club.id, err);
     }
@@ -382,9 +383,9 @@ async function startRound() {
   }
 
   Object.assign(game, {
-    club: prepared.club, stadium: prepared.stadium, start: prepared.start, tier, startDist, look: stage.mode === 'look',
+    club: prepared.club, stadium: prepared.stadium, start: prepared.start, tier, startDist, look: stage.mode === 'look', sky: stage.mode === 'sky',
     path: [], walked: 0, prevDistance: null, coldStreak: 0, hint: false, hint3: false, hintIds: null,
-    distance: stage.mode === 'look' ? startDist : google.maps.geometry.spherical.computeDistanceBetween(prepared.start.position, prepared.stadium),
+    distance: stage.mode !== 'walk' ? startDist : google.maps.geometry.spherical.computeDistanceBetween(prepared.start.position, prepared.stadium),
     over: false,
   });
   // Points are measured from where this round really started: the first step is always full value.
@@ -400,8 +401,14 @@ async function startRound() {
   const wait = readMs - (performance.now() - shownAt);
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
 
+  document.body.classList.toggle('sky-stage', game.sky);
+  show($('#sky'), game.sky);
+  if (game.sky) {
+    show($('#loading'), false);
+    return startSky();
+  }
   const p = ensurePanorama();
-  // Stage 6: one fixed look – no arrows, no clicking to move.
+  // One fixed look – no arrows, no clicking to move.
   p.setOptions({ linksControl: !game.look, clickToGo: !game.look, disableDoubleClickZoom: game.look, keyboardShortcuts: !game.look });
   document.body.classList.toggle('look-stage', game.look);
   p.setPano(prepared.start.pano);
@@ -410,7 +417,7 @@ async function startRound() {
   show($('#loading'), false);
 }
 
-const VERDICT_KEY = { correct: 'verdictCorrect', country: 'verdictCountry', wrong: 'verdictWrong', arrived: 'verdictArrived' };
+const VERDICT_KEY = { correct: 'verdictCorrect', country: 'verdictCountry', wrong: 'verdictWrong', arrived: 'verdictArrived', timeout: 'verdictTimeout' };
 
 function endRound(guess, reason) {
   if (game.over) return;
@@ -418,9 +425,15 @@ function endRound(guess, reason) {
   updateGuessButton();
   updateHint();
   setPanelOpen(false);
-  const { result, points } = reason === 'arrived'
+  let { result, points } = reason === 'arrived'
     ? { result: 'arrived', points: 0 }
+    : reason === 'timeout' ? { result: 'timeout', points: 0 }
     : scoreGuess(game.club, guess, game.distance, { countryCredit: !SINGLE_LEAGUE, start: game.startActual, max: game.maxPts, hint: game.hint3 });
+  if (game.sky) {
+    stopSkyClock();
+    if (result === 'correct') points = skyPoints(game.skyLeft);
+    show($('#sky'), false);
+  }
   game.total += points;
   if (result === 'correct') game.correct += 1;
   game.history.push({ club: game.club, guess, result, points, distance: game.distance, walked: game.walked, hint: game.hint3 });
@@ -440,6 +453,8 @@ function endRound(guess, reason) {
   if (game.hint3 && result === 'correct') notes.push(t('hintUsedNote'));
   $('#result-detail').textContent = (reason === 'arrived'
     ? t('detailArrived', { walked: km(game.walked) })
+    : reason === 'timeout' ? t('detailTimeout')
+    : game.sky ? t('detailSky', { club: clubName(guess), s: Math.ceil(game.skyLeft) })
     : t('detailGuess', { club: clubName(guess), km: km(game.distance), walked: km(game.walked) }))
     + (notes.length ? ` ${notes.join(' ')}` : '');
   $('#result-points').textContent = `+${num(points)}`;
@@ -451,6 +466,50 @@ function endRound(guess, reason) {
   showStadiumView();
   updateHud();
 }
+
+// ---------- stages 4–6: the ground from above ----------
+let skyMap = null;
+let skyTimer = 0;
+function prepareSky(club) {
+  // European grounds use the checked coordinates directly (no geocoding guesswork).
+  return { club, stadium: new google.maps.LatLng(club.lat, club.lng), start: null };
+}
+function startSky() {
+  const at = game.stadium;
+  const d = 0.007;
+  const opts = {
+    center: at, zoom: 17, mapTypeId: 'satellite', tilt: 0, heading: 0,
+    disableDefaultUI: true, zoomControl: true, gestureHandling: 'greedy', clickableIcons: false, keyboardShortcuts: false,
+    minZoom: 15, maxZoom: 19,
+    restriction: { latLngBounds: { north: at.lat() + d, south: at.lat() - d, east: at.lng() + d * 1.4, west: at.lng() - d * 1.4 }, strictBounds: false },
+  };
+  if (!skyMap) skyMap = new google.maps.Map($('#sky-map'), opts);
+  else skyMap.setOptions(opts);
+  // 6 choices: the right one and 5 other European grounds (never one at the same stadium).
+  const choices = pickClubs(hintChoices(game.club, CLUBS, Math.random, SKY_OPTIONS), SKY_OPTIONS);
+  $('#sky-options').innerHTML = choices.map((c) =>
+    `<button type="button" class="sky-option${c.homeAbroad ? ' home' : ''}" data-id="${c.id}">${escapeHtml(clubName(c))}</button>`).join('');
+  $('#sky-options').querySelectorAll('.sky-option').forEach((b) => b.addEventListener('click', () => {
+    if (game.over) return;
+    b.classList.add('picked');
+    endRound(CLUBS.find((c) => c.id === b.dataset.id));
+  }));
+  game.skyLeft = SKY_SECONDS;
+  const t0 = performance.now();
+  const tick = () => {
+    game.skyLeft = Math.max(0, SKY_SECONDS - (performance.now() - t0) / 1000);
+    const s = Math.ceil(game.skyLeft);
+    $('#sky-clock').textContent = s;
+    $('#sky-clock').classList.toggle('low', s <= 5);
+    $('#sky-worth').textContent = t('skyWorth', { n: num(skyPoints(game.skyLeft)) });
+    if (game.skyLeft <= 0) endRound(null, 'timeout');
+  };
+  stopSkyClock();
+  tick();
+  skyTimer = setInterval(tick, 100);
+  $('#sky-options button')?.focus({ preventScroll: true });
+}
+function stopSkyClock() { clearInterval(skyTimer); skyTimer = 0; }
 
 // ---------- stadium reveal ----------
 function stadiumLabel(club) {
@@ -531,6 +590,16 @@ function drawResultMap() {
     maxZoom: 19,
     attribution: '&copy; OpenStreetMap contributors',
   }).addTo(leafletMap);
+  if (!game.start) {
+    // Sky stages: there was no walk, just show the ground.
+    const at = toLL(game.stadium);
+    L.circleMarker(at, { radius: 11, color: '#111111', weight: 3, fillColor: '#7FB069', fillOpacity: 1 })
+      .bindTooltip(stadiumLabel(game.club).name, { permanent: true, direction: 'bottom' }).addTo(leafletMap);
+    resultBounds = L.latLng(at[0], at[1]).toBounds(1500);
+    leafletMap.fitBounds(resultBounds);
+    setTimeout(refitResultMap, 50);
+    return;
+  }
   const start = toLL(game.start.position);
   const walked = game.path.length ? game.path.map(toLL) : [start];
   const here = walked[walked.length - 1];
@@ -548,7 +617,7 @@ function drawResultMap() {
   setTimeout(refitResultMap, 50);
 }
 
-const SUM_KEY = { correct: 'sumCorrect', country: 'sumCountry', arrived: 'sumArrived', wrong: 'sumWrong' };
+const SUM_KEY = { correct: 'sumCorrect', country: 'sumCountry', arrived: 'sumArrived', wrong: 'sumWrong', timeout: 'sumWrong' };
 function showSummary() {
   show($('#result'), false);
   $('#summary-total').textContent = t('points', { n: num(game.total) });
@@ -697,7 +766,7 @@ async function newGame() {
   Object.assign(game, { clubs: pool('il'), clubs2, round: 0, total: 0, correct: 0, history: [] });
   startGame(); // server ticket for this game's score
   lastScore = { correct: 0, total: 0 };
-  await startRound();
+  showGuide(stageFor(1));
 }
 
 // ---------- events ----------
@@ -805,22 +874,33 @@ $('#suggest-form').addEventListener('submit', async (e) => {
 function nextStep() {
   if (game.round >= ROUNDS) return showSummary();
   const next = stageFor(game.round + 1);
-  if ((next.pool === 'eu' && stageFor(game.round).pool !== 'eu') || next.mode === 'look') return showTier2Intro(next);
+  if (next.mode !== stageFor(game.round).mode) return showGuide(next);
   startRound();
 }
-// Before the European stages (3 and 6): a short intro card.
-function showTier2Intro(next) {
-  const look = next.mode === 'look';
-  $('#tier2-badge').textContent = t(look ? 'lookBadge' : 'euBadge');
-  show($('#tier2-badge'), !!$('#tier2-badge').textContent);
-  $('#tier2-title').textContent = t(look ? 'lookTitle' : 'euTitle');
-  $('#tier2-text').innerHTML = t(look ? 'lookText' : 'euText');
-  $('#tier2-go').textContent = t(look ? 'lookGo' : 'euGo');
+// A quick guide before each kind of stage (1–3 walk, 4–6 from above): how it works + how to score.
+const GUIDE_SKIP = 'yh:skip-guides';
+function showGuide(next) {
+  let skipAll = false;
+  try { skipAll = localStorage.getItem(GUIDE_SKIP) === '1'; } catch { /* private mode */ }
+  if (skipAll) return startRound();
+  const k = next.mode === 'sky' ? 'Sky' : 'Walk';
+  $('#guide-stage').textContent = t(`guide${k}Stage`);
+  $('#tier2-badge').textContent = t(`guide${k}Badge`);
+  $('#tier2-title').textContent = t(`guide${k}Title`);
+  $('#guide-steps').innerHTML = tList(`guide${k}Steps`).map((x) => `<li>${x}</li>`).join('');
+  $('#guide-points').innerHTML = tList(`guide${k}Points`).map((x) => `<li>${x}</li>`).join('');
   show($('#result'), false);
+  show($('#loading'), false);
   show($('#tier2'), true);
   $('#tier2-go').focus();
 }
 $('#tier2-go').addEventListener('click', () => { show($('#tier2'), false); startRound(); });
+// דלג: skip the guide now and in later games.
+$('#guide-skip').addEventListener('click', () => {
+  try { localStorage.setItem(GUIDE_SKIP, '1'); } catch { /* private mode */ }
+  show($('#tier2'), false);
+  startRound();
+});
 $('#next-btn').addEventListener('click', () => {
   const stage = suggestionDue();
   if (stage) openSuggest(stage, nextStep);

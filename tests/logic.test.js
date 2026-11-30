@@ -159,12 +159,24 @@ test('start arrows: one must point roughly towards the ground', async () => {
   assert.equal(pointsToward([], 0), false);
 });
 
-test('Yalla Hapoel: 7 stages in the right order', async () => {
-  const { STAGES, ROUNDS, stageFor, startDistanceFor } = await import('../src/logic.js');
-  assert.equal(ROUNDS, 7);
-  assert.deepEqual(STAGES.map((x) => `${x.pool}:${x.mode}`), ['il:walk', 'il:walk', 'eu:walk', 'eu:walk', 'il:walk', 'eu:look', 'il:walk']);
-  assert.deepEqual([1, 3, 6].map(startDistanceFor), [1000, 500, 1]);
-  assert.equal(stageFor(6).mode, 'look');
+test('Yalla Hapoel: 6 stages – 3 walks in Israel, 3 European grounds from above', async () => {
+  const { STAGES, ROUNDS, stageFor, startDistanceFor, skyPoints, SKY_SECONDS } = await import('../src/logic.js');
+  assert.equal(ROUNDS, 6);
+  assert.deepEqual(STAGES.map((x) => `${x.pool}:${x.mode}`), ['il:walk', 'il:walk', 'il:walk', 'eu:sky', 'eu:sky', 'eu:sky']);
+  assert.deepEqual([1, 3, 4].map(startDistanceFor), [1000, 1000, 1]);
+  assert.equal(stageFor(6).mode, 'sky');
+  assert.equal(SKY_SECONDS, 20);
+  assert.deepEqual([20, 14, 0.4, 0, -3].map(skyPoints), [1000, 700, 20, 0, 0]);
+});
+
+test('sky stage: 6 choices, the right one and 5 from other grounds', async () => {
+  const { EUROPE } = await import('../src/data/europe.js');
+  for (const a of EUROPE) {
+    const h = hintChoices(a, EUROPE, Math.random, 6);
+    assert.equal(h.length, 6);
+    assert.equal(new Set(h.map((c) => c.id)).size, 6);
+    assert.ok(h.slice(1).every((c) => c.stadium !== a.stadium));
+  }
 });
 
 test('Europe: every opponent has a Hebrew name, a location and our results', async () => {
@@ -210,7 +222,7 @@ test('streak counts correct answers in a row at the end', () => {
 
 test('every stage starts at full value: 1,000 for 1 km, 500 for 500 m', async () => {
   const { maxPointsFor } = await import('../src/logic.js');
-  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map(maxPointsFor), [1000, 1000, 500, 500, 1000, 1000, 1000]);
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map(maxPointsFor), [1000, 1000, 1000, 1000, 1000, 1000]);
   // start point 930 m out: still 1,000 at the start, half way = 500
   assert.equal(pointsAt(930, 930, 1000), 1000);
   assert.equal(pointsAt(465, 930, 1000), 500);

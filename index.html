@@ -428,6 +428,19 @@
   <!-- GAME -->
   <main id="game" class="screen hidden" aria-label="Game" data-i18n-aria="game">
     <div id="pano" dir="ltr" aria-label="Street View" data-i18n-aria="streetView"></div>
+    <section id="sky" class="sky hidden" aria-labelledby="sky-q">
+      <div id="sky-map" class="sky-map" dir="ltr" aria-label="Satellite view of the ground"></div>
+      <div class="sky-panel">
+        <div class="sky-top">
+          <div class="sky-clock" id="sky-clock" aria-live="off">20</div>
+          <div class="sky-ask">
+            <h2 id="sky-q">של מי המגרש הזה?</h2>
+            <span class="sky-worth" id="sky-worth"></span>
+          </div>
+        </div>
+        <div class="sky-options" id="sky-options"></div>
+      </div>
+    </section>
 
     <div class="tab tab-title" data-i18n="brand">matchdaywalk.com</div>
 
@@ -497,12 +510,22 @@
     </div>
 
     <div id="tier2" class="overlay center hidden" role="dialog" aria-modal="true" aria-labelledby="tier2-title">
-      <div class="tier2-card">
-        <span class="tier2-badge" id="tier2-badge"></span>
+      <div class="tier2-card guide-card">
+        <div class="guide-head">
+          <span class="guide-stage" id="guide-stage"></span>
+          <span class="tier2-badge" id="tier2-badge"></span>
+        </div>
         <h2 id="tier2-title"></h2>
-        <img class="tier2-logo" src="./hapoel.png" alt="" width="72" height="72">
-        <p id="tier2-text"></p>
-        <button type="button" class="btn btn-kickoff" id="tier2-go"></button>
+        <ol class="guide-steps" id="guide-steps"></ol>
+        <div class="guide-points">
+          <strong data-i18n="guidePointsTitle">איך מקבלים נקודות</strong>
+          <ul id="guide-points"></ul>
+        </div>
+        <p id="tier2-text" class="hidden"></p>
+        <div class="guide-actions">
+          <button type="button" class="btn btn-kickoff" id="tier2-go">יאללה הפועל!</button>
+          <button type="button" class="btn btn-ghost-dark" id="guide-skip" data-i18n="guideSkip">דלג</button>
+        </div>
       </div>
     </div>
 

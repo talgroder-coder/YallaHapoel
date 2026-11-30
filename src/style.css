@@ -249,7 +249,7 @@ h1, h2, h3 { font-family: var(--cond); margin: 0; }
 .verdict { margin: 0; font-family: var(--cond); font-weight: 800; font-size: 22px; letter-spacing: 0.08em; text-transform: uppercase; display: inline-flex; align-self: flex-start; padding: 2px 10px; border-radius: 6px; }
 .verdict.correct { background: #DDF3E3; color: #135C2B; }
 .verdict.country { background: var(--orange-soft); color: #8A0010; }
-.verdict.wrong, .verdict.arrived { background: #FBE1E1; color: #8E1C1C; }
+.verdict.wrong, .verdict.arrived, .verdict.timeout { background: #FBE1E1; color: #8E1C1C; }
 .result-card h2 { font-size: 46px; line-height: 1.02; }
 .detail { margin: 0; color: var(--on-light-muted); font-size: 17px; line-height: 1.4; }
 .result-points { margin: 4px 0 6px; display: flex; align-items: baseline; gap: 8px; }
@@ -563,3 +563,42 @@ h1, h2, h3 { font-family: var(--cond); margin: 0; }
 .sb-dot.miss, .summary-dots .sb-dot.miss { background: #E2001A; color: #FFFFFF; }
 /* Hapoel's "home" grounds abroad: picked = red frame, text stays black */
 .team-btn.home-abroad.selected { background: #FFD9DD; border: 2px solid var(--orange); color: var(--black); font-weight: 800; }
+
+/* ---------- stages 4–6: the ground from above ---------- */
+.sky { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; background: #0A0A0C; }
+.sky.hidden { display: none; }
+.sky-map { flex: 1; min-height: 0; }
+.sky-panel { background: var(--white); color: var(--black); padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.25); }
+.sky-top { display: flex; align-items: center; gap: 14px; }
+.sky-clock { flex: none; width: 62px; height: 62px; border-radius: 50%; border: 6px solid var(--orange); box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-family: var(--cond); font-weight: 900; font-size: 30px; color: var(--black); background: var(--white); }
+.sky-clock.low { background: var(--orange); color: var(--white); animation: sky-pulse 0.5s ease-in-out infinite alternate; }
+@keyframes sky-pulse { to { transform: scale(1.08); } }
+.sky-ask h2 { margin: 0; font-size: 22px; line-height: 1.1; }
+.sky-worth { font-family: var(--cond); font-weight: 800; font-size: 18px; color: var(--orange-2); }
+.sky-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 900px) { .sky-options { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sky-panel { padding-inline: 24px; } }
+.sky-option { min-height: 52px; border: 2px solid #D9D2C7; border-radius: 12px; background: var(--white); color: var(--black); font-family: inherit; font-weight: 700; font-size: 16px; line-height: 1.2; padding: 6px 8px; cursor: pointer; }
+.sky-option:hover { border-color: var(--orange); }
+.sky-option.home { background: #FFF4F5; }
+.sky-option.picked { border-color: var(--orange); background: #FFD9DD; color: var(--black); }
+body.sky-stage #guess-panel, body.sky-stage .hint-bar, body.sky-stage #hint { display: none; }
+
+/* ---------- quick guide before each kind of stage ---------- */
+.guide-card { text-align: start; max-width: 440px; display: flex; flex-direction: column; gap: 14px; }
+.guide-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.guide-stage { background: var(--black); color: var(--white); font-weight: 700; font-size: 14px; padding: 4px 12px; border-radius: 999px; }
+.guide-card .tier2-badge { margin: 0; }
+.guide-card h2 { margin: 0; }
+.guide-steps { margin: 0; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.45; }
+.guide-points { border: 2px solid var(--orange); border-radius: 14px; padding: 10px 14px; background: #FFF4F5; }
+.guide-points strong { color: var(--orange-2); font-size: 16px; }
+.guide-points ul { margin: 6px 0 0; padding-inline-start: 18px; font-size: 15px; line-height: 1.4; }
+.guide-actions { display: flex; gap: 10px; }
+.guide-actions .btn-kickoff { flex: 1; }
+.btn-ghost-dark { background: var(--white); color: var(--black); border: 2px solid #CFCFCF; border-radius: 12px; min-height: 52px; padding: 0 18px; font-weight: 700; font-size: 17px; }
+.guide-card { align-items: stretch; }
+/* sky stages: only the score dots and total stay on top; no walking controls */
+body.sky-stage .tab-meter, body.sky-stage #worth-chip, body.sky-stage .bottombar, body.sky-stage #guess-panel { display: none !important; }
+body.sky-stage .sky { z-index: 6; }
+body.sky-stage .tab-chips { z-index: 7; }
+.guide-actions .btn-kickoff { white-space: nowrap; font-size: clamp(20px, 6vw, 26px); padding-inline: 12px; }
