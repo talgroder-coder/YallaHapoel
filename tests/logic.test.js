@@ -181,7 +181,7 @@ test('sky stage: 6 choices, the right one and 5 from other grounds', async () =>
 
 test('Europe: every opponent has a Hebrew name, a location and our results', async () => {
   const { EUROPE, MEETINGS } = await import('../src/data/europe.js');
-  assert.equal(EUROPE.length, 47);
+  assert.equal(EUROPE.length, 46);
   assert.equal(EUROPE.filter((c) => c.homeAbroad).length, 5);
   const ids = EUROPE.map((c) => c.id);
   assert.equal(new Set(ids).size, ids.length);

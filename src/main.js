@@ -763,7 +763,7 @@ async function newGame() {
   renderMiniFlags();
   const pool = (id) => { setPool(id); return pickClubs(CLUBS.filter((c) => !c.noStart), CLUBS.length); };
   const clubs2 = pool('eu');
-  Object.assign(game, { clubs: pool('il'), clubs2, round: 0, total: 0, correct: 0, history: [] });
+  Object.assign(game, { clubs: pool('il'), clubs2, round: 0, total: 0, correct: 0, history: [], suggestAsked: [] });
   startGame(); // server ticket for this game's score
   lastScore = { correct: 0, total: 0 };
   showGuide(stageFor(1));
@@ -820,14 +820,15 @@ const readNum = (k) => { try { return Number(localStorage.getItem(k)) || 0; } ca
 function countStadiumDone() {
   try { localStorage.setItem(DONE_STORE, String(readNum(DONE_STORE) + 1)); } catch { /* private mode */ }
 }
+// The suggestion box: at the end of stage 2 and at the end of the last stage, once each per game.
 function suggestionDue() {
   if (!leaderboardOn()) return 0;
-  const done = readNum(DONE_STORE);
-  let asked = [];
-  try { asked = JSON.parse(localStorage.getItem(ASKED_STORE) || '[]'); } catch { /* ignore */ }
-  return SUGGEST_AT.find((n) => done >= n && !asked.includes(n)) || 0;
+  const at = game.round === 2 || game.round === ROUNDS ? game.round : 0;
+  if (!at || (game.suggestAsked || []).includes(at)) return 0;
+  return at;
 }
 function markAsked(stage) {
+  game.suggestAsked = [...(game.suggestAsked || []), stage];
   let asked = [];
   try { asked = JSON.parse(localStorage.getItem(ASKED_STORE) || '[]'); } catch { /* ignore */ }
   // Asking at 5 also covers any milestone that was skipped over.

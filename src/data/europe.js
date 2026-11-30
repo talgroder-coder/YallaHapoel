@@ -12,8 +12,8 @@ export const EUROPE = [
   e('milan', 'Milan', 'מילאן', 'איטליה', "San Siro", 'מילאנו', 45.4782, 9.1240),
   e('leeds', 'Leeds United', 'לידס יונייטד', 'אנגליה', "Elland Road", 'לידס', 53.7779, -1.5722),
   e('banants', 'Banants (Urartu)', 'בנאנטס (אורארטו)', 'ארמניה', "Republican Stadium", 'ירוואן', 40.1720, 44.5255),
-  e('domzale', 'Domžale', 'דומז׳אלה', 'סלובניה', "Športni park Domžale", 'דומז׳אלה', 46.1346, 14.6017),
-  e('panathinaikos', 'Panathinaikos', 'פנאתינייקוס', 'יוון', "Olympic Stadium (OAKA)", 'אתונה', 38.0326, 23.7944),
+  e('domzale', 'Domžale', 'דומז׳אלה', 'סלובניה', "Športni park Domžale", 'דומז׳אלה', 46.1365, 14.602),
+  e('panathinaikos', 'Panathinaikos', 'פנאתינייקוס', 'יוון', "Olympic Stadium (OAKA)", 'אתונה', 38.0362, 23.7876),
   e('rapid-buc', 'Rapid București', 'ראפיד בוקרשט', 'רומניה', "Arena Națională", 'בוקרשט', 44.4372, 26.1525),
   e('psg', 'Paris Saint-Germain', 'פריז סן ז׳רמן', 'צרפת', "Parc des Princes", 'פריז', 48.8414, 2.2531),
   e('rangers', 'Rangers', 'ריינג׳רס', 'סקוטלנד', "Ibrox Stadium", 'גלזגו', 55.8532, -4.3093),
@@ -27,9 +27,9 @@ export const EUROPE = [
   e('teplice', 'Teplice', 'טפליצה', 'צ׳כיה', "Stadion Na Stínadlech", 'טפליצה', 50.6398, 13.8188),
   e('hamburg', 'Hamburger SV', 'המבורג', 'גרמניה', "Volksparkstadion", 'המבורג', 53.5872, 9.8987),
   e('celtic', 'Celtic', 'סלטיק', 'סקוטלנד', "Celtic Park", 'גלזגו', 55.8502, -4.2068),
-  e('rubin', 'Rubin Kazan', 'רובין קאזאן', 'רוסיה', "Central Stadium", 'קאזאן', 55.7964, 49.0972),
+  e('rubin', 'Rubin Kazan', 'רובין קאזאן', 'רוסיה', "Central Stadium", 'קאזאן', 55.7964, 49.099),
   e('zeljeznicar', 'Željezničar', 'ז׳לייזניצ׳אר', 'בוסניה', "Stadion Grbavica", 'סרייבו', 43.8466, 18.3876),
-  e('aktobe', 'Aktobe', 'אקטובה', 'קזחסטן', "Central Stadium Aktobe", 'אקטובה', 50.2925, 57.1607),
+  e('aktobe', 'Aktobe', 'אקטובה', 'קזחסטן', "Central Stadium Aktobe", 'אקטובה', 50.2916, 57.1594),
   e('salzburg', 'Red Bull Salzburg', 'רד בול זלצבורג', 'אוסטריה', "Red Bull Arena", 'זלצבורג', 47.8164, 12.9982),
   e('lyon', 'Lyon', 'ליון', 'צרפת', "Stade de Gerland", 'ליון', 45.7238, 4.8323),
   e('benfica', 'Benfica', 'בנפיקה', 'פורטוגל', "Estádio da Luz", 'ליסבון', 38.7527, -9.1847),
@@ -38,7 +38,6 @@ export const EUROPE = [
   e('ekranas', 'Ekranas', 'אקרנאס', 'ליטא', "Aukštaitija Stadium", 'פנבז׳יס', 55.7392, 24.3595),
   e('psv', 'PSV Eindhoven', 'PSV איינדהובן', 'הולנד', "Philips Stadion", 'איינדהובן', 51.4417, 5.4674),
   e('legia', 'Legia Warsaw', 'לגיה ורשה', 'פולין', "Stadion Wojska Polskiego", 'ורשה', 52.2205, 21.0407),
-  e('dudelange', 'F91 Dudelange', 'F91 דודלנז׳', 'לוקסמבורג', "Stade Jos Nosbaum", 'דודלנז׳', 49.4724, 6.0848),
   e('plzen', 'Viktoria Plzeň', 'ויקטוריה פלזן', 'צ׳כיה', "Doosan Arena", 'פלזן', 49.7500, 13.3851),
   e('academica', 'Académica', 'אקדמיקה קואימברה', 'פורטוגל', "Estádio Cidade de Coimbra", 'קואימברה', 40.2032, -8.4077),
   e('beroe', 'Beroe Stara Zagora', 'ברואה סטארה זאגורה', 'בולגריה', "Beroe Stadium", 'סטארה זאגורה', 42.4328, 25.6153),
@@ -157,9 +156,6 @@ export const MEETINGS = {
   ],
   "legia": [
     "הליגה האירופית 2011/12, שלב הבתים: 2–0 בבית, 2–3 בחוץ."
-  ],
-  "dudelange": [
-    "הליגה האירופית 2012/13, פלייאוף: 4–0 בבית, 3–1 בחוץ (7–1 בסיכום)."
   ],
   "plzen": [
     "הליגה האירופית 2012/13, שלב הבתים: 1–2 בבית, 0–4 בחוץ."
