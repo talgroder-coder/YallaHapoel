@@ -25,7 +25,9 @@
     if (!car) return null;
     var r = car.getBoundingClientRect();
     if (!r.width) return null;
-    var el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    var x0 = Math.max(0, r.left), x1 = Math.min(innerWidth, r.right), y0 = Math.max(0, r.top), y1 = Math.min(innerHeight, r.bottom);
+    if (x1 - x0 < 12 || y1 - y0 < 12) return null;                    // (on a phone the car is partly off screen)
+    var el = document.elementFromPoint((x0 + x1) / 2, (y0 + y1) / 2);
     if (!el || !el.closest || !el.closest('#home')) return null;      // a dialog or another screen is on top
     return r;
   }
@@ -58,7 +60,7 @@
     if (show) {
       ring.style.left = (r.left - 10) + 'px'; ring.style.top = (r.top - 10) + 'px';
       ring.style.width = (r.width + 20) + 'px'; ring.style.height = (r.height + 20) + 'px';
-      tag.style.left = (r.left + r.width / 2) + 'px'; tag.style.top = (r.top - 16) + 'px';
+      tag.style.left = Math.max(70, Math.min(innerWidth - 70, r.left + r.width / 2)) + 'px'; tag.style.top = (r.top - 16) + 'px';
     }
     requestAnimationFrame(frame);
   }
