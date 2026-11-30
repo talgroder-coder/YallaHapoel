@@ -86,7 +86,7 @@
     var t = e.target && e.target.closest ? e.target : null; if (!t) return;
     var a = t.closest('a.btn-support');
     if (a) {
-      var label = /grow\.link/.test(a.href) ? 'ultras' : /paypal/.test(a.href) ? 'wiki' : /amuta/.test(a.href) ? 'amuta' : 'other';
+      var label = /grow\.link/.test(a.href) ? 'ultras' : /paypal|red-fans/.test(a.href) ? 'wiki' : /amuta/.test(a.href) ? 'amuta' : 'other';
       log('support_click', 'home', null, label);
       try { if (!local) gtag('event', 'support_click', {target: label}); } catch (err) { /* ignore */ }
       return;
