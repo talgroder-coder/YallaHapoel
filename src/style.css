@@ -625,3 +625,4 @@ body.sky-stage .tab-chips { z-index: 7; }
 .fifty-btn small { font-family: inherit; font-weight: 600; font-size: 14px; }
 .fifty-btn.hidden { display: none; }
 body.quiz-stage .tab-meter, body.quiz-stage #worth-chip, body.quiz-stage .bottombar, body.quiz-stage #guess-panel, body.quiz-stage #pano { visibility: hidden; }
+#quiz-next { width: 100%; }

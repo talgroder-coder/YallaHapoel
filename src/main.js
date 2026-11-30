@@ -495,7 +495,11 @@ function finishQuizRound(right, pts, message) {
   const fb = $('#bonus-feedback');
   fb.textContent = message;
   fb.className = `bonus-feedback ${right ? 'ok' : 'no'}`;
-  setTimeout(() => { show($('#bonus'), false); afterRound(); }, right ? 3200 : 2600);
+  // The player reads the answer and moves on when ready.
+  const next = $('#quiz-next');
+  show(next, true);
+  next.focus({ preventScroll: true });
+  next.onclick = () => { show(next, false); show($('#bonus'), false); afterRound(); };
 }
 function quizClock(seconds, onTick, onEnd) {
   const t0 = performance.now();
@@ -519,6 +523,7 @@ function startQuiz(q) {
   $('#bonus-options').className = `bonus-options${q.options.length === 2 ? ' two' : ''}${q.options.some((o) => o.length > 22) ? ' long' : ''}`;
   $('#bonus-options').innerHTML = q.options.map((o, i) => `<button type="button" class="sky-option" ${q.ltr ? 'dir="ltr"' : ''} data-i="${i}">${escapeHtml(o)}</button>`).join('');
   show($('#bonus-feedback'), false);
+  show($('#quiz-next'), false);
   show($('#fifty-btn'), !game.fiftyUsed && q.options.length === 4);
   show($('#bonus'), true);
   const worth = (left) => { $('#bonus-worth').textContent = t('skyWorth', { n: num(quizPoints(left, q.seconds, half)) }); };
@@ -557,6 +562,7 @@ function startSpeed() {
   $('#quiz-stage').textContent = `שלב ${game.round} · סיבוב מהיר`;
   show($('#fifty-btn'), false);
   show($('#bonus-feedback'), false);
+  show($('#quiz-next'), false);
   show($('#bonus'), true);
   const showStatement = () => {
     const st = SPEED.statements[i];
