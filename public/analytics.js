@@ -103,6 +103,8 @@
     var data = {title: 'אחרייך הפועל!', text: 'אחרייך הפועל! משחק ניחוש מגרשים לאוהדי הפועל 🔴', url: url};
     function flash(t) { var old = label.textContent; label.textContent = t; b.classList.add('done'); setTimeout(function () { label.textContent = old; b.classList.remove('done'); }, 1800); }
     b.addEventListener('click', function () {
+      // every tap on the button, whether or not the person then picks an app
+      try { if (!local) gtag('event', 'share_button_click', {location: 'home', method: navigator.share ? 'menu' : 'copy'}); } catch (e) { /* ignore */ }
       if (navigator.share) {
         navigator.share(data).then(function () { log('share_click', 'home', null, 'menu'); try { if (!local) gtag('event', 'share', {method: 'menu'}); } catch (e) {} }).catch(function () {});
         return;
