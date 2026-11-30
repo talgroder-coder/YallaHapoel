@@ -406,12 +406,12 @@ const LEAGUE_HE = {
 };
 const CLUB_HE = {
   // Israel
-  'maccabi-ta': 'מכבי תל אביב', 'hapoel-ta': 'הפועל תל אביב', 'hapoel-bs': 'הפועל באר שבע',
-  beitar: 'בית״ר ירושלים', 'hapoel-jlm': 'הפועל ירושלים', 'maccabi-haifa': 'מכבי חיפה',
-  'hapoel-haifa': 'הפועל חיפה', netanya: 'מכבי נתניה', sakhnin: 'בני סכנין',
+  'maccabi-ta': '*כבי תל אביב', 'hapoel-ta': 'הפועל תל אביב', 'hapoel-bs': 'הפועל באר שבע',
+  beitar: 'בית״ר ירושלים', 'hapoel-jlm': 'הפועל ירושלים', 'maccabi-haifa': '*כבי חיפה',
+  'hapoel-haifa': 'הפועל חיפה', netanya: '*כבי נתניה', sakhnin: 'בני סכנין',
   'kiryat-shmona': 'עירוני קריית שמונה', tiberias: 'עירוני טבריה',
-  'hapoel-pt': 'הפועל פתח תקווה', 'maccabi-pt': 'מכבי פתח תקווה', 'hapoel-rg': 'הפועל רמת גן',
-  reineh: 'מכבי בני ריינה', ashdod: 'מ.ס. אשדוד',
+  'hapoel-pt': 'הפועל פתח תקווה', 'maccabi-pt': '*כבי פתח תקווה', 'hapoel-rg': 'הפועל רמת גן',
+  reineh: '*כבי בני ריינה', ashdod: 'מ.ס. אשדוד',
   // England
   arsenal: 'ארסנל', 'aston-villa': 'אסטון וילה', bournemouth: 'בורנמות׳', brentford: 'ברנטפורד',
   brighton: 'ברייטון', chelsea: 'צ׳לסי', coventry: 'קובנטרי סיטי', 'crystal-palace': 'קריסטל פאלאס',
@@ -451,8 +451,8 @@ const CLUB_HE = {
   // Israel – Liga Leumit
   'bnei-yehuda': 'בני יהודה', 'kafr-qasim': 'כפר קאסם', 'kiryat-yam': 'מ.ס. קריית ים', 'hapoel-acre': 'הפועל עכו',
   'hapoel-afula': 'הפועל עפולה', 'kfar-saba': 'הפועל כפר סבא', 'kfar-shalem': 'הפועל כפר שלם', raanana: 'הפועל רעננה',
-  rishon: 'הפועל ראשון לציון', modiin: 'עירוני מודיעין', nazareth: 'מכבי אחי נצרת', herzliya: 'מכבי הרצליה',
-  'kiryat-gat': 'מכבי קריית גת', jaffa: 'מכבי יפו',
+  rishon: 'הפועל ראשון לציון', modiin: 'עירוני מודיעין', nazareth: '*כבי אחי נצרת', herzliya: '*כבי הרצליה',
+  'kiryat-gat': '*כבי קריית גת', jaffa: '*כבי יפו',
   // England – Championship
   birmingham: 'ברמינגהאם סיטי', blackburn: 'בלקברן', bolton: 'בולטון', 'bristol-city': 'בריסטול סיטי', burnley: 'ברנלי',
   cardiff: 'קארדיף סיטי', charlton: 'צ׳רלטון', derby: 'דרבי קאונטי', lincoln: 'לינקולן סיטי', middlesbrough: 'מידלסברו',

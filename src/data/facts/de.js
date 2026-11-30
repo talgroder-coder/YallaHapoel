@@ -28,7 +28,7 @@ export default {
     'Its south stand, the Yellow Wall, holds about 25,000 standing fans.',
   ], 'סיגנל אידונה פארק', 'דורטמונד', [
     'האצטדיון הגדול בגרמניה, מוכר במשך שנים בשם וסטפאלנשטדיון.',
-    'היציע הדרומי שלו, ״החומה הצהובה״, מכיל כ־25,000 אוהדים בעמידה.',
+    'היציע הדרומי שלו, ״החומה ה*הובה״, מכיל כ־25,000 אוהדים בעמידה.',
   ]),
   'Ursapharm-Arena an der Kaiserlinde': s(0, 10000, [
     'Spiesen-Elversberg has about 13,000 people, one of the smallest places ever to have a Bundesliga club.',

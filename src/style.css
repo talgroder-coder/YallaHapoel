@@ -62,6 +62,11 @@ h1, h2, h3 { font-family: var(--cond); margin: 0; }
 .btn-kickoff:active { transform: translateY(4px); box-shadow: 0 2px 0 #7A000E, 0 8px 18px rgba(0, 0, 0, 0.4); }
 .btn-wood { background: rgba(0, 0, 0, 0.25); color: var(--white); border: 2px solid rgba(255, 255, 255, 0.6); }
 .btn-wood:hover { background: rgba(255, 255, 255, 0.08); }
+/* donate / join: two quiet buttons under the main ones, text centred both ways */
+.support-links { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; max-width: 560px; }
+.btn-support { background: rgba(0, 0, 0, 0.3); color: var(--white); border: 2px solid rgba(255, 255, 255, 0.55); border-radius: 12px; min-height: 56px; padding: 8px 12px; font-size: 21px; line-height: 1.15; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; }
+.btn-support:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--white); }
+.site-credit { margin: -4px 0 0; font-size: 13px; color: rgba(255, 255, 255, 0.6); }
 /* country dropdown */
 .country-pick { display: flex; flex-direction: column; gap: 8px; width: min(420px, 100%); }
 .country-pick label { font-family: var(--cond); font-weight: 700; font-size: 20px; color: var(--white); }
@@ -346,6 +351,10 @@ h1, h2, h3 { font-family: var(--cond); margin: 0; }
   .modal-card { padding: 20px; }
   .btn-kickoff { width: 100%; font-size: 30px; min-height: 68px; }
   .btn-wood { width: 100%; }
+  .pov-bottom { gap: 10px; }
+  .support-links { gap: 8px; max-width: none; }
+  .btn-support { min-height: 46px; font-size: 15px; padding: 4px 8px; border-width: 1.5px; }
+  .site-credit { margin: 0; text-align: center; font-size: 12px; }
 
   .tab-title { display: none; }
   .tab-meter { left: 0; transform: none; border-radius: 0 0 12px 0; min-width: 0; width: auto; max-width: calc(100vw - 150px); padding: 6px 10px; gap: 4px; }

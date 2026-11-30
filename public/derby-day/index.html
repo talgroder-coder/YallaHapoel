@@ -158,7 +158,7 @@ kbd{background:rgba(255,255,255,.12);border-radius:6px;padding:1px 7px;font-fami
       <img src="logo.png" alt="סמל הפועל" width="84" height="102">
       <div><p class="kicker">״המופרעים של הפועל בכל מקום״</p><h1>Derby Day</h1></div>
     </div>
-    <p>חשבת שתשרוד את הדרבי. אבל משהו בך מדגדג. הצהובים ממול ולך יש שש משימות, אחת אחרי השנייה, ואסור לך להיתפס. מתחילים?</p>
+    <p>חשבת שתשרוד את הדרבי. אבל משהו בך מדגדג. ה*הובים ממול ולך יש שש משימות, אחת אחרי השנייה, ואסור לך להיתפס. מתחילים?</p>
     <p class="keys" id="keysDesk"><kbd>חצים</kbd> או <kbd>WASD</kbd> תנועה · <kbd>Shift</kbd> ספרינט · <kbd>רווח</kbd> קפיצה, אצבע משולשת, סלפי ורימון</p>
     <p class="keys" id="keysTouch" hidden>ג'ויסטיק משמאל לתנועה · מימין: ספרינט והכפתור הגדול, שעליו כתובה הפעולה שהוא עושה</p>
     <button class="btn" id="playBtn" type="button">יאללה הפועל!</button>
@@ -922,7 +922,7 @@ function endGame(won, reason) {
   $('overKicker').textContent = won ? 'ניצחון' : 'סוף המשחק';
   $('overTitle').textContent = won ? (perfect ? 'אגדה! חזרת ליציע של הפועל' : 'ברחת! כמעט מושלם') : 'נתפסת!';
   let text = won
-    ? (perfect ? 'סימן, סלפי, עשן אדום ביציע של *כבי, 300 מטר על הדשא, וחזרה ליציע. אף אחד לא תפס אותך.' : 'ברחת בלי להיתפס, אבל הרימון לא הגיע ליציע הצהוב. בפעם הבאה: מרחוק ובעוצמה מדויקת.')
+    ? (perfect ? 'סימן, סלפי, עשן אדום ביציע של *כבי, 300 מטר על הדשא, וחזרה ליציע. אף אחד לא תפס אותך.' : 'ברחת בלי להיתפס, אבל הרימון לא הגיע ליציע ה*הוב. בפעם הבאה: מרחוק ובעוצמה מדויקת.')
     : `${reason} נעצרת במשימה ${G.m + 1}: ${MISSIONS[G.m].title}.`;
   if (won && perfect) { const b = bestGet(); if (!b || G.t < b) { bestSet(G.t); text += ' שיא חדש!'; } }
   $('overText').textContent = text;
