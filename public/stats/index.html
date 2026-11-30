@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>YallaHapoel · live stats</title>
+<link rel="icon" href="../hapoel.png">
+<style>
+/* a private live dashboard: night navy, Hapoel red for the numbers that matter, one column on phones */
+:root{color-scheme:dark;--bg:#0c1220;--card:#141c2e;--line:rgba(255,255,255,.09);--ink:#f2f5fb;--soft:#aeb8cc;--mute:#7b879d;--red:#e30613;--red2:#ff4b55;--ok:#3ecf8e;--warn:#f5b13d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:18px max(3vw,14px) 40px}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:16px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}
+h1 b{color:var(--red2)}
+.live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:6px;animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.3}}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;margin-left:auto}
+.seg button{background:none;border:0;color:var(--soft);font:600 13px inherit;padding:6px 12px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--red);color:#fff}
+.upd{color:var(--mute);font-size:12px;width:100%}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi .l{color:var(--soft);font-size:12.5px}
+.kpi .v{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi .s{color:var(--mute);font-size:12px;margin-top:2px}
+.kpi.hot{border-color:rgba(227,6,19,.55)}
+.kpi.hot .v{color:var(--red2)}
+.good{color:var(--ok)}.bad{color:var(--warn)}
+.cols{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
+.card h2 span{color:var(--mute);font-weight:500;font-size:12px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td{padding:5px 0;border-top:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:700}
+tr:first-child td{border-top:0}
+td small{color:var(--mute);font-weight:500}
+.bars{display:flex;flex-direction:column;gap:5px}
+.bar{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:12.5px;color:var(--soft)}
+.bar i{display:block;height:10px;border-radius:6px;background:var(--red)}
+.bar i.b{background:#5b7bd5}
+.bar b{text-align:right;color:var(--ink)}
+.chart{display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:6px}
+.chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:1px;height:100%}
+.chart i{display:block;background:#5b7bd5;border-radius:3px 3px 0 0;min-height:1px}
+.chart i.s{background:var(--red)}
+.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:11px;margin-top:4px}
+.legend{color:var(--mute);font-size:12px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
+.feed{max-height:330px;overflow:auto;font-size:13px}
+.feed div{display:grid;grid-template-columns:62px 80px minmax(0,1fr);gap:8px;padding:4px 0;border-top:1px solid var(--line)}
+.feed time{color:var(--mute);font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);font-size:13px}
+.gate{min-height:100vh;display:grid;place-items:center}
+.gate form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(360px,92vw);display:grid;gap:12px}
+.gate input{background:#0c1220;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:12px;font:16px inherit}
+.gate button{background:var(--red);border:0;color:#fff;border-radius:10px;padding:12px;font:700 15px inherit;cursor:pointer}
+.err{color:var(--warn);font-size:13px;min-height:1em}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="gate" id="gate">
+  <form id="gateForm">
+    <h1>YallaHapoel <b>stats</b></h1>
+    <label for="code" class="legend" style="margin:0">Private code</label>
+    <input id="code" autocomplete="off" spellcheck="false" placeholder="HTA-…" required>
+    <button type="submit">Open dashboard</button>
+    <div class="err" id="gateErr"></div>
+  </form>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <header>
+    <h1><span class="live-dot"></span>YallaHapoel <b>live</b></h1>
+    <div class="seg" role="group" aria-label="Period">
+      <button type="button" data-days="1" aria-pressed="true">Today</button>
+      <button type="button" data-days="7" aria-pressed="false">7 days</button>
+      <button type="button" data-days="30" aria-pressed="false">30 days</button>
+    </div>
+    <div class="upd" id="upd"></div>
+  </header>
+
+  <div class="grid kpis" id="kpis"></div>
+
+  <div class="grid cols">
+    <section class="card"><h2>אחרייך הפועל <span>the main game</span></h2><table id="gA"></table></section>
+    <section class="card"><h2>Derby Day <span>the hidden game</span></h2><table id="gD"></table></section>
+    <section class="card"><h2>Where players stop · אחרייך הפועל <span>stages finished</span></h2><div class="bars" id="stA"></div></section>
+    <section class="card"><h2>Where players stop · Derby Day <span>caught at mission</span></h2><div class="bars" id="stD"></div></section>
+    <section class="card"><h2>Last 24 hours <span class="legend"><b style="background:#5b7bd5"></b>visits<b style="background:var(--red)"></b>games</span></h2><div class="chart" id="chart"></div><div class="axis" id="axis"></div></section>
+    <section class="card"><h2>The hidden car and the causes</h2><table id="extra"></table></section>
+    <section class="card"><h2>Where visitors come from</h2><div class="bars" id="src"></div></section>
+    <section class="card"><h2>Live feed <span>last 25 events</span></h2><div class="feed" id="feed"></div></section>
+  </div>
+</div>
+
+<script>
+(function () {
+  var SB = 'https://sphylbpcfxfiivzajpdu.supabase.co', KEY = 'sb_publishable_mPRJs91szPHamdVLkOXajw_n5Ud4f9J';
+  var $ = function (id) { return document.getElementById(id); };
+  var code = '', days = 1, timer = 0;
+  try { code = localStorage.getItem('yhStatsCode') || ''; } catch (e) {}
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
+  var n = function (v) { return (v || 0).toLocaleString('en-US'); };
+  var pct = function (a, b) { return b ? Math.round(a / b * 100) + '%' : '–'; };
+  var secs = function (s) { if (s == null) return '–'; s = Math.round(s); return s >= 60 ? Math.floor(s / 60) + 'm ' + (s % 60) + 's' : s + 's'; };
+
+  async function fetchStats() {
+    var r = await fetch(SB + '/rest/v1/rpc/get_stats', {method: 'POST', headers: {apikey: KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({code: code, days: days})});
+    if (r.status === 400 || r.status === 401 || r.status === 403) throw new Error('code');
+    if (!r.ok) throw new Error('net');
+    return r.json();
+  }
+  function kpi(label, value, sub, hot, cls) {
+    return '<div class="kpi' + (hot ? ' hot' : '') + '"><div class="l">' + esc(label) + '</div><div class="v' + (cls ? ' ' + cls : '') + '">' + value + '</div>' + (sub ? '<div class="s">' + sub + '</div>' : '') + '</div>';
+  }
+  function rows(list) { return list.map(function (r) { return '<tr><td>' + r[0] + (r[2] ? ' <small>' + r[2] + '</small>' : '') + '</td><td>' + r[1] + '</td></tr>'; }).join(''); }
+  function bars(obj, labels, blue) {
+    var keys = Object.keys(obj || {}).sort(function (a, b) { return (+a || 0) - (+b || 0) || (obj[b] - obj[a]); });
+    if (!keys.length) return '<div class="empty">No data yet</div>';
+    var max = Math.max.apply(null, keys.map(function (k) { return obj[k]; }));
+    return keys.map(function (k) {
+      return '<div class="bar"><span>' + esc(labels ? labels(k) : k) + '</span><i class="' + (blue ? 'b' : '') + '" style="width:' + Math.max(2, obj[k] / max * 100) + '%"></i><b>' + n(obj[k]) + '</b></div>';
+    }).join('');
+  }
+  var MISSION = {1: '1 · enter', 2: '2 · finger', 3: '3 · selfie', 4: '4 · smoke', 5: '5 · run', 6: '6 · escape'};
+
+  function render(d) {
+    var A = d.games.acharaich || {}, D = d.games.derby || {}, L = d.live || {};
+    var starts = (A.starts || 0) + (D.starts || 0), ends = (A.finishes || 0) + (D.finishes || 0), again = (A.play_again || 0) + (D.play_again || 0);
+    var sup = d.support || {}, supTotal = (sup.ultras || 0) + (sup.wiki || 0) + (sup.amuta || 0);
+    var car = d.car || {};
+    var period = days === 1 ? 'today' : 'last ' + days + ' days';
+    var homeVisits = d.visits || 0;
+    $('kpis').innerHTML = [
+      kpi('Live now', n(L.visits_5m), n(L.playing_5m) + ' playing · ' + n(L.visits_30m) + ' in 30 min', true),
+      kpi('Visitors', n(d.visitors), pct(d.returning, d.visitors) + ' returning · ' + period),
+      kpi('Activation', pct(starts, homeVisits), n(starts) + ' games from ' + n(homeVisits) + ' visits'),
+      kpi('Completion', pct(ends, starts), n(ends) + ' games reached the end'),
+      kpi('Play again', pct(again, ends), n(again) + ' clicks on play again'),
+      kpi('Hidden car found', pct(car.caught, homeVisits), n(car.caught) + ' caught · ' + n(car.hints) + ' saw the hint'),
+      kpi('Cause clicks', pct(supTotal, homeVisits), n(supTotal) + ' clicks on donate / join')
+    ].join('');
+    function gameRows(G, won) {
+      var list = [
+        ['Games started', n(G.starts), n(G.players) + ' players'],
+        ['Reached the end', n(G.finishes), pct(G.finishes, G.starts)],
+        ['Left in the middle', n(G.abandons), pct(G.abandons, G.starts)],
+        ['Play again', n(G.play_again), pct(G.play_again, G.finishes) + ' of finishers'],
+        ['Games per player', G.players ? (G.starts / G.players).toFixed(1) : '–'],
+        ['Average game', secs(G.avg_secs), 'median ' + secs(G.median_secs)],
+        ['Scores saved', n(G.saves), pct(G.saves, G.finishes) + ' of finishers']
+      ];
+      if (won) list.splice(2, 0, ['Escaped (won)', n(G.wins), pct(G.wins, G.finishes)]);
+      return rows(list);
+    }
+    $('gA').innerHTML = gameRows(A, false);
+    $('gD').innerHTML = gameRows(D, true);
+    $('stA').innerHTML = bars(A.stages, function (k) { return 'stage ' + k; }, true) + (Object.keys(A.left_at || {}).length ? '<div class="legend" style="margin-top:8px">Left the page during stage:</div>' + bars(A.left_at, function (k) { return 'after ' + k; }) : '');
+    $('stD').innerHTML = bars(D.caught_at, function (k) { return MISSION[k] || k; }) + (Object.keys(D.left_at || {}).length ? '<div class="legend" style="margin-top:8px">Left the page after mission:</div>' + bars(D.left_at, function (k) { return MISSION[k] || k; }, true) : '');
+    var h = d.hourly || [], max = Math.max(1, Math.max.apply(null, h.map(function (x) { return Math.max(x[1], x[2]); })));
+    $('chart').innerHTML = h.length ? h.map(function (x) { return '<div title="' + esc(String(x[0]).slice(11, 16)) + ' · ' + x[1] + ' visits · ' + x[2] + ' games"><i style="height:' + (x[1] / max * 100) + '%"></i><i class="s" style="height:' + (x[2] / max * 100) + '%"></i></div>'; }).join('') : '<div class="empty">No visits in the last 24 hours</div>';
+    $('axis').innerHTML = h.length ? '<span>' + esc(String(h[0][0]).slice(11, 16)) + '</span><span>now</span>' : '';
+    $('extra').innerHTML = rows([
+      ['Saw "Catch Me If You Can"', n(car.hints)],
+      ['Caught the car', n(car.caught), n(car.caught_before_hint) + ' before the hint'],
+      ['Donate · Ultras', n(sup.ultras)],
+      ['Donate · WikiHapoel', n(sup.wiki)],
+      ['Join · Hapoel Ussishkin', n(sup.amuta)],
+      ['Opened the leaderboard', n(d.board_opens)],
+      ['Opened "how to play"', n(d.howto_opens)]
+    ]);
+    var dev = d.devices || {};
+    $('src').innerHTML = bars(d.sources) + '<div class="legend" style="margin-top:8px">Phone ' + pct(dev.mobile, (dev.mobile || 0) + (dev.desktop || 0)) + ' · Computer ' + pct(dev.desktop, (dev.mobile || 0) + (dev.desktop || 0)) + '</div>';
+    var GN = {home: 'home', acharaich: 'אחרייך', derby: 'Derby'};
+    $('feed').innerHTML = (d.recent || []).map(function (e) {
+      var t = new Date(e.t).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Jerusalem'});
+      var what = e.n + (e.v != null ? ' · ' + e.v : '') + (e.l ? ' · ' + e.l : '');
+      return '<div><time>' + t + '</time><span>' + esc(GN[e.g] || e.g) + '</span><span>' + esc(what) + '</span></div>';
+    }).join('') || '<div class="empty">Waiting for the first event</div>';
+    $('upd').textContent = 'Updates every 15 seconds · last update ' + new Date().toLocaleTimeString('en-GB', {timeZone: 'Asia/Jerusalem'}) + ' (Israel time)';
+  }
+
+  async function tick() {
+    clearTimeout(timer);
+    try { render(await fetchStats()); }
+    catch (e) {
+      if (e.message === 'code') { try { localStorage.removeItem('yhStatsCode'); } catch (err) {} $('app').hidden = true; $('gate').hidden = false; $('gateErr').textContent = 'That code did not work.'; return; }
+      $('upd').textContent = 'Could not reach the server, trying again…';
+    }
+    timer = setTimeout(tick, 15000);
+  }
+  function open() { $('gate').hidden = true; $('app').hidden = false; tick(); }
+  $('gateForm').addEventListener('submit', function (e) {
+    e.preventDefault(); code = $('code').value.trim();
+    try { localStorage.setItem('yhStatsCode', code); } catch (err) {}
+    $('gateErr').textContent = ''; open();
+  });
+  document.querySelectorAll('.seg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      days = +b.dataset.days;
+      document.querySelectorAll('.seg button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      tick();
+    });
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !$('app').hidden) tick(); });
+  if (code) open();
+})();
+</script>
+</body>
+</html>

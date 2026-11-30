@@ -33,6 +33,8 @@ import {
 import {
   leaderboardOn, submitScore, startGame, fetchTop, rankFor, savedNickname, cleanNickname, playerId, submitSuggestion,
 } from './leaderboard.js';
+// analytics (public/analytics.js): never let it break the game
+const track = (name, params) => { try { window.yhTrack?.(name, params); } catch { /* ignore */ } };
 
 const $ = (sel) => document.querySelector(sel);
 const SEG_COLORS = ['#3A86FF', '#4DA3FF', '#73B7F0', '#A7CCEB', '#E0E0E0', '#FFD8A8', '#FFC078', '#FFA94D', '#FF922B', '#F76707'];
@@ -462,6 +464,7 @@ function endRound(guess, reason) {
   game.total += points;
   if (result === 'correct') game.correct += 1;
   game.history.push({ club: game.club, guess, result, points, distance: game.distance, walked: game.walked, hint: game.hint3 });
+  track('stage', { game: 'acharaich', stage: game.history.length, result });
   // A bigger party for every right answer in a row (1–7).
   if (result === 'correct') celebrate(streakOf(game.history));
   countStadiumDone();
@@ -503,6 +506,7 @@ function finishQuizRound(right, pts, message) {
   game.total += pts;
   if (right) game.correct += 1;
   game.history.push({ result: right ? 'correct' : 'wrong', points: pts, quiz: true });
+  track('stage', { game: 'acharaich', stage: game.history.length, result: right ? 'correct' : 'wrong' });
   renderScorebug();
   if (right) celebrate(streakOf(game.history));
   const fb = $('#bonus-feedback');
@@ -770,6 +774,7 @@ function drawResultMap() {
 
 const SUM_KEY = { correct: 'sumCorrect', country: 'sumCountry', arrived: 'sumArrived', wrong: 'sumWrong', timeout: 'sumWrong' };
 function showSummary() {
+  track('game_end', { game: 'acharaich', duration_s: game.startedAt ? Math.round((Date.now() - game.startedAt) / 1000) : null, score: game.total, correct: game.correct, rounds: game.history.length });
   show($('#result'), false);
   $('#summary-total').textContent = t('points', { n: num(game.total) });
   $('#summary-sub').textContent = t('summarySub', { c: game.correct, n: game.history.length || ROUNDS });
@@ -916,11 +921,13 @@ async function newGame() {
   const clubs2 = pool('eu');
   Object.assign(game, { qs: drawForGame(), clubs: pool('il'), clubs2, round: 0, total: 0, correct: 0, history: [], suggestAsked: [], fiftyUsed: false });
   startGame(); // server ticket for this game's score
+  game.startedAt = Date.now();
   lastScore = { correct: 0, total: 0 };
   showGuide(stageFor(1));
 }
 
 // ---------- events ----------
+$('#again-btn').addEventListener('click', () => track('play_again', { game: 'acharaich' }));
 document.addEventListener('click', (e) => {
   const action = e.target.closest('[data-action]')?.dataset.action;
   if (action === 'play') kickOff();

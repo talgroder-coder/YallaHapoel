@@ -70,7 +70,7 @@
       }
       car.setAttribute('transform', 'translate(' + LANE_X + ' ' + y.toFixed(1) + ') scale(' + (BASE_S + (y - BASE_Y) * PER_Y).toFixed(4) + ')');
       var r = onScreen(car);
-      if (r && now - t0 > HINT_AFTER && !hinted) { hinted = true; try { window.yhTrack && window.yhTrack('derby_car_hint'); } catch (err) { /* ignore */ } }
+      if (r && now - t0 > HINT_AFTER && !hinted) { hinted = true; try { window.yhTrack && window.yhTrack('car_hint', {game: 'home'}); } catch (err) { /* ignore */ } }
       var show = !!(r && hinted);
       ring.classList.toggle('egg-on', show); tag.classList.toggle('egg-on', show);
       if (show) {
@@ -89,7 +89,7 @@
   function go(e) {
     if (going) return;
     going = true; if (e) { e.preventDefault(); e.stopPropagation(); }
-    try { window.yhTrack && window.yhTrack('derby_car_caught', {hinted: hinted}); } catch (err) { /* ignore */ }
+    try { window.yhTrack && window.yhTrack('car_caught', {game: 'home', hinted: hinted}); } catch (err) { /* ignore */ }
     var flash = document.createElement('div');
     flash.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#e30613;opacity:0;transition:opacity .35s;pointer-events:none';
     document.body.appendChild(flash);

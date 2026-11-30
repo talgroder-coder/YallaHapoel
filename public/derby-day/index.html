@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#1a0f2e">
 <link rel="icon" type="image/png" href="favicon.png">
 <script src="config.js"></script>
-<script src="../analytics.js?v=1"></script>
+<script src="../analytics.js?v=2"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -411,7 +411,7 @@ function newGame() {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   unlockAudio(); startAmbience();
   LB.startGame();
-  track('derby_game_start');
+  track('game_start', {game: 'derby'});
   G = {state: 'stage1', t: 0, t2: 0, spawnT: 0, cheer: 0, shake: 0, boostT: 0, m: 0, mStatus: [], runGoal: RUN_TOTAL,
     player: {x: rnd(40, 170), y: rnd(110, 730), vx: 0, vy: 0, r: 12, dir: 0, stam: 100, air: 0, airDir: 0, jumpCd: 0},
     stewards: [], police: [], home: [], away: [], star: null, ball: null, ref: null, extra: 0, nade: null, smokes: [], fx: [],
@@ -495,7 +495,7 @@ function showMission(quiet) {
 }
 function advance(status) {
   G.mStatus[G.m] = status;
-  track('derby_mission', {mission: G.m + 1, name: MISSIONS[G.m].key, result: status, time_s: Math.round(G.t)});
+  track('stage', {game: 'derby', stage: G.m + 1, mission: MISSIONS[G.m].key, result: status, time_s: Math.round(G.t)});
   G.m++;
   if (status === 'done') sfx.ding();
   if (mission() === 'run') G.runGoal = Math.max(RUN_TOTAL, Math.ceil(G.dist) + 50);
@@ -929,7 +929,7 @@ $('scoreForm').addEventListener('submit', async e => {
   try { localStorage.setItem('derbyDayName', name); localStorage.setItem('derbyDayGate', pickedGate); } catch (err) { /* ignore */ }
   const entry = Object.assign({}, lastEntry, {name: name.slice(0, 16), gate: pickedGate});
   $('saveBtn').disabled = true; $('saveBtn').textContent = 'שומר…';
-  track('derby_score_saved', {gate: entry.gate, score: entry.score});
+  track('score_saved', {game: 'derby', gate: entry.gate, score: entry.score});
   await LB.save(entry);
   renderBoard(await LB.top(), entry);
   $('saveBtn').textContent = 'נשמר ✓';
@@ -957,7 +957,7 @@ function endGame(won, reason) {
   $('overText').textContent = text;
   const score = computeScore(won);
   lastEntry = {score, missions: done, time: Math.round(G.t), won, at: Date.now()};
-  track('derby_game_end', {won, missions: done, score, time_s: Math.round(G.t), distance_m: Math.floor(G.dist), stopped_at: won ? 'won' : MISSIONS[G.m].key});
+  track('game_end', {game: 'derby', won, missions: done, score, duration_s: Math.round(G.t), distance_m: Math.floor(G.dist), stopped_at: won ? null : G.m + 1, stopped_mission: won ? null : MISSIONS[G.m].key});
   $('sScore').textContent = score.toLocaleString('he-IL');
   $('sTime').textContent = fmt(G.t);
   $('sDist').textContent = Math.floor(G.dist);
@@ -1249,7 +1249,7 @@ if (isTouch) {
   $('keysDesk').hidden = true; $('keysTouch').hidden = false;
 }
 $('playBtn').addEventListener('click', newGame);
-$('againBtn').addEventListener('click', newGame);
+$('againBtn').addEventListener('click', () => { track('play_again', {game: 'derby'}); newGame(); });
 const best = bestGet();
 if (best) $('bestLine').textContent = `השיא שלך: ניצחון מושלם ב-${fmt(best)}`;
 }

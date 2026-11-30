@@ -1,16 +1,100 @@
-// Google Analytics 4 for YallaHapoel.com and its games (property "YallaHapoel", stream yallahapoel.com).
-// Pages call window.yhTrack('event_name', {params}) for game events; page views, scrolls and
-// outbound clicks (the donate / join buttons) are measured automatically by GA4.
+// YallaHapoel.com measurement: Google Analytics 4 + our own live event log (Supabase, for /stats/).
+// Pages report game moments with window.yhTrack(name, params). Everything is anonymous:
+// a random player id kept on this device and a random id for this visit. No names, no IPs.
+//
+// Events (params.game is 'acharaich', 'derby' or 'home'):
+//   visit          a page opened                     (sent here, automatically)
+//   game_start     a game began
+//   stage          a round / mission ended           stage: number, result
+//   game_end       a game reached its end screen     duration_s, won, stopped_at, score
+//   game_abandon   left the page in the middle of a game (sent here)    stage reached
+//   play_again     the "play again" button
+//   score_saved    a score went to the leaderboard
+//   board_open, howto_open, support_click (ultras / wiki / amuta)       (sent here)
+//   car_hint, car_caught                             the hidden Derby Day car
 (function () {
-  var ID = 'G-ZB0ECHPJ5P';
-  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { window.yhTrack = function () {}; return; }   // no test traffic
+  var GA_ID = 'G-ZB0ECHPJ5P';
+  var SB_URL = 'https://sphylbpcfxfiivzajpdu.supabase.co', SB_KEY = 'sb_publishable_mPRJs91szPHamdVLkOXajw_n5Ud4f9J';
+  var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var page = /\/derby-day\//.test(location.pathname) ? 'derby' : 'home';
+
+  function uuid() { try { return crypto.randomUUID(); } catch (e) { return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return (Math.random() * 16 | 0).toString(16); }); } }
+  function stored(store, key) { try { var v = store.getItem(key); if (!v) { v = uuid(); store.setItem(key, v); } return v; } catch (e) { return uuid(); } }
+  var player = stored(localStorage, 'yhPlayer'), session = stored(sessionStorage, 'yhSession');
+  var device = window.matchMedia && matchMedia('(pointer: coarse)').matches ? 'mobile' : 'desktop';
+  function source() {
+    var q = new URLSearchParams(location.search), s = q.get('utm_source') || q.get('src');
+    if (s) return s.toLowerCase().slice(0, 20);
+    var r = document.referrer;
+    if (!r) return 'direct';
+    try { var h = new URL(r).hostname; } catch (e) { return 'other'; }
+    if (h === location.hostname) return 'internal';
+    if (/whatsapp|wa\.me/.test(h)) return 'whatsapp';
+    if (/instagram/.test(h)) return 'instagram';
+    if (/facebook|fb\./.test(h)) return 'facebook';
+    if (/t\.co$|twitter|x\.com/.test(h)) return 'x';
+    if (/google\./.test(h)) return 'google';
+    if (/tiktok/.test(h)) return 'tiktok';
+    return h.replace(/^www\./, '').slice(0, 20);
+  }
+  var src = source();
+
+  // ---------- Google Analytics ----------
   window.dataLayer = window.dataLayer || [];
   function gtag() { dataLayer.push(arguments); }
-  window.gtag = window.gtag || gtag;
-  gtag('js', new Date());
-  gtag('config', ID);
-  var s = document.createElement('script');
-  s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
-  document.head.appendChild(s);
-  window.yhTrack = function (name, params) { try { gtag('event', name, params || {}); } catch (e) { /* never break a game */ } };
+  if (!local) {
+    window.gtag = window.gtag || gtag;
+    gtag('js', new Date());
+    gtag('config', GA_ID);
+    var s = document.createElement('script');
+    s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(s);
+  }
+
+  // ---------- our live log ----------
+  function log(name, game, value, label) {
+    if (local) return;
+    try {
+      fetch(SB_URL + '/rest/v1/rpc/log_event', {
+        method: 'POST', keepalive: true,
+        headers: {apikey: SB_KEY, 'Content-Type': 'application/json'},
+        body: JSON.stringify({p_name: name, p_game: game, p_player: player, p_session: session,
+          p_value: value == null || isNaN(value) ? null : Math.round(value), p_label: label == null ? null : String(label), p_source: src, p_device: device})
+      }).catch(function () {});
+    } catch (e) { /* never break a page */ }
+  }
+
+  // a game in progress, so leaving mid-game can be counted
+  var live = null;
+  window.yhTrack = function (name, params) {
+    params = params || {};
+    var game = params.game || page;
+    try { if (!local) gtag('event', name, params); } catch (e) { /* ignore */ }
+    if (name === 'game_start') { live = {game: game, stage: 0}; log('game_start', game); }
+    else if (name === 'stage') { if (live) live.stage = params.stage; log('stage', game, params.stage, params.result); }
+    else if (name === 'game_end') {
+      live = null;
+      log('game_end', game, params.duration_s, params.won === true ? 'won' : params.stopped_at != null ? 'caught@' + params.stopped_at : 'done');
+    }
+    else if (name === 'play_again' || name === 'score_saved' || name === 'car_hint') log(name, game);
+    else if (name === 'car_caught') log('car_caught', 'home', null, params.hinted ? 'hinted' : 'early');
+  };
+  addEventListener('pagehide', function () { if (live) { log('game_abandon', live.game, live.stage); live = null; } });
+
+  // clicks the site doesn't report itself
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    var a = t.closest('a.btn-support');
+    if (a) {
+      var label = /grow\.link/.test(a.href) ? 'ultras' : /paypal/.test(a.href) ? 'wiki' : /amuta/.test(a.href) ? 'amuta' : 'other';
+      log('support_click', 'home', null, label);
+      try { if (!local) gtag('event', 'support_click', {target: label}); } catch (err) { /* ignore */ }
+      return;
+    }
+    var act = t.closest('[data-action]');
+    if (act && act.dataset.action === 'leaderboard') log('board_open', page === 'derby' ? 'derby' : 'acharaich');
+    if (act && act.dataset.action === 'howto') log('howto_open', 'acharaich');
+  }, true);
+
+  log('visit', page, null, location.pathname.slice(0, 40));
 })();
