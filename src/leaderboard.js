@@ -62,6 +62,7 @@ let hasClubColumn = true;
 let gameTicket = null;
 export async function startGame() {
   gameTicket = null;
+  try { window.yhTrack && window.yhTrack('game_start', { game: 'acharaich' }); } catch { /* ignore */ }
   if (!leaderboardOn()) return;
   try {
     const res = await fetch(`${URL_}/rest/v1/rpc/start_hapoel_game`, {
@@ -74,6 +75,7 @@ export async function startGame() {
 }
 
 export async function submitScore({ nickname, points, correct, rounds, league, fanClub }) {
+  try { window.yhTrack && window.yhTrack('score_saved', { game: 'acharaich', points, correct, rounds }); } catch { /* ignore */ }
   const nick0 = cleanNickname(nickname);
   if (nick0 && gameTicket) {
     const res = await fetch(`${URL_}/rest/v1/rpc/submit_hapoel_score`, {
