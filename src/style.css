@@ -570,6 +570,9 @@ h1, h2, h3 { font-family: var(--cond); margin: 0; }
 .sky-map { flex: 1; min-height: 0; }
 .sky-panel { background: var(--white); color: var(--black); padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.25); }
 .sky-top { display: flex; align-items: center; gap: 14px; }
+.sky-swap { margin-inline-start: auto; flex: none; border: 2px solid var(--orange-2); background: #fff; color: var(--orange-2); font: 800 15px/1 var(--cond); padding: 9px 12px; border-radius: 999px; cursor: pointer; animation: swapIn .35s ease-out; }
+.sky-swap:hover { background: var(--orange-2); color: #fff; }
+@keyframes swapIn { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
 .sky-clock { flex: none; width: 62px; height: 62px; border-radius: 50%; border: 6px solid var(--orange); box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-family: var(--cond); font-weight: 900; font-size: 30px; color: var(--black); background: var(--white); }
 .sky-clock.low { background: var(--orange); color: var(--white); animation: sky-pulse 0.5s ease-in-out infinite alternate; }
 @keyframes sky-pulse { to { transform: scale(1.08); } }

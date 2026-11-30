@@ -4,15 +4,15 @@
 const e = (id, name, he, country, stadium, city, lat, lng, opts = {}) => ({ id, name, he, country, stadium, city, lat, lng, league: 'eu', ...opts });
 
 export const EUROPE = [
-  e('sturm-graz', 'Sturm Graz', 'שטורם גראץ', 'אוסטריה', "Merkur Arena", 'גראץ', 47.0464, 15.4540),
+  e('sturm-graz', 'Sturm Graz', 'שטורם גראץ', 'אוסטריה', "Merkur Arena", 'גראץ', 47.0464, 15.454770),
   e('ararat', 'Ararat Yerevan', 'ארארט ירוואן', 'ארמניה', "Hrazdan Stadium", 'ירוואן', 40.1804, 44.4947),
   e('chelsea', 'Chelsea', 'צ׳לסי', 'אנגליה', "Stamford Bridge", 'לונדון', 51.4817, -0.1910),
-  e('lokomotiv', 'Lokomotiv Moscow', 'לוקומוטיב מוסקבה', 'רוסיה', "Saturn Stadium", 'רמנסקויה', 55.5776, 38.2270),
+  e('lokomotiv', 'Lokomotiv Moscow', 'לוקומוטיב מוסקבה', 'רוסיה', "Saturn Stadium", 'רמנסקויה', 55.5776, 38.22610),
   e('parma', 'Parma', 'פארמה', 'איטליה', "Stadio Ennio Tardini", 'פארמה', 44.7948, 10.3384),
   e('milan', 'Milan', 'מילאן', 'איטליה', "San Siro", 'מילאנו', 45.4782, 9.1240),
   e('leeds', 'Leeds United', 'לידס יונייטד', 'אנגליה', "Elland Road", 'לידס', 53.7779, -1.5722),
   e('banants', 'Banants (Urartu)', 'בנאנטס (אורארטו)', 'ארמניה', "Republican Stadium", 'ירוואן', 40.1720, 44.5255),
-  e('domzale', 'Domžale', 'דומז׳אלה', 'סלובניה', "Športni park Domžale", 'דומז׳אלה', 46.1365, 14.602),
+  e('domzale', 'Domžale', 'דומז׳אלה', 'סלובניה', "Športni park Domžale", 'דומז׳אלה', 46.1371, 14.6019),
   e('panathinaikos', 'Panathinaikos', 'פנאתינייקוס', 'יוון', "Olympic Stadium (OAKA)", 'אתונה', 38.0362, 23.7876),
   e('rapid-buc', 'Rapid București', 'ראפיד בוקרשט', 'רומניה', "Arena Națională", 'בוקרשט', 44.4372, 26.1525),
   e('psg', 'Paris Saint-Germain', 'פריז סן ז׳רמן', 'צרפת', "Parc des Princes", 'פריז', 48.8414, 2.2531),
@@ -45,9 +45,9 @@ export const EUROPE = [
   e('ludogorets', 'Ludogorets', 'לודוגורץ', 'בולגריה', "Huvepharma Arena", 'רזגרד', 43.5346, 26.5276),
   e('gks-katowice', 'GKS Katowice', 'GKS קטוביץ', 'פולין', "Arena Katowice", 'קטוביץ', 50.2513, 18.9744),
   e('atalanta', 'Atalanta', 'אטאלנטה', 'איטליה', "Gewiss Stadium (New Balance Arena)", 'ברגמו', 45.7092, 9.6808),
-  e('home-gsp', "Hapoel home: GSP Stadium", 'ה״בית״ בניקוסיה (GSP)', 'קפריסין', "GSP Stadium", 'ניקוסיה', 35.1145, 33.3637, { homeAbroad: true }),
+  e('home-gsp', "Hapoel home: GSP Stadium", 'ה״בית״ בניקוסיה (GSP)', 'קפריסין', "GSP Stadium", 'ניקוסיה', 35.1145, 33.36291, { homeAbroad: true }),
   e('home-sofia', "Hapoel home: Georgi Asparuhov Stadium", 'ה״בית״ בסופיה (גאורגי אספרוחוב)', 'בולגריה', "Georgi Asparuhov Stadium", 'סופיה', 42.7054, 23.3633, { homeAbroad: true }),
-  e('home-florence', "Hapoel home: Stadio Artemio Franchi", 'ה״בית״ בפירנצה (ארטמיו פרנקי)', 'איטליה', "Stadio Artemio Franchi", 'פירנצה', 43.7809, 11.2822, { homeAbroad: true }),
+  e('home-florence', "Hapoel home: Stadio Artemio Franchi", 'ה״בית״ בפירנצה (ארטמיו פרנקי)', 'איטליה', "Stadio Artemio Franchi", 'פירנצה', 43.78115, 11.2827, { homeAbroad: true }),
   e('home-rotterdam', "Hapoel home: Het Kasteel", 'ה״בית״ ברוטרדם (הט קסטיל)', 'הולנד', "Het Kasteel", 'רוטרדם', 51.9195, 4.4336, { homeAbroad: true }),
   e('home-miskolc', "Hapoel home: DVTK Stadion", 'ה״בית״ במישקולץ (DVTK)', 'הונגריה', "DVTK Stadion", 'מישקולץ', 48.0999, 20.7176, { homeAbroad: true }),
 ];

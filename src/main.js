@@ -395,7 +395,7 @@ async function startRound() {
 
   Object.assign(game, {
     club: prepared.club, stadium: prepared.stadium, start: prepared.start, tier, startDist, look: stage.mode === 'look', sky: stage.mode === 'sky',
-    path: [], walked: 0, prevDistance: null, coldStreak: 0, hint: false, hint3: false, hintIds: null,
+    skySwapped: false, path: [], walked: 0, prevDistance: null, coldStreak: 0, hint: false, hint3: false, hintIds: null,
     distance: stage.mode !== 'walk' ? startDist : google.maps.geometry.spherical.computeDistanceBetween(prepared.start.position, prepared.stadium),
     over: false,
   });
@@ -597,6 +597,7 @@ function startSpeed() {
 
 // ---------- stages 4–6: the ground from above ----------
 let skyMap = null;
+let skySwapTimer = 0;
 let skyTimer = 0;
 function prepareSky(club) {
   // European grounds use the checked coordinates directly (no geocoding guesswork).
@@ -635,9 +636,18 @@ function startSky() {
   stopSkyClock();
   tick();
   skyTimer = setInterval(tick, 100);
+  // After 4 seconds: one chance per stage to swap to another European ground (clock starts over).
+  show($('#sky-swap'), false);
+  if (!game.skySwapped && game.clubs2.length) skySwapTimer = setTimeout(() => { if (!game.over) show($('#sky-swap'), true); }, 4000);
   $('#sky-options button')?.focus({ preventScroll: true });
 }
-function stopSkyClock() { clearInterval(skyTimer); skyTimer = 0; }
+function stopSkyClock() { clearInterval(skyTimer); skyTimer = 0; clearTimeout(skySwapTimer); skySwapTimer = 0; show($('#sky-swap'), false); }
+function swapSky() {
+  if (game.over || game.skySwapped || !game.clubs2.length) return;
+  const next = prepareSky(game.clubs2.shift());
+  Object.assign(game, { club: next.club, stadium: next.stadium, skySwapped: true });
+  startSky();
+}
 
 // ---------- stadium reveal ----------
 function stadiumLabel(club) {
@@ -924,6 +934,7 @@ $('#fan-form').addEventListener('submit', (e) => {
   if (fanThenPlay) { toast(t('letsGo', { name })); kickOff(); }
 });
 $('#back-leagues').addEventListener('click', renderLeagues);
+$('#sky-swap').addEventListener('click', swapSky);
 $('#guess-btn').addEventListener('click', () => {
   if (game.over) return;
   if (game.pickedClub) endRound(game.pickedClub, 'guess');
