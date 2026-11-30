@@ -164,11 +164,14 @@ test('Yalla Hapoel: 10 mixed stages, never two of a kind in a row', async () => 
   const { QUESTIONS, SPEED } = await import('../src/data/questions.js');
   const { GUIDES } = await import('../src/data/guides.js');
   assert.equal(ROUNDS, 10);
-  assert.deepEqual(STAGES.map((x) => x.mode), ['walk', 'quiz', 'sky', 'quiz', 'walk', 'quiz', 'sky', 'quiz', 'quiz', 'speed']);
+  assert.deepEqual(STAGES.map((x) => x.mode), ['walk', 'quiz', 'sky', 'quiz', 'quiz', 'quiz', 'sky', 'quiz', 'quiz', 'speed']);
+  const { BANK } = await import('../src/data/bank.js');
+  const kinds = STAGES.map((x) => x.q || x.mode);
+  assert.equal(new Set(kinds.filter((k) => k !== 'sky')).size, kinds.length - 2, 'every stage but the two sky stages is its own kind');
   for (const st of STAGES) {
     assert.ok(GUIDES[st.guide], st.guide);
     if (st.mode === 'quiz') {
-      const q = QUESTIONS[st.q];
+      const q = BANK[st.q][0] || QUESTIONS[st.q];
       assert.ok(q && q.options[q.answer], st.q);
       assert.equal(new Set(q.options).size, q.options.length);
       assert.ok(q.source.length);
@@ -260,4 +263,16 @@ test('question bank: one per type, no repeats until a type runs out, speed mixes
   }
   assert.equal(got.size, 11);
   for (const [type, list] of Object.entries(BANK)) for (const q of list) assert.ok(q.answer >= 0 && q.answer < q.options.length, type);
+});
+
+test('tifo stage: 19 picked tifos, each a unique answer with a gallery photo and a wiki-checked note', async () => {
+  const { TIFOS, TIFO_QUESTIONS } = await import('../src/data/tifos.js');
+  assert.equal(TIFOS.length, 19);
+  assert.equal(new Set(TIFOS.map((t) => t.opp + t.home + t.season)).size, 19);
+  for (const q of TIFO_QUESTIONS) {
+    assert.equal(q.options.length, 4);
+    assert.equal(new Set(q.options).size, 4);
+    assert.ok(q.img.startsWith('https://www.ultrashapoel.com/gallery/'));
+    assert.ok(q.note.includes('·'));
+  }
 });

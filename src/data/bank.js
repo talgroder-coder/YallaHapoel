@@ -1,3 +1,5 @@
+import { TIFO_QUESTIONS } from './tifos.js';
+
 // Question bank for אחרייך הפועל (awaiting approval; not wired into the game yet).
 // Every fact was checked against ויקיפועל game pages, squad categories and title lists.
 // Wiki scores are home:away read right-to-left; the game writes "X ניצחה a:b" with the winner's goals first-read (b).
@@ -5,6 +7,7 @@
 const Q = (question, options, answer, source, extra = {}) => ({ question, options, answer, seconds: 10, source, ...extra });
 
 export const BANK = {
+  tifo: TIFO_QUESTIONS,
   first: [
     Q('מה קרה קודם?', ['הניצחון 0:2 על צ׳לסי בבלומפילד', 'הניצחון 2:4 על פריז סן ז׳רמן בפריז'], 0, ['גביע אופ"א 2001/02 – 18.10.2001', 'גביע אופ"א 2006/07 – 23.11.2006']),
     Q('מה קרה קודם?', ['הניצחון 0:3 על בנפיקה בבלומפילד', 'הניצחון 1:5 על ראפיד וינה בבלומפילד'], 1, ['ליגת האלופות 2010/11 – 24.11.2010', 'הליגה האירופית 2009/10 – 22.10.2009']),

@@ -374,7 +374,7 @@ async function startRound() {
     show($('#sky'), false);
     Object.assign(game, { club: null, sky: false, look: false, hint3: false, hintIds: null });
     renderScorebug();
-    return stage.mode === 'quiz' ? startQuiz(game.qs.questions[stage.q]) : startSpeed();
+    return stage.mode === 'quiz' ? (stage.q === 'tifo' ? startTifo(game.qs.questions.tifo) : startQuiz(game.qs.questions[stage.q])) : startSpeed();
   }
   const tier = tierFor(game.round);
   const startDist = startDistanceFor(game.round);
@@ -535,10 +535,14 @@ function startQuiz(q) {
   game.over = false;
   let half = false;
   let done = false;
-  $('#quiz-stage').textContent = `שלב ${game.round} · ויקיפועל`;
+  $('#quiz-stage').textContent = `שלב ${game.round} · ${q.img ? 'תפאורה' : 'ויקיפועל'}`;
   $('#bonus-q').textContent = q.question;
-  $('#bonus-options').className = `bonus-options${q.options.length === 2 ? ' two' : ''}${q.options.some((o) => o.length > 22) ? ' long' : ''}`;
-  $('#bonus-options').innerHTML = q.options.map((o, i) => `<button type="button" class="sky-option" ${q.ltr ? 'dir="ltr"' : ''} data-i="${i}">${escapeHtml(o)}</button>`).join('');
+  const fig = $('#quiz-img');
+  if (q.img) { fig.querySelector('img').src = q.img; $('#quiz-img-credit').textContent = q.credit || ''; }
+  show(fig, Boolean(q.img));
+  $('#bonus-source').textContent = q.img ? 'מקור: גלריית U.H99 · ויקיפועל' : 'מקור: ויקיפועל';
+  $('#bonus-options').className = `bonus-options${q.options.length === 2 ? ' two' : ''}${q.img ? ' tifo' : q.options.some((o) => o.length > 22) ? ' long' : ''}`;
+  $('#bonus-options').innerHTML = q.options.map((o, i) => { const [a, b] = o.split('\n'); return `<button type="button" class="sky-option" ${q.ltr ? 'dir="ltr"' : ''} data-i="${i}">${escapeHtml(a)}${b ? `<small>${escapeHtml(b)}</small>` : ''}</button>`; }).join('');
   show($('#bonus-feedback'), false);
   show($('#quiz-next'), false);
   show($('#fifty-btn'), !game.fiftyUsed && q.options.length === 4);
@@ -558,7 +562,10 @@ function startQuiz(q) {
       if (Number(b.dataset.i) === q.answer) b.classList.add('right');
       else if (Number(b.dataset.i) === pick) b.classList.add('wrong');
     });
-    finishQuizRound(right, pts, right ? `נכון! +${num(pts)} נקודות` : pick === null ? `נגמר הזמן! התשובה: ${q.options[q.answer]}` : `לא הפעם. התשובה: ${q.options[q.answer]}`);
+    const answerText = q.options[q.answer].replace(/\n/g, ', ');
+    const tail = q.note ? '' : ` התשובה: ${answerText}`;
+    const msg = right ? `נכון! +${num(pts)} נקודות` : pick === null ? `נגמר הזמן!${tail}` : `לא הפעם.${tail}`;
+    finishQuizRound(right, pts, q.note ? `${msg}\n${q.note}` : msg);
   }
   $('#bonus-options').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => finish(Number(b.dataset.i))));
   $('#fifty-btn').onclick = () => {
@@ -570,6 +577,27 @@ function startQuiz(q) {
     $('#bonus-options').querySelectorAll('button').forEach((b) => { if (wrong.includes(Number(b.dataset.i))) { b.disabled = true; b.classList.add('gone'); } });
     worth(clock.left());
   };
+}
+// The tifo photo loads before the clock starts. If it cannot load, try another tifo;
+// if none loads, the stage becomes a titles question so the game never gets stuck.
+function loadImage(src, ms = 8000) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const timer = setTimeout(() => resolve(false), ms);
+    img.onload = () => { clearTimeout(timer); resolve(true); };
+    img.onerror = () => { clearTimeout(timer); resolve(false); };
+    img.src = src;
+  });
+}
+async function startTifo(first) {
+  show($('#loading'), true);
+  $('#loading-text').textContent = 'פורשים את התפאורה…';
+  const tries = [first, ...BANK.tifo.filter((q) => q !== first).sort(() => Math.random() - 0.5).slice(0, 3)];
+  for (const q of tries) {
+    if (await loadImage(q.img)) { show($('#loading'), false); return startQuiz(q); }
+  }
+  show($('#loading'), false);
+  return startQuiz(BANK.titles[Math.floor(Math.random() * BANK.titles.length)]);
 }
 function startSpeed() {
   game.over = false;
