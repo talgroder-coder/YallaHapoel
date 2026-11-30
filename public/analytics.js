@@ -10,7 +10,7 @@
 //   game_abandon   left the page in the middle of a game (sent here)    stage reached
 //   play_again     the "play again" button
 //   score_saved    a score went to the leaderboard
-//   board_open, howto_open, support_click (ultras / wiki / amuta), share_click (whatsapp)   (sent here)
+//   board_open, howto_open, support_click (ultras / wiki / amuta), share_click (share menu / copied link)   (sent here)
 //   car_hint, car_caught                             the hidden Derby Day car
 (function () {
   var GA_ID = 'G-ZB0ECHPJ5P';
@@ -84,11 +84,6 @@
   // clicks the site doesn't report itself
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target : null; if (!t) return;
-    if (t.closest('a.wa-share')) {
-      log('share_click', 'home', null, 'whatsapp');
-      try { if (!local) gtag('event', 'share', {method: 'whatsapp'}); } catch (err) { /* ignore */ }
-      return;
-    }
     var a = t.closest('a.btn-support');
     if (a) {
       var label = /grow\.link/.test(a.href) ? 'ultras' : /paypal|red-fans/.test(a.href) ? 'wiki' : /amuta/.test(a.href) ? 'amuta' : 'other';
@@ -100,6 +95,24 @@
     if (act && act.dataset.action === 'leaderboard') log('board_open', page === 'derby' ? 'derby' : 'acharaich');
     if (act && act.dataset.action === 'howto') log('howto_open', 'acharaich');
   }, true);
+
+  // the "שתפו" button: the phone's own share menu, or copy the link where there is none
+  function wireShare() {
+    var b = document.getElementById('share-btn'); if (!b) return;
+    var label = b.querySelector('span'), url = location.origin + '/?src=share';
+    var data = {title: 'אחרייך הפועל!', text: 'אחרייך הפועל! משחק ניחוש מגרשים לאוהדי הפועל 🔴', url: url};
+    function flash(t) { var old = label.textContent; label.textContent = t; b.classList.add('done'); setTimeout(function () { label.textContent = old; b.classList.remove('done'); }, 1800); }
+    b.addEventListener('click', function () {
+      if (navigator.share) {
+        navigator.share(data).then(function () { log('share_click', 'home', null, 'menu'); try { if (!local) gtag('event', 'share', {method: 'menu'}); } catch (e) {} }).catch(function () {});
+        return;
+      }
+      var done = function () { flash('הקישור הועתק'); log('share_click', 'home', null, 'copy'); try { if (!local) gtag('event', 'share', {method: 'copy'}); } catch (e) {} };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { prompt('העתיקו את הקישור:', url); });
+      else prompt('העתיקו את הקישור:', url);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireShare); else wireShare();
 
   log('visit', page, null, location.pathname.slice(0, 40));
 })();

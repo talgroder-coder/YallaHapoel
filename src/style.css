@@ -67,9 +67,10 @@ h1, h2, h3 { font-family: var(--cond); margin: 0; }
 .btn-support { background: rgba(0, 0, 0, 0.3); color: var(--white); border: 2px solid rgba(255, 255, 255, 0.55); border-radius: 12px; min-height: 56px; padding: 8px 12px; font-size: 21px; line-height: 1.15; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; }
 .btn-support:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--white); }
 .site-credit { margin: -4px 0 0; font-size: 13px; color: rgba(255, 255, 255, 0.6); }
-/* WhatsApp share: a small round button under the credit line */
-.wa-share { align-self: flex-start; width: 40px; height: 40px; border-radius: 50%; background: #25D366; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35); transition: transform 0.12s; }
-.wa-share:hover { transform: scale(1.08); }
+/* share: the phone's own share menu (copies the link where there is none) */
+.share-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); color: var(--white); border: 1.5px solid rgba(255, 255, 255, 0.5); font-family: var(--cond); font-weight: 700; font-size: 18px; }
+.share-btn:hover { background: rgba(255, 255, 255, 0.2); }
+.share-btn.done { background: #1f7a3a; border-color: #1f7a3a; }
 /* country dropdown */
 .country-pick { display: flex; flex-direction: column; gap: 8px; width: min(420px, 100%); }
 .country-pick label { font-family: var(--cond); font-weight: 700; font-size: 20px; color: var(--white); }
@@ -360,7 +361,7 @@ h1, h2, h3 { font-family: var(--cond); margin: 0; }
   #home.drive { background: linear-gradient(#7DBBEA 50%, #121419 50%); }
   .btn-support { min-height: 54px; font-size: 14px; padding: 4px 6px; border-width: 1.5px; border-radius: 10px; }
   .site-credit { margin: 0; text-align: center; font-size: 12px; }
-  .wa-share { align-self: center; width: 38px; height: 38px; }
+  .share-btn { align-self: center; min-height: 38px; font-size: 16px; }
 
   .tab-title { display: none; }
   .tab-meter { left: 0; transform: none; border-radius: 0 0 12px 0; min-width: 0; width: auto; max-width: calc(100vw - 150px); padding: 6px 10px; gap: 4px; }
