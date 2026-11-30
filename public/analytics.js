@@ -10,7 +10,7 @@
 //   game_abandon   left the page in the middle of a game (sent here)    stage reached
 //   play_again     the "play again" button
 //   score_saved    a score went to the leaderboard
-//   board_open, howto_open, support_click (ultras / wiki / amuta)       (sent here)
+//   board_open, howto_open, support_click (ultras / wiki / amuta), share_click (whatsapp)   (sent here)
 //   car_hint, car_caught                             the hidden Derby Day car
 (function () {
   var GA_ID = 'G-ZB0ECHPJ5P';
@@ -84,6 +84,11 @@
   // clicks the site doesn't report itself
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    if (t.closest('a.wa-share')) {
+      log('share_click', 'home', null, 'whatsapp');
+      try { if (!local) gtag('event', 'share', {method: 'whatsapp'}); } catch (err) { /* ignore */ }
+      return;
+    }
     var a = t.closest('a.btn-support');
     if (a) {
       var label = /grow\.link/.test(a.href) ? 'ultras' : /paypal|red-fans/.test(a.href) ? 'wiki' : /amuta/.test(a.href) ? 'amuta' : 'other';

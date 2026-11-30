@@ -34,7 +34,7 @@ language plpgsql security definer set search_path = public
 as $$
 begin
   if p_name not in ('visit', 'game_start', 'game_end', 'play_again', 'stage', 'game_abandon', 'score_saved',
-                    'board_open', 'howto_open', 'car_hint', 'car_caught', 'support_click') then
+                    'board_open', 'howto_open', 'car_hint', 'car_caught', 'support_click', 'share_click') then
     raise exception 'name' using errcode = '22023';
   end if;
   if p_game not in ('home', 'acharaich', 'derby') then raise exception 'game' using errcode = '22023'; end if;
@@ -104,6 +104,7 @@ begin
       'caught_before_hint', (select count(*) from ev where name = 'car_caught' and label = 'early')
     ),
     'support', (select coalesce(jsonb_object_agg(k, n), '{}'::jsonb) from (select coalesce(label, 'other') k, count(*) n from ev where name = 'support_click' group by 1) x),
+    'shares', (select count(*) from ev where name = 'share_click'),
     'board_opens', (select count(*) from ev where name = 'board_open'),
     'howto_opens', (select count(*) from ev where name = 'howto_open'),
     'sources', (select coalesce(jsonb_object_agg(src, n), '{}'::jsonb) from (select coalesce(source, 'direct') src, count(distinct session) n from ev where name = 'visit' group by 1) x),
