@@ -354,6 +354,7 @@ h1, h2, h3 { font-family: var(--cond); margin: 0; }
   .pov-bottom { gap: 10px; }
   .support-links { gap: 8px; max-width: none; }
   .support-links { gap: 6px; }
+  #home.drive { background: linear-gradient(#7DBBEA 50%, #121419 50%); }
   .btn-support { min-height: 54px; font-size: 14px; padding: 4px 6px; border-width: 1.5px; border-radius: 10px; }
   .site-credit { margin: 0; text-align: center; font-size: 12px; }
 

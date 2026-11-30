@@ -1,6 +1,7 @@
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import './style.css';
+import './heroFit.js';
 import { CLUBS as BASE_CLUBS, HANDPICKED } from './data/clubs.js';
 import { EUROPE, MEETINGS } from './data/europe.js';
 import { STADIUM_INFO } from './data/stadiums.js';

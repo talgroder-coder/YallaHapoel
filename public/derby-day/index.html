@@ -408,6 +408,7 @@ function mkSteward(x, y, role, slot) {
 function newGame() {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   unlockAudio(); startAmbience();
+  LB.startGame();
   G = {state: 'stage1', t: 0, t2: 0, spawnT: 0, cheer: 0, shake: 0, boostT: 0, m: 0, mStatus: [], runGoal: RUN_TOTAL,
     player: {x: rnd(40, 170), y: rnd(110, 730), vx: 0, vy: 0, r: 12, dir: 0, stam: 100, air: 0, airDir: 0, jumpCd: 0},
     stewards: [], police: [], home: [], away: [], star: null, ball: null, ref: null, extra: 0, nade: null, smokes: [], fx: [],
@@ -831,6 +832,20 @@ const LB = (() => {
   const limit = p => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]);
   // new Supabase keys (sb_publishable_...) go on the apikey header only; old anon keys (JWTs) also go on Authorization
   const sbHeaders = () => Object.assign({apikey: sb.supabaseKey, 'Content-Type': 'application/json'}, /^eyJ/.test(sb.supabaseKey) ? {Authorization: 'Bearer ' + sb.supabaseKey} : {});
+  // a one-time game ticket from the server (start_derby_game): the only way a score gets on the shared board
+  let ticket = null;
+  function playerId() {
+    try { let id = localStorage.getItem('derbyDayPlayer'); if (!id) { id = crypto.randomUUID(); localStorage.setItem('derbyDayPlayer', id); } return id; }
+    catch (e) { return crypto.randomUUID(); }
+  }
+  async function startGame() {
+    ticket = null;
+    if (!sb) return;
+    try {
+      const r = await limit(fetch(sb.supabaseUrl + '/rest/v1/rpc/start_derby_game', {method: 'POST', headers: sbHeaders(), body: JSON.stringify({p_player: playerId()})}));
+      if (r.ok) ticket = await r.json();
+    } catch (e) { /* offline: the score stays on this device */ }
+  }
   async function save(e) {
     localSave(e); await init();
     if (db && uid) {
@@ -841,7 +856,16 @@ const LB = (() => {
         return true;
       } catch (err) { /* fall through */ }
     }
-    if (sb) {
+    if (sb && ticket) {
+      const t = ticket; ticket = null;
+      try {
+        const r = await limit(fetch(sb.supabaseUrl + '/rest/v1/rpc/submit_derby_score', {method: 'POST', headers: sbHeaders(),
+          body: JSON.stringify({p_game: t, p_name: e.name, p_gate: e.gate, p_score: e.score, p_missions: e.missions, p_time: Math.round(e.time), p_won: e.won})}));
+        if (r.ok) return true;
+      } catch (err) { /* fall through */ }
+      return false;
+    }
+    if (sb && !sb.locked) {
       try {
         const r = await limit(fetch(sb.supabaseUrl + '/rest/v1/' + (sb.table || 'scores'), {method: 'POST', headers: Object.assign(sbHeaders(), {Prefer: 'return=minimal'}),
           body: JSON.stringify({name: e.name, gate: e.gate, score: e.score, missions: e.missions, time_s: Math.round(e.time), won: e.won})}));
@@ -868,7 +892,7 @@ const LB = (() => {
     }
     return {rows: localAll().map(clean), shared: false};
   }
-  return {save, top, init};
+  return {save, top, init, startGame};
 })();
 let lastEntry = null, pickedGate = null;
 try { pickedGate = localStorage.getItem('derbyDayGate'); $('nameIn').value = localStorage.getItem('derbyDayName') || ''; } catch (e) { /* ignore */ }

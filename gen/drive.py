@@ -169,7 +169,6 @@ def scene(view_box='0 0 1600 1000', cls='drive-art', align='xMidYMax slice', sca
     <!-- graffiti on the stadium wall -->
     <g class="graffiti" transform="translate(905 414) rotate(-4)" font-family="'Arial Black', 'Comic Sans MS', sans-serif">
       <text x="0" y="0" text-anchor="middle" font-size="19" font-weight="900" font-style="italic" fill="#111" letter-spacing="0.5">HTA</text>
-      <path d="M-12 2 l0 4 M-2 2 l0 5 M9 2 l0 3" stroke="#111" stroke-width="1.3" stroke-linecap="round"/>
     </g>
   </g>
   <!-- fields and the road -->
