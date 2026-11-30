@@ -159,14 +159,25 @@ test('start arrows: one must point roughly towards the ground', async () => {
   assert.equal(pointsToward([], 0), false);
 });
 
-test('Yalla Hapoel: 6 stages – 3 walks in Israel, 3 European grounds from above', async () => {
-  const { STAGES, ROUNDS, stageFor, startDistanceFor, skyPoints, SKY_SECONDS } = await import('../src/logic.js');
-  assert.equal(ROUNDS, 6);
-  assert.deepEqual(STAGES.map((x) => `${x.pool}:${x.mode}`), ['il:walk', 'il:walk', 'il:walk', 'eu:sky', 'eu:sky', 'eu:sky']);
-  assert.deepEqual([1, 3, 4].map(startDistanceFor), [1000, 1000, 1]);
-  assert.equal(stageFor(6).mode, 'sky');
-  assert.equal(SKY_SECONDS, 20);
-  assert.deepEqual([20, 14, 0.4, 0, -3].map(skyPoints), [1000, 700, 20, 0, 0]);
+test('Yalla Hapoel: 10 mixed stages, never two of a kind in a row', async () => {
+  const { STAGES, ROUNDS, skyPoints, quizPoints, speedPoints } = await import('../src/logic.js');
+  const { QUESTIONS, SPEED } = await import('../src/data/questions.js');
+  const { GUIDES } = await import('../src/data/guides.js');
+  assert.equal(ROUNDS, 10);
+  assert.deepEqual(STAGES.map((x) => x.mode), ['walk', 'quiz', 'sky', 'quiz', 'walk', 'quiz', 'sky', 'quiz', 'quiz', 'speed']);
+  for (const st of STAGES) {
+    assert.ok(GUIDES[st.guide], st.guide);
+    if (st.mode === 'quiz') {
+      const q = QUESTIONS[st.q];
+      assert.ok(q && q.options[q.answer], st.q);
+      assert.equal(new Set(q.options).size, q.options.length);
+      assert.ok(q.source.length);
+    }
+  }
+  assert.equal(SPEED.statements.length, 3);
+  assert.deepEqual([20, 14, 0].map(skyPoints), [1000, 700, 0]);
+  assert.deepEqual([quizPoints(10), quizPoints(7.25), quizPoints(0), quizPoints(10, 10, true)], [1000, 725, 0, 500]);
+  assert.deepEqual([0, 1, 2, 3].map(speedPoints), [0, 300, 600, 1000]);
 });
 
 test('sky stage: 6 choices, the right one and 5 from other grounds', async () => {
@@ -231,3 +242,4 @@ test('every stage starts at full value: 1,000 for 1 km, 500 for 500 m', async ()
   assert.equal(pointsAt(235, 470, 500), 250);
   assert.equal(pointsAt(5, 470, 500), 50);
 });
+

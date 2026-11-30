@@ -500,7 +500,7 @@ const SCENES = {
 };
 
 // streak → scene: 1 masked ultra · 2 confetti · 3 smoke · 4 smoke + flares · 5 shirtless fans · 6 (a perfect game) fireworks
-const BANNERS = { 2: '2 ברצף!', 3: '3 ברצף! 🔥', 4: '4 ברצף! טירוף!', 5: '5 ברצף! משוגעים!', 6: '6 מתוך 6! אלופים!', 7: '7 מתוך 7! אלופים!' };
+const BANNERS = { 2: '2 ברצף!', 3: '3 ברצף! 🔥', 4: '4 ברצף! טירוף!', 5: '5 ברצף! משוגעים!', 6: '6 ברצף! 🔥🔥', 7: '7 ברצף! 🔥🔥🔥', 8: '8 ברצף! מטורף!', 9: '9 ברצף! עוד אחד!', 10: '10 מתוך 10! אלופים!' };
 
 /** Play the scene for `streak` correct answers in a row (1–7). */
 export function celebrate(streak) {
@@ -525,7 +525,7 @@ export function celebrate(streak) {
   last = start;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced) { length = 2.4; confetti(40); } else SCENES[level]();
-  if (BANNERS[level]) banner(BANNERS[level]);
+  if (BANNERS[streak]) banner(BANNERS[streak]);
   raf = requestAnimationFrame(frame);
 }
 

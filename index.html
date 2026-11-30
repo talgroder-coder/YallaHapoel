@@ -516,7 +516,7 @@
           <span class="tier2-badge" id="tier2-badge"></span>
         </div>
         <h2 id="tier2-title"></h2>
-        <ol class="guide-steps" id="guide-steps"></ol>
+        <p class="guide-text" id="guide-steps"></p>
         <div class="guide-points">
           <strong data-i18n="guidePointsTitle">איך מקבלים נקודות</strong>
           <ul id="guide-points"></ul>
@@ -524,8 +524,24 @@
         <p id="tier2-text" class="hidden"></p>
         <div class="guide-actions">
           <button type="button" class="btn btn-kickoff" id="tier2-go">יאללה הפועל!</button>
-          <button type="button" class="btn btn-ghost-dark" id="guide-skip" data-i18n="guideSkip">דלג</button>
+                  </div>
+      </div>
+    </div>
+
+    <div id="bonus" class="overlay center hidden" role="dialog" aria-modal="true" aria-labelledby="bonus-q">
+      <div class="tier2-card bonus-card">
+        <div class="guide-head">
+          <span class="guide-stage" id="quiz-stage">ויקיפועל</span>
+          <span class="bonus-worth" id="bonus-worth"></span>
         </div>
+        <div class="bonus-top">
+          <div class="sky-clock" id="bonus-clock">10</div>
+          <h2 id="bonus-q"></h2>
+        </div>
+        <div class="bonus-options" id="bonus-options"></div>
+        <button type="button" class="fifty-btn hidden" id="fifty-btn">50:50 <small>(חצי מהנקודות)</small></button>
+        <p class="bonus-feedback hidden" id="bonus-feedback" aria-live="polite"></p>
+        <p class="bonus-source">מקור: ויקיפועל</p>
       </div>
     </div>
 

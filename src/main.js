@@ -7,10 +7,12 @@ import { STADIUM_INFO } from './data/stadiums.js';
 import { flagSvg } from './flags.js';
 import {
   ROUNDS, ARRIVED_DISTANCE, HINT_AFTER_COLD, pointsAt, scoreGuess, trend, heatSegments, pickClubs,
-  tierFor, startDistanceFor, stageFor, hintChoices, streakOf, maxPointsFor, skyPoints, SKY_SECONDS, SKY_OPTIONS,
+  tierFor, startDistanceFor, stageFor, hintChoices, streakOf, maxPointsFor, skyPoints, SKY_SECONDS, SKY_OPTIONS, quizPoints, speedPoints,
   nextColdStreak, relativeDirection,
 } from './logic.js';
 import { celebrate, stopCelebration } from './celebrate.js';
+import { QUESTIONS, SPEED } from './data/questions.js';
+import { GUIDES } from './data/guides.js';
 import { loadGoogleMaps, stadiumLocation, findStart, handpickedStart, findStadiumView } from './maps.js';
 import {
   t, tList, num, km, clubName, countryName, leagueName, getLang, setLang, initialLang,
@@ -350,6 +352,15 @@ async function startRound() {
   const shownAt = performance.now();
 
   const stage = stageFor(game.round);
+  if (stage.mode === 'quiz' || stage.mode === 'speed') {
+    show($('#loading'), false);
+    document.body.classList.remove('sky-stage');
+    document.body.classList.add('quiz-stage');
+    show($('#sky'), false);
+    Object.assign(game, { club: null, sky: false, look: false, hint3: false, hintIds: null });
+    renderScorebug();
+    return stage.mode === 'quiz' ? startQuiz(QUESTIONS[stage.q]) : startSpeed();
+  }
   const tier = tierFor(game.round);
   const startDist = startDistanceFor(game.round);
   setPool(stage.pool);
@@ -402,6 +413,7 @@ async function startRound() {
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
 
   document.body.classList.toggle('sky-stage', game.sky);
+  document.body.classList.remove('quiz-stage');
   show($('#sky'), game.sky);
   if (game.sky) {
     show($('#loading'), false);
@@ -465,6 +477,116 @@ function endRound(guess, reason) {
   drawResultMap();
   showStadiumView();
   updateHud();
+}
+
+// ---------- wiki stages ----------
+function afterRound() {
+  const due = suggestionDue();
+  if (due) openSuggest(due, nextStep);
+  else nextStep();
+}
+function finishQuizRound(right, pts, message) {
+  game.over = true;
+  game.total += pts;
+  if (right) game.correct += 1;
+  game.history.push({ result: right ? 'correct' : 'wrong', points: pts, quiz: true });
+  renderScorebug();
+  if (right) celebrate(streakOf(game.history));
+  const fb = $('#bonus-feedback');
+  fb.textContent = message;
+  fb.className = `bonus-feedback ${right ? 'ok' : 'no'}`;
+  setTimeout(() => { show($('#bonus'), false); afterRound(); }, right ? 3200 : 2600);
+}
+function quizClock(seconds, onTick, onEnd) {
+  const t0 = performance.now();
+  const timer = setInterval(() => {
+    const left = Math.max(0, seconds - (performance.now() - t0) / 1000);
+    $('#bonus-clock').textContent = Math.ceil(left);
+    $('#bonus-clock').classList.toggle('low', left <= 3);
+    onTick(left);
+    if (left <= 0) { clearInterval(timer); onEnd(); }
+  }, 100);
+  $('#bonus-clock').textContent = seconds;
+  $('#bonus-clock').classList.remove('low');
+  return { stop: () => clearInterval(timer), left: () => Math.max(0, seconds - (performance.now() - t0) / 1000) };
+}
+function startQuiz(q) {
+  game.over = false;
+  let half = false;
+  let done = false;
+  $('#quiz-stage').textContent = `שלב ${game.round} · ויקיפועל`;
+  $('#bonus-q').textContent = q.question;
+  $('#bonus-options').className = `bonus-options${q.options.length === 2 ? ' two' : ''}${q.options.some((o) => o.length > 22) ? ' long' : ''}`;
+  $('#bonus-options').innerHTML = q.options.map((o, i) => `<button type="button" class="sky-option" ${q.ltr ? 'dir="ltr"' : ''} data-i="${i}">${escapeHtml(o)}</button>`).join('');
+  show($('#bonus-feedback'), false);
+  show($('#fifty-btn'), !game.fiftyUsed && q.options.length === 4);
+  show($('#bonus'), true);
+  const worth = (left) => { $('#bonus-worth').textContent = t('skyWorth', { n: num(quizPoints(left, q.seconds, half)) }); };
+  const clock = quizClock(q.seconds, worth, () => finish(null));
+  worth(q.seconds);
+  function finish(pick) {
+    if (done) return;
+    done = true;
+    clock.stop();
+    show($('#fifty-btn'), false);
+    const right = pick === q.answer;
+    const pts = right ? quizPoints(clock.left(), q.seconds, half) : 0;
+    $('#bonus-options').querySelectorAll('button').forEach((b) => {
+      b.disabled = true;
+      if (Number(b.dataset.i) === q.answer) b.classList.add('right');
+      else if (Number(b.dataset.i) === pick) b.classList.add('wrong');
+    });
+    finishQuizRound(right, pts, right ? `נכון! +${num(pts)} נקודות` : pick === null ? `נגמר הזמן! התשובה: ${q.options[q.answer]}` : `לא הפעם. התשובה: ${q.options[q.answer]}`);
+  }
+  $('#bonus-options').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => finish(Number(b.dataset.i))));
+  $('#fifty-btn').onclick = () => {
+    if (done || game.fiftyUsed) return;
+    game.fiftyUsed = true;
+    half = true;
+    show($('#fifty-btn'), false);
+    const wrong = q.options.map((_, i) => i).filter((i) => i !== q.answer).sort(() => Math.random() - 0.5).slice(0, 2);
+    $('#bonus-options').querySelectorAll('button').forEach((b) => { if (wrong.includes(Number(b.dataset.i))) { b.disabled = true; b.classList.add('gone'); } });
+    worth(clock.left());
+  };
+}
+function startSpeed() {
+  game.over = false;
+  let i = 0;
+  let right = 0;
+  let done = false;
+  $('#quiz-stage').textContent = `שלב ${game.round} · סיבוב מהיר`;
+  show($('#fifty-btn'), false);
+  show($('#bonus-feedback'), false);
+  show($('#bonus'), true);
+  const showStatement = () => {
+    const st = SPEED.statements[i];
+    $('#bonus-q').textContent = `${i + 1}/3 · ${st.text}`;
+    $('#bonus-options').className = 'bonus-options two';
+    $('#bonus-options').innerHTML = '<button type="button" class="sky-option" data-v="1">נכון</button><button type="button" class="sky-option" data-v="0">לא נכון</button>';
+    $('#bonus-options').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => answer(b.dataset.v === '1')));
+  };
+  const worth = () => { $('#bonus-worth').textContent = `${right}/3 נכונות`; };
+  const clock = quizClock(SPEED.seconds, worth, () => end());
+  function answer(v) {
+    if (done) return;
+    if (v === SPEED.statements[i].truth) right += 1;
+    i += 1;
+    worth();
+    if (i >= SPEED.statements.length) end();
+    else showStatement();
+  }
+  function end() {
+    if (done) return;
+    done = true;
+    clock.stop();
+    $('#bonus-options').querySelectorAll('button').forEach((b) => { b.disabled = true; });
+    const pts = speedPoints(right);
+    const ok = right >= 2;
+    const facts = SPEED.statements.map((s) => `${s.truth ? '✓' : '✕'} ${s.text}`).join('\n');
+    finishQuizRound(ok, pts, `${right} מתוך 3 נכונות · +${num(pts)} נקודות\n${facts}`);
+  }
+  worth();
+  showStatement();
 }
 
 // ---------- stages 4–6: the ground from above ----------
@@ -763,7 +885,7 @@ async function newGame() {
   renderMiniFlags();
   const pool = (id) => { setPool(id); return pickClubs(CLUBS.filter((c) => !c.noStart), CLUBS.length); };
   const clubs2 = pool('eu');
-  Object.assign(game, { clubs: pool('il'), clubs2, round: 0, total: 0, correct: 0, history: [], suggestAsked: [] });
+  Object.assign(game, { clubs: pool('il'), clubs2, round: 0, total: 0, correct: 0, history: [], suggestAsked: [], fiftyUsed: false });
   startGame(); // server ticket for this game's score
   lastScore = { correct: 0, total: 0 };
   showGuide(stageFor(1));
@@ -875,33 +997,24 @@ $('#suggest-form').addEventListener('submit', async (e) => {
 function nextStep() {
   if (game.round >= ROUNDS) return showSummary();
   const next = stageFor(game.round + 1);
-  if (next.mode !== stageFor(game.round).mode) return showGuide(next);
-  startRound();
+  showGuide(next);
 }
 // A quick guide before each kind of stage (1–3 walk, 4–6 from above): how it works + how to score.
-const GUIDE_SKIP = 'yh:skip-guides';
 function showGuide(next) {
-  let skipAll = false;
-  try { skipAll = localStorage.getItem(GUIDE_SKIP) === '1'; } catch { /* private mode */ }
-  if (skipAll) return startRound();
-  const k = next.mode === 'sky' ? 'Sky' : 'Walk';
-  $('#guide-stage').textContent = t(`guide${k}Stage`);
-  $('#tier2-badge').textContent = t(`guide${k}Badge`);
-  $('#tier2-title').textContent = t(`guide${k}Title`);
-  $('#guide-steps').innerHTML = tList(`guide${k}Steps`).map((x) => `<li>${x}</li>`).join('');
-  $('#guide-points').innerHTML = tList(`guide${k}Points`).map((x) => `<li>${x}</li>`).join('');
+  const n = game.round + 1;
+  const g = GUIDES[next.guide];
+  $('#guide-stage').textContent = `שלב ${n} מתוך ${ROUNDS}`;
+  $('#tier2-badge').textContent = g.badge;
+  $('#tier2-title').textContent = g.title;
+  $('#guide-steps').textContent = g.text;
+  $('#guide-points').innerHTML = g.points.map((x) => `<li>${x}</li>`).join('');
   show($('#result'), false);
   show($('#loading'), false);
   show($('#tier2'), true);
   $('#tier2-go').focus();
 }
 $('#tier2-go').addEventListener('click', () => { show($('#tier2'), false); startRound(); });
-// דלג: skip the guide now and in later games.
-$('#guide-skip').addEventListener('click', () => {
-  try { localStorage.setItem(GUIDE_SKIP, '1'); } catch { /* private mode */ }
-  show($('#tier2'), false);
-  startRound();
-});
+
 $('#next-btn').addEventListener('click', () => {
   const stage = suggestionDue();
   if (stage) openSuggest(stage, nextStep);

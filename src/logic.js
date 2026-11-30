@@ -3,17 +3,22 @@
 export const START_DISTANCE = 1000; // metres from the stadium
 export const START_TOLERANCE = 200; // accept starts 0.8–1.2 km out
 export const ARRIVED_DISTANCE = 150; // closer than this = you reached the ground
-// Yalla Hapoel: 6 stages.
-//  1–3: a Ligat HaAl ground, walk from 1 km (Street View).
-//  4–6: a ground from Hapoel's European nights, seen from above (satellite, no labels):
-//       pick 1 of 6 clubs/grounds before the 20-second countdown runs out.
+// Yalla Hapoel: 10 stages, mixed so no two of a kind come in a row.
+//  walk  – Street View, 1 km from a Ligat HaAl ground (up to 1,000, less as you get closer)
+//  sky   – a European ground from above, pick 1 of 6 in 20 s (50 per second left)
+//  quiz  – a wiki question, 4 options (2 for "which came first") in 10 s (100 per second left)
+//  speed – 3 true/false wiki facts in 15 s (300 each, +100 for all three)
 export const STAGES = [
-  { pool: 'il', mode: 'walk', distance: 1000 },
-  { pool: 'il', mode: 'walk', distance: 1000 },
-  { pool: 'il', mode: 'walk', distance: 1000 },
-  { pool: 'eu', mode: 'sky', distance: 0 },
-  { pool: 'eu', mode: 'sky', distance: 0 },
-  { pool: 'eu', mode: 'sky', distance: 0 },
+  { pool: 'il', mode: 'walk', distance: 1000, guide: 'walk1' },
+  { mode: 'quiz', q: 'first', distance: 0, guide: 'first' },
+  { pool: 'eu', mode: 'sky', distance: 0, guide: 'sky1' },
+  { mode: 'quiz', q: 'titles', distance: 0, guide: 'titles' },
+  { pool: 'il', mode: 'walk', distance: 1000, guide: 'walk2' },
+  { mode: 'quiz', q: 'scorer', distance: 0, guide: 'scorer' },
+  { pool: 'eu', mode: 'sky', distance: 0, guide: 'sky2' },
+  { mode: 'quiz', q: 'squad', distance: 0, guide: 'squad' },
+  { mode: 'quiz', q: 'europe', distance: 0, guide: 'europe' },
+  { mode: 'speed', distance: 0, guide: 'speed' },
 ];
 export const ROUNDS = STAGES.length;
 export const stageFor = (round) => STAGES[Math.max(0, Math.min(ROUNDS, round) - 1)];
@@ -165,3 +170,30 @@ export function streakOf(history) {
   for (let i = history.length - 1; i >= 0 && history[i].result === 'correct'; i--) n += 1;
   return n;
 }
+
+// ---------- bonus question from the wiki: "in which season did we win…?" ----------
+const season = (y) => `${y}/${String((y + 1) % 100).padStart(2, '0')}`;
+/** 4 options: one season we won `list` in, three seasons we certainly did not (1950/51–2022/23). */
+export function titleQuestion(list, rand = Math.random) {
+  const pool = list.filter((s) => Number(s.slice(0, 4)) >= 1955);
+  const answer = pool[Math.floor(rand() * pool.length)];
+  const wrong = [];
+  for (let y = 1950; y <= 2022; y++) if (!list.includes(season(y))) wrong.push(season(y));
+  const picks = [];
+  while (picks.length < 3) {
+    const w = wrong[Math.floor(rand() * wrong.length)];
+    if (!picks.includes(w)) picks.push(w);
+  }
+  const options = [answer, ...picks].sort(() => rand() - 0.5);
+  return { answer, options };
+}
+export const BONUS_SECONDS = 10;
+export const bonusPoints = (left) => Math.round((1000 * Math.max(0, Math.min(BONUS_SECONDS, left))) / BONUS_SECONDS);
+
+/** Quiz points: 100 for every second left of 10 (halved after a 50:50). */
+export const quizPoints = (left, seconds = 10, half = false) => {
+  const p = Math.round((1000 * Math.max(0, Math.min(seconds, left))) / seconds);
+  return half ? Math.round(p / 2) : p;
+};
+/** Speed round: 300 per right answer, +100 when all three are right. */
+export const speedPoints = (right) => right * 300 + (right === 3 ? 100 : 0);
