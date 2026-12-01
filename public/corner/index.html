@@ -112,8 +112,8 @@ h3{margin:16px 0 8px;font-size:16px}
     <h2>זריקת קרן</h2>
     <p>שחקן של ה*כבי בא לבעוט קרן, בדיוק מתחת ליציע שלנו. יש לך 5 כוסות מים, כל אחת ממקום אחר ביציע.</p>
     <ol>
-      <li><b>מושכים אחורה ומשחררים.</b> כמה מושכים = העוצמה. לאן מושכים = הכיוון (מושכים שמאלה, הכוס הולכת ימינה).</li>
-      <li><b>שימו לב לרוח</b> למעלה, ולשחקן שזז. הקו המקווקו מראה רק את ההתחלה.</li>
+      <li><b>מחזיקים וגוררים את העיגול</b> למקום שבו הכוס תנחת, ומשחררים כדי לזרוק. רואים את כל הקשת, כמו רימון במשחקי יריות.</li>
+      <li><b>הקשת לא כוללת את הרוח.</b> רוח ימינה? מכוונים קצת שמאלה. היד גם רועדת, ויותר ככל שמחזיקים. והוא לא עומד במקום.</li>
       <li><b>יש לכם 10 שניות</b> לכל כוס, עד שהשופט שורק והקרן נבעטת.</li>
       <li><b>ניקוד:</b> בול בראש 1,000 · פגיעה 800 · התזה 600 · ככל שקרוב יותר, יותר נקודות.</li>
     </ol>
@@ -438,24 +438,35 @@ function newThrow() {
   G.aimOff = V(rnd(-.9, .9), 0, rnd(-.9, .9));
   PL.pos = PL.start; PL.pose = 'walk'; PL.wet = 0; PL.look = 0;
   G.wind = (Math.random() < .5 ? -1 : 1) * rnd(0.3, 1.2 + G.n * 0.35);    // m/s² across the throw
-  G.speedK = rnd(0.95, 1.05);
-  G.t = 0; G.clock = 10; G.cup = null; G.drops = []; G.splash = []; G.drag = null; G.state = 'aim';
+  G.t = 0; G.clock = 10; G.cup = null; G.drops = []; G.splash = []; G.drag = null; G.hold = 0; G.state = 'aim';
   setupCamera();
-  // what speed lands the cup on the player from here? (no wind) — power 0..1 then maps around it
-  const from = launchPoint(), dist = Math.hypot(PL.home.x - from.x, PL.home.z - from.z), dy = 1.2 - from.y, a = ELEV;
-  const vNeed = Math.sqrt(9.81 * dist * dist / (2 * Math.cos(a) ** 2 * (dist * Math.tan(a) - dy)));
-  G.vNeed = isFinite(vNeed) ? vNeed : 12;
+  // the landing marker starts a few metres off him: finding him is part of the throw
+  G.target = add(PL.home, V(rnd(-2.6, 2.6), 0, rnd(-2.6, 2.6)));
   $('tNum').textContent = (G.n + 1) + '/5';
   $('tSeat').textContent = s.name;
   const wk = Math.round(Math.abs(G.wind) * 9);
   $('wind').textContent = (G.wind < 0 ? '← ' : '') + 'רוח ' + wk + ' קמ״ש' + (G.wind > 0 ? ' →' : '');
-  hint(isTouch ? 'מושכים אחורה עם האצבע ומשחררים' : 'לוחצים, מושכים אחורה ומשחררים');
+  hint(isTouch ? 'מחזיקים, גוררים את העיגול אליו ומשחררים' : 'לוחצים, גוררים את העיגול אליו ומשחררים');
 }
-const ELEV = 0.36;                     // launch angle above the horizon (about 21°)
+// Aiming works like a grenade in today's shooters: you see the whole arc and where it lands
+// (without the wind). What makes it hard: the wind pushes the cup sideways, the hand sways
+// (more the longer you hold, like cooking a grenade), he keeps moving, and the whistle is coming.
+const ELEV = 0.55;                     // launch angle above the horizon (about 31°)
 function launchPoint() { const c = G.cam; return add(add(c.pos, mul(c.r, .25)), add(mul(c.u, -.25), mul(c.f, .45))); }
-function launchVel(aimYaw, power) {
-  const yaw = G.cam.yaw + aimYaw, v = G.vNeed * G.speedK * (0.5 + 0.9 * power);
-  return V(Math.sin(yaw) * Math.cos(ELEV) * v, Math.sin(ELEV) * v, Math.cos(yaw) * Math.cos(ELEV) * v);
+function launchTo(T) {
+  const L = launchPoint(), dx = T.x - L.x, dz = T.z - L.z, D = Math.max(.5, Math.hypot(dx, dz)), h = L.y - T.y;
+  const v = Math.sqrt(9.81 * D * D / (2 * Math.cos(ELEV) ** 2 * (D * Math.tan(ELEV) + h)));
+  return V(dx / D * Math.cos(ELEV) * v, Math.sin(ELEV) * v, dz / D * Math.cos(ELEV) * v);
+}
+function sway() {
+  const A = .16 + .06 * G.n + Math.min(.3, (G.hold || 0) * .07);
+  return V(Math.sin(G.t * 1.9) * A + Math.sin(G.t * 4.3) * A * .25, 0, Math.cos(G.t * 1.37) * A * .8);
+}
+function aimPoint() { return add(G.target, sway()); }
+function rayGround(c, sx, sy) {
+  const d = add(c.f, add(mul(c.r, (sx - c.w / 2) / c.F), mul(c.u, -(sy - c.h / 2) / c.F)));
+  if (d.y > -0.01) return null;
+  const t = -c.pos.y / d.y; return add(c.pos, mul(d, t));
 }
 function windVec() { const y = G.cam.yaw; return mul(V(Math.cos(y), 0, -Math.sin(y)), G.wind); }
 
@@ -467,35 +478,37 @@ function playerAt(t) {
   else { PL.pose = 'stand'; PL.pos = add(PL.home, V(Math.sin(t * .9) * .25, 0, Math.cos(t * .7) * .2)); PL.look = Math.sin(t * .8); }
 }
 
-// ---------- input: pull back and let go ----------
+// ---------- input: hold, drag the landing marker, let go ----------
 const isTouch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
-function aimFrom(d) {
-  const dx = d.x - d.sx, dy = d.y - d.sy;
-  return {yaw: clamp(-dx / (W * .55), -1, 1) * .62, power: clamp(dy / (H * .36), 0, 1)};
-}
+const FINE = 0.5;                      // the marker moves at half the finger's speed: precise
 cv.addEventListener('pointerdown', e => {
   if (G.state !== 'aim') return;
   cv.setPointerCapture(e.pointerId);
-  G.drag = {sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY};
+  const q = proj(G.cam, G.target);
+  G.drag = {px: e.clientX, py: e.clientY, tx: q ? q.x : W / 2, ty: q ? q.y : H / 2, moved: 0};
+  G.hold = 0;
 });
-cv.addEventListener('pointermove', e => { if (G.drag) { G.drag.x = e.clientX; G.drag.y = e.clientY; } });
+cv.addEventListener('pointermove', e => {
+  if (!G.drag || G.state !== 'aim') return;
+  const sx = G.drag.tx + (e.clientX - G.drag.px) * FINE, sy = G.drag.ty + (e.clientY - G.drag.py) * FINE;
+  G.drag.moved = Math.max(G.drag.moved, Math.hypot(e.clientX - G.drag.px, e.clientY - G.drag.py));
+  const g = rayGround(G.cam, sx, sy);
+  if (g) G.target = V(clamp(g.x, -7, 30), 0, clamp(g.z, -7, 40));
+});
 const release = () => {
   if (!G.drag || G.state !== 'aim') { G.drag = null; return; }
-  const a = aimFrom(G.drag); G.drag = null;
-  if (a.power < .05) { hint('צריך למשוך יותר אחורה'); return; }
-  throwCup(a);
+  G.drag = null; throwCup(aimPoint());
 };
 cv.addEventListener('pointerup', release);
 cv.addEventListener('pointercancel', () => { G.drag = null; });
 
-function throwCup(a) {
+function throwCup(T) {
   G.state = 'fly'; hint('');
-  G.cup = {p: launchPoint(), v: launchVel(a.yaw, a.power), spin: 0, t: 0, power: a.power};
+  G.cup = {p: launchPoint(), v: launchTo(T), spin: 0, t: 0};
 }
 function stepCup(dt) {
   const c = G.cup, w = windVec();
-  const sp = len(c.v), drag = mul(c.v, -0.012 * sp);
-  c.v = add(c.v, mul(add(add(V(0, -9.81, 0), w), drag), dt));
+  c.v = add(c.v, mul(add(V(0, -9.81, 0), w), dt));
   const prev = c.p; c.p = add(c.p, mul(c.v, dt)); c.t += dt; c.spin += dt * 9;
   if (Math.random() < .5) G.drops.push({p: c.p, v: add(mul(c.v, .7), V(rnd(-.4, .4), rnd(-.2, .3), rnd(-.4, .4))), life: .6});
   // the player: head first, then the body
@@ -548,7 +561,7 @@ function update(dt) {
   G.t += dt;
   if (G.state === 'aim' || G.state === 'fly') {
     playerAt(G.t);
-    if (G.state === 'aim') { G.clock -= dt; if (G.clock <= 0) timeUp(); }
+    if (G.state === 'aim') { G.clock -= dt; if (G.drag) G.hold += dt; if (G.clock <= 0) timeUp(); }
     else for (let i = 0; i < 4 && G.cup; i++) stepCup(dt / 4);
   } else if (G.state === 'result') {
     G.resT += dt;
@@ -573,31 +586,27 @@ function draw(t) {
   if (G.state === 'aim') drawAim(c);
 }
 function drawAim(c) {
-  const hand = launchPoint();
-  if (!G.drag) {   // the cup in your hand
-    const q = proj(c, hand);
-    if (q) { ctx.globalAlpha = .9; drawCup(ctx, c, hand, 0, .5); ctx.globalAlpha = 1; }
-    return;
-  }
-  const a = aimFrom(G.drag);
-  // the pull
-  ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 3; ctx.setLineDash([2, 8]);
-  ctx.beginPath(); ctx.moveTo(G.drag.sx, G.drag.sy); ctx.lineTo(G.drag.x, G.drag.y); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.arc(G.drag.sx, G.drag.sy, 10, 0, 6.283); ctx.fill();
-  // the first part of the flight (no wind shown)
-  let p = hand, v = launchVel(a.yaw, a.power);
+  const hand = launchPoint(), T = aimPoint();
+  // the whole arc, without the wind
+  let p = hand, v = launchTo(T), pts = [];
+  for (let i = 0; i < 400 && p.y > 0; i++) { const dt = .02; v = add(v, mul(V(0, -9.81, 0), dt)); p = add(p, mul(v, dt)); pts.push(p); }
   ctx.fillStyle = '#fff';
-  for (let i = 1; i <= 14; i++) {
-    const dt = .025; v = add(v, mul(V(0, -9.81, 0), dt)); p = add(p, mul(v, dt));
-    const q = proj(c, p); if (q && i % 2 === 0) { ctx.globalAlpha = 1 - i / 16; ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(2, Math.min(7, .04 * q.s)), 0, 6.283); ctx.fill(); }
-  }
+  pts.forEach((pt, i) => {
+    if (i % 3) return;
+    const q = proj(c, pt); if (!q) return;
+    ctx.globalAlpha = G.drag ? .95 : .55; ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(1.8, Math.min(6, .035 * q.s)), 0, 6.283); ctx.fill();
+  });
   ctx.globalAlpha = 1;
-  // the power meter
-  const bx = W - 26, by = H * .3, bh = H * .4;
-  ctx.fillStyle = 'rgba(7,12,22,.7)'; ctx.fillRect(bx - 8, by - 4, 16, bh + 8);
-  const gr = ctx.createLinearGradient(0, by + bh, 0, by); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#e30613');
-  ctx.fillStyle = gr; ctx.fillRect(bx - 5, by + bh * (1 - a.power), 10, bh * a.power);
-  ctx.fillStyle = '#fff'; ctx.font = '800 12px Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(Math.round(a.power * 100) + '%', bx, by - 10);
+  // where it lands: a ring on the grass
+  const ring = r => { const out = []; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; const q = proj(c, V(T.x + Math.cos(a) * r, 0.01, T.z + Math.sin(a) * r)); if (q) out.push(q); } return out; };
+  for (const [r, col, lw] of [[.45, G.drag ? '#ffffff' : 'rgba(255,255,255,.7)', 3], [.12, '#e30613', 3]]) {
+    const o = ring(r); if (o.length < 3) continue;
+    ctx.beginPath(); o.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.closePath();
+    ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke();
+  }
+  // the cup in your hand
+  const qh = proj(c, hand);
+  if (qh) { ctx.globalAlpha = .9; drawCup(ctx, c, hand, Math.sin(G.t * 2) * .05, .5); ctx.globalAlpha = 1; }
 }
 function nextThrow() {
   G.n++;
@@ -621,7 +630,7 @@ let introT0 = 0, introDone = false, introStatic = null;
 const IEYE = V(-.75, 1.72, -.75), ISEAT = V(-6, rowY(5) + 1.2, -rowFront(5) - .4);
 function introCam(t) {
   // 0–1.6 s: look down at the ball · 1.6–3.4 s: turn round to the red end · 3.4–4.6 s: a cup comes at us
-  const down = {yaw: Math.PI / 4, pitch: -.85}, back = {yaw: Math.PI / 4 + Math.PI, pitch: .22};
+  const toS = sub(ISEAT, IEYE), down = {yaw: Math.PI / 4, pitch: -.85}, back = {yaw: Math.atan2(toS.x, toS.z), pitch: Math.atan2(toS.y, Math.hypot(toS.x, toS.z)) + .04};
   let yaw, pitch;
   if (t < 1.6) { yaw = down.yaw + Math.sin(t * 1.3) * .05; pitch = down.pitch + Math.sin(t * 2) * .02; }
   else if (t < 3.4) { const k = ease((t - 1.6) / 1.8); yaw = lerp(down.yaw, back.yaw, k); pitch = lerp(down.pitch, back.pitch, k); }
@@ -639,15 +648,26 @@ function drawIntro(now) {
   for (const o of it.back) o.fn(ig);
   drawBall(ig, c);
   // the cup: from a seat in the red end straight at our face
+  // the cup: from a seat in the red end, all the way into the lens
+  let black = false;
   if (t > 3.3) {
-    const k = clamp((t - 3.3) / 1.2, 0, 1), kk = k * k;
-    const p = V(lerp(ISEAT.x, IEYE.x, kk), lerp(ISEAT.y, IEYE.y, kk) + Math.sin(k * Math.PI) * 1.4, lerp(ISEAT.z, IEYE.z, kk));
-    drawCup(ig, c, p, t * 8, 1);
-    if (k > .55) { ig.fillStyle = 'rgba(0,0,0,' + clamp((k - .55) / .4, 0, 1) + ')'; ig.fillRect(0, 0, W, H); }
-    if (k >= 1 && !$('introTitle').classList.contains('on')) { $('introTitle').classList.add('on'); }
+    // distance shrinks by the same factor every moment, so the cup grows steadily on screen until it fills it
+    const k = clamp((t - 3.3) / 2.6, 0, 1);
+    const toSeat = sub(ISEAT, c.pos), d0 = len(toSeat), dir = mul(toSeat, 1 / d0), d = d0 * Math.pow(0.004, k);
+    const p = add(c.pos, add(mul(dir, d), V(0, Math.sin(Math.min(1, k * 1.6) * Math.PI) * .9 * (d / d0), 0)));
+    const q = proj(c, p);
+    if (!q || .13 * q.s > Math.max(W, H) * 1.6) black = true;
+    else {
+      if (.13 * q.s > Math.max(W, H) * .5) { ig.fillStyle = 'rgba(0,0,0,' + clamp((.13 * q.s / Math.max(W, H) - .5) / 1.1, 0, .85) + ')'; ig.fillRect(0, 0, W, H); }
+      drawCup(ig, c, p, t * 5 * (1 - k * .8), 1);
+      for (let i = 0; i < 10; i++) {   // drops thrown ahead of the cup
+        const a = i * .63 + t * 3, r = .13 * q.s * (1.1 + (i % 3) * .35);
+        ig.fillStyle = 'rgba(170,220,255,.8)'; ig.beginPath(); ig.arc(q.x + Math.cos(a) * r, q.y + Math.sin(a) * r * .8, Math.max(1.5, .012 * q.s), 0, 6.283); ig.fill();
+      }
+    }
   }
-  if (t > 4.6) { ig.fillStyle = '#000'; ig.fillRect(0, 0, W, H); }
-  if (t < 6) requestAnimationFrame(drawIntro);
+  if (black || t > 6.0) { ig.fillStyle = '#000'; ig.fillRect(0, 0, W, H); if (!$('introTitle').classList.contains('on')) $('introTitle').classList.add('on'); }
+  if (t < 7.5) requestAnimationFrame(drawIntro);
 }
 function startIntro() {
   track('game_start', {});
