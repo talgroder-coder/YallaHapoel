@@ -519,8 +519,10 @@ function finishQuizRound(right, pts, message) {
   next.onclick = () => { show(next, false); show($('#bonus'), false); afterRound(); };
 }
 function quizClock(seconds, onTick, onEnd) {
-  const t0 = performance.now();
+  let t0 = performance.now();
+  let pausedAt = 0; // while the speed round shows right/wrong, the clock stands still
   const timer = setInterval(() => {
+    if (pausedAt) return;
     const left = Math.max(0, seconds - (performance.now() - t0) / 1000);
     $('#bonus-clock').textContent = Math.ceil(left);
     $('#bonus-clock').classList.toggle('low', left <= 3);
@@ -529,7 +531,12 @@ function quizClock(seconds, onTick, onEnd) {
   }, 100);
   $('#bonus-clock').textContent = seconds;
   $('#bonus-clock').classList.remove('low');
-  return { stop: () => clearInterval(timer), left: () => Math.max(0, seconds - (performance.now() - t0) / 1000) };
+  return {
+    stop: () => clearInterval(timer),
+    left: () => Math.max(0, seconds - ((pausedAt || performance.now()) - t0) / 1000),
+    pause: () => { if (!pausedAt) pausedAt = performance.now(); },
+    resume: () => { if (pausedAt) { t0 += performance.now() - pausedAt; pausedAt = 0; } },
+  };
 }
 function startQuiz(q) {
   game.over = false;
@@ -618,13 +625,34 @@ function startSpeed() {
   };
   const worth = () => { $('#bonus-worth').textContent = `${right}/3 נכונות`; };
   const clock = quizClock(SPEED_SECONDS, worth, () => end());
+  let busy = false;
   function answer(v) {
-    if (done) return;
-    if (v === game.qs.speed[i].truth) right += 1;
-    i += 1;
+    if (done || busy) return;
+    busy = true;
+    clock.pause();
+    const st = game.qs.speed[i];
+    const ok = v === st.truth;
+    if (ok) right += 1;
+    // show right/wrong on the buttons and in a line under them, then the next statement
+    $('#bonus-options').querySelectorAll('button').forEach((b) => {
+      b.disabled = true;
+      const isTrue = b.dataset.v === '1';
+      if (isTrue === st.truth) b.classList.add('right');
+      else if (isTrue === v) b.classList.add('wrong');
+    });
+    const fb = $('#bonus-feedback');
+    fb.textContent = ok ? 'נכון! ✓' : `טעות ✕ המשפט הזה ${st.truth ? 'נכון' : 'לא נכון'}`;
+    fb.className = `bonus-feedback ${ok ? 'ok' : 'no'}`;
+    show(fb, true);
     worth();
-    if (i >= game.qs.speed.length) end();
-    else showStatement();
+    setTimeout(() => {
+      busy = false;
+      i += 1;
+      if (i >= game.qs.speed.length) { end(); return; }
+      show(fb, false);
+      clock.resume();
+      showStatement();
+    }, 1300);
   }
   function end() {
     if (done) return;
