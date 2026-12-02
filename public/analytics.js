@@ -105,16 +105,24 @@
     if (act && act.dataset.action === 'howto') log('howto_open', 'acharaich');
   }, true);
 
-  // the "שתפו בוואטסאפ" button: opens WhatsApp with a ready message and the site link
+  // the "שתפו בוואטסאפ" button: the phone's own share menu (any app), or copy the link where there is none
   function wireShare() {
     var b = document.getElementById('share-btn'); if (!b) return;
-    var url = location.origin + '/?src=whatsapp';
-    var text = 'ראית את הדבר הזה כבר? גאוני.\n' + url;
+    var label = b.querySelector('span'), url = location.origin + '/?src=share';
+    var msg = 'ראית את הדבר הזה כבר? גאוני.';
+    var data = {title: 'אחרייך הפועל!', text: msg, url: url};
+    function flash(t) { var old = label.textContent; label.textContent = t; b.classList.add('done'); setTimeout(function () { label.textContent = old; b.classList.remove('done'); }, 1800); }
     b.addEventListener('click', function () {
-      try { if (!local) { gtag('event', 'share_button_click', {location: 'home', method: 'whatsapp'}); gtag('event', 'share', {method: 'whatsapp'}); } } catch (e) { /* ignore */ }
-      log('share_click', 'home', null, 'whatsapp');
-      var w = window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); if (w) w.opener = null;
-      if (!w) location.href = 'https://wa.me/?text=' + encodeURIComponent(text);
+      // every tap on the button, whether or not the person then picks an app
+      try { if (!local) gtag('event', 'share_button_click', {location: 'home', method: navigator.share ? 'menu' : 'copy'}); } catch (e) { /* ignore */ }
+      if (navigator.share) {
+        navigator.share(data).then(function () { log('share_click', 'home', null, 'menu'); try { if (!local) gtag('event', 'share', {method: 'menu'}); } catch (e) {} }).catch(function () {});
+        return;
+      }
+      var full = msg + '\n' + url;
+      var done = function () { flash('הקישור הועתק'); log('share_click', 'home', null, 'copy'); try { if (!local) gtag('event', 'share', {method: 'copy'}); } catch (e) {} };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(full).then(done, function () { prompt('העתיקו את הקישור:', url); });
+      else prompt('העתיקו את הקישור:', url);
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireShare); else wireShare();
