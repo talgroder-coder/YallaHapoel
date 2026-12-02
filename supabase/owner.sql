@@ -99,7 +99,14 @@ begin
       'visits_5m',  (select count(distinct session) from site_events where created_at > now() - interval '5 minutes'),
       'visits_30m', (select count(distinct session) from site_events where created_at > now() - interval '30 minutes'),
       'playing_5m', (select count(distinct session) from site_events where created_at > now() - interval '5 minutes' and name in ('game_start', 'stage')),
-      'by_game_5m', (select coalesce(jsonb_object_agg(game, n), '{}'::jsonb) from (select game, count(distinct session) n from site_events where created_at > now() - interval '5 minutes' group by game) x)
+      'by_game_5m', (select coalesce(jsonb_object_agg(game, n), '{}'::jsonb) from (select game, count(distinct session) n from site_events where created_at > now() - interval '5 minutes' group by game) x),
+      -- in a game right now: a visit whose latest event in that game (last 10 minutes) is a start or a stage, not an end or a leave
+      'playing_by_game', (select coalesce(jsonb_object_agg(game, n), '{}'::jsonb) from (
+         select game, count(*) n from (
+           select distinct on (session, game) session, game, name from site_events
+           where created_at > now() - interval '10 minutes' and game <> 'home'
+           order by session, game, created_at desc) last_ev
+         where name in ('game_start', 'stage') group by game) x)
     ),
     'visitors',  (select count(distinct player) from ev where name = 'visit'),
     'returning', (select count(distinct e.player) from ev e join firsts f using (player) where e.name = 'visit' and f.first_seen < since),

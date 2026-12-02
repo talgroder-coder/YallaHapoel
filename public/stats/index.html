@@ -55,6 +55,17 @@ td small{color:var(--mute);font-weight:500}
 .feed div{display:grid;grid-template-columns:62px 80px minmax(0,1fr);gap:8px;padding:4px 0;border-top:1px solid var(--line)}
 .feed time{color:var(--mute);font-variant-numeric:tabular-nums}
 .empty{color:var(--mute);font-size:13px}
+.live-card{margin-bottom:12px}
+.live{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.lt{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.02)}
+.lt.on{border-color:rgba(227,6,19,.6);background:rgba(227,6,19,.08)}
+.lt .nm{font-size:13px;font-weight:700;color:var(--soft);display:flex;align-items:center;gap:6px}
+.lt .dot{width:9px;height:9px;border-radius:50%;background:#555;flex:none}
+.lt.on .dot{background:var(--red2);animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,59,72,.7)}100%{box-shadow:0 0 0 9px rgba(255,59,72,0)}}
+.lt .big{font-size:40px;font-weight:800;line-height:1.05;margin-top:4px;font-variant-numeric:tabular-nums}
+.lt .cap{font-size:12px;color:var(--mute)}
+.lt .sm{font-size:12.5px;color:var(--soft);margin-top:6px}
 .sugg-card{margin-bottom:12px}
 .sugg{max-height:420px;overflow:auto;display:flex;flex-direction:column}
 .sugg div{display:grid;grid-template-columns:92px 86px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;align-items:start}
@@ -93,6 +104,8 @@ td small{color:var(--mute);font-weight:500}
     </div>
     <div class="upd" id="upd"></div>
   </header>
+
+  <section class="card live-card"><h2>Live now <span id="liveSub">updates every 15 seconds</span></h2><div class="live" id="live"></div></section>
 
   <div class="grid kpis" id="kpis"></div>
 
@@ -153,6 +166,14 @@ td small{color:var(--mute);font-weight:500}
     var car = d.car || {}, ccar = d.corner_car || {};
     var period = days === 1 ? 'today' : 'last ' + days + ' days';
     var homeVisits = d.visits || 0;
+    var PG = L.playing_by_game || {}, BG = L.by_game_5m || {};
+    var LG = [['acharaich', 'אחרייך הפועל'], ['owner', 'בעל הבית'], ['derby', 'Derby Day'], ['corner', 'זריקת קרן']];
+    var playingNow = LG.reduce(function (a, g) { return a + (PG[g[0]] || 0); }, 0);
+    $('liveSub').textContent = n(playingNow) + ' playing now · ' + n(L.visits_5m) + ' on the site in the last 5 min';
+    $('live').innerHTML = LG.map(function (g) {
+      var p = PG[g[0]] || 0, on = BG[g[0]] || 0;
+      return '<div class="lt' + (p ? ' on' : '') + '"><div class="nm"><i class="dot"></i>' + g[1] + '</div><div class="big">' + n(p) + '</div><div class="cap">playing now</div><div class="sm">' + n(on) + ' on this game in the last 5 min</div></div>';
+    }).join('') + '<div class="lt' + (BG.home ? ' on' : '') + '"><div class="nm"><i class="dot"></i>Home page</div><div class="big">' + n(BG.home || 0) + '</div><div class="cap">on the home page</div><div class="sm">last 5 min</div></div>';
     $('kpis').innerHTML = [
       kpi('Live now', n(L.visits_5m), n(L.playing_5m) + ' playing · ' + n(L.visits_30m) + ' in 30 min', true),
       kpi('Visitors', n(d.visitors), pct(d.returning, d.visitors) + ' returning · ' + period),
