@@ -30,6 +30,50 @@ $$;
 revoke all on function public.log_event(text, text, uuid, uuid, integer, text, text, text) from public;
 grant execute on function public.log_event(text, text, uuid, uuid, integer, text, text, text) to anon, authenticated;
 
+-- ---------- בעל הבית: 1-5 logo rating on the end screen ----------
+-- Nobody reads or writes the table directly: the page sends a rating through
+-- submit_owner_rating and reads only the average and the count.
+create table if not exists public.owner_ratings (
+  id         bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  player_id  uuid not null,
+  stars      smallint not null check (stars between 1 and 5)
+);
+alter table public.owner_ratings enable row level security;
+revoke all on public.owner_ratings from anon, authenticated;
+create index if not exists owner_ratings_player on public.owner_ratings (player_id, created_at desc);
+
+create or replace function public.owner_rating_summary()
+returns jsonb language sql stable security definer set search_path = public
+as $$
+  select jsonb_build_object(
+    'avg',   coalesce(round(avg(stars)::numeric, 1), 0),
+    'count', count(*),
+    'dist',  jsonb_build_object('1', count(*) filter (where stars = 1), '2', count(*) filter (where stars = 2),
+                                '3', count(*) filter (where stars = 3), '4', count(*) filter (where stars = 4),
+                                '5', count(*) filter (where stars = 5)))
+  from public.owner_ratings;
+$$;
+revoke all on function public.owner_rating_summary() from public;
+grant execute on function public.owner_rating_summary() to anon, authenticated;
+
+-- One rating per browser per 30 minutes (the page also allows one per session).
+create or replace function public.submit_owner_rating(p_player uuid, p_stars integer)
+returns jsonb language plpgsql security definer set search_path = public
+as $$
+begin
+  if p_player is null or p_stars is null or p_stars not between 1 and 5 then
+    raise exception 'rating' using errcode = '22023';
+  end if;
+  if not exists (select 1 from public.owner_ratings where player_id = p_player and created_at > now() - interval '30 minutes') then
+    insert into public.owner_ratings (player_id, stars) values (p_player, p_stars);
+  end if;
+  return public.owner_rating_summary();
+end;
+$$;
+revoke all on function public.submit_owner_rating(uuid, integer) from public;
+grant execute on function public.submit_owner_rating(uuid, integer) to anon, authenticated;
+
 create or replace function public.get_stats(code text, days integer default 1)
 returns jsonb
 language plpgsql security definer set search_path = public
@@ -93,7 +137,9 @@ begin
       'fake',     (select count(*) from ev where name = 'owner_fake'),
       'fake_players', (select count(distinct player) from ev where name = 'owner_fake'),
       'fake_at',  (select coalesce(jsonb_object_agg(k, n), '{}'::jsonb) from (select coalesce(value, 0)::text k, count(*) n from ev where name = 'owner_fake' group by 1) y),
-      'suggest',  (select count(*) from ev where name = 'owner_suggest')
+      'suggest',  (select count(*) from ev where name = 'owner_suggest'),
+      'rating',   public.owner_rating_summary(),
+      'rated_in_period', (select count(*) from public.owner_ratings where created_at >= since)
     ),
     'support', (select coalesce(jsonb_object_agg(k, n), '{}'::jsonb) from (select coalesce(label, 'other') k, count(*) n from ev where name = 'support_click' group by 1) x),
     'shares', (select count(*) from ev where name = 'share_click'),

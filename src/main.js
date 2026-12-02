@@ -812,6 +812,22 @@ function showSummary() {
   show($('#summary'), true);
   if (leaderboardOn() && fan?.name) autoSave();
   else renderTop5();
+  setTimeout(showMorePop, 1400);
+}
+
+// "Enjoyed it? More games hide on the home screen" – once per session, closed with the X (or Esc / a tap outside).
+function showMorePop() {
+  try { if (sessionStorage.getItem('yh:morePop')) return; sessionStorage.setItem('yh:morePop', '1'); } catch { /* private mode: still show */ }
+  if ($('#summary').classList.contains('hidden')) return; // the player already left the summary
+  const pop = $('#more-pop');
+  const close = () => { show(pop, false); document.removeEventListener('keydown', onKey); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  $('#more-x').onclick = close;
+  pop.onclick = (e) => { if (e.target === pop) close(); };
+  document.addEventListener('keydown', onKey);
+  show(pop, true);
+  $('#more-x').focus();
+  track('more_pop', { game: 'acharaich' });
 }
 
 // ---------- full time: the top 5 Reds ----------
