@@ -153,7 +153,11 @@ begin
               count(*) filter (where name = 'game_start') s
        from site_events where created_at > now() - interval '24 hours' group by 1) x),
     'recent', (select coalesce(jsonb_agg(jsonb_build_object('t', created_at, 'n', name, 'g', game, 'v', value, 'l', label) order by created_at desc), '[]'::jsonb)
-               from (select * from site_events order by created_at desc limit 25) x)
+               from (select * from site_events order by created_at desc limit 25) x),
+    -- suggestion box messages in the period, from אחרייך הפועל and בעל הבית (countries = 'owner')
+    'suggestions', (select coalesce(jsonb_agg(jsonb_build_object('t', created_at, 'm', message, 'n', name, 's', stage,
+                      'g', case when countries = 'owner' then 'owner' else 'acharaich' end) order by created_at desc), '[]'::jsonb)
+                    from (select * from hapoel_suggestions where created_at >= since order by created_at desc limit 200) x)
   ) into r;
   return r;
 end;
