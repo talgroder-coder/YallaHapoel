@@ -37,8 +37,11 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 @keyframes bob{to{transform:translateY(-5px)}}
 
 /* HUD */
-#hud{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;z-index:5;display:flex;flex-direction:column;gap:7px}
+#hud{position:absolute;top:calc(10px + env(safe-area-inset-top));left:58px;right:12px;z-index:5;display:flex;flex-direction:column;gap:7px}
 #hud[hidden]{display:none}
+#quit{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;z-index:30;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(8,10,16,.72);color:#fff;display:grid;place-items:center;padding:0;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#quit svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#quit:focus-visible{outline:3px solid var(--red2);outline-offset:2px}
 .meters{display:flex;gap:8px}
 .meter{flex:1;background:rgba(8,10,16,.85);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .meter small{display:flex;justify-content:space-between;font-size:11px;color:#c9d1dc}
@@ -237,6 +240,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 </head>
 <body>
 <div id="app">
+  <button type="button" id="quit" aria-label="יציאה מהמשחק וחזרה למסך הראשי"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
   <div id="scenes"></div>
 
   <div id="hud" hidden>
@@ -825,6 +829,9 @@ function end() {
   $('end').hidden = false; $('end').scrollTop = 0;
 }
 $('again').onclick = () => { track('play_again'); $('end').hidden = true; $('rules').hidden = false; };
+
+/* the X at the top: leave the game, back to the home screen */
+$('quit').addEventListener('click', (e) => { e.stopPropagation(); location.href = new URL('../', location.href).href; });
 
 /* rating: 1-5 club logos, one per session, average and count from the database */
 const rWord = (v) => (v >= 4 ? 'תודה' : 'למה ככה?');
