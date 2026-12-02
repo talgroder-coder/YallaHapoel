@@ -42,6 +42,14 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 #quit{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;z-index:30;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(8,10,16,.72);color:#fff;display:grid;place-items:center;padding:0;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #quit svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 #quit:focus-visible{outline:3px solid var(--red2);outline-offset:2px}
+#quitAsk{position:absolute;inset:0;z-index:31;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:24px}
+#quitAsk[hidden]{display:none}
+#quitAsk .qc{position:relative;width:100%;max-width:320px;background:#fff;color:#15171c;border-radius:22px;border-top:8px solid var(--red);padding:34px 20px 20px;text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.45);animation:qIn .3s cubic-bezier(.2,1.3,.4,1)}
+#quitAsk p{margin:0 0 18px;font-size:22px;font-weight:900}
+#quitYes{width:100%;background:var(--red);color:#fff;border:0;border-radius:999px;font-weight:900;font-size:18px;padding:13px;min-height:50px}
+#quitNo{position:absolute;top:12px;left:12px;width:36px;height:36px;border-radius:50%;border:0;background:#f1ede6;color:#15171c;display:grid;place-items:center;padding:0}
+#quitNo svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+@keyframes qIn{from{opacity:0;transform:translateY(14px) scale(.94)}}
 .meters{display:flex;gap:8px}
 .meter{flex:1;background:rgba(8,10,16,.85);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .meter small{display:flex;justify-content:space-between;font-size:11px;color:#c9d1dc}
@@ -241,6 +249,11 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 <body>
 <div id="app">
   <button type="button" id="quit" aria-label="יציאה מהמשחק וחזרה למסך הראשי"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+  <div id="quitAsk" hidden role="dialog" aria-modal="true" aria-labelledby="quitQ"><div class="qc">
+    <button type="button" id="quitNo" aria-label="חזרה למשחק"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+    <p id="quitQ">לחזור למסך הראשי?</p>
+    <button type="button" id="quitYes">כן</button>
+  </div></div>
   <div id="scenes"></div>
 
   <div id="hud" hidden>
@@ -831,7 +844,12 @@ function end() {
 $('again').onclick = () => { track('play_again'); $('end').hidden = true; $('rules').hidden = false; };
 
 /* the X at the top: leave the game, back to the home screen */
-$('quit').addEventListener('click', (e) => { e.stopPropagation(); location.href = new URL('../', location.href).href; });
+const quitClose = () => { $('quitAsk').hidden = true; $('quit').focus(); };
+$('quit').addEventListener('click', (e) => { e.stopPropagation(); $('quitAsk').hidden = false; $('quitYes').focus(); });
+$('quitAsk').addEventListener('click', (e) => { e.stopPropagation(); if (e.target === $('quitAsk')) quitClose(); });
+$('quitNo').addEventListener('click', quitClose);
+$('quitYes').addEventListener('click', () => { location.href = new URL('../', location.href).href; });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('quitAsk').hidden) quitClose(); });
 
 /* rating: 1-5 club logos, one per session, average and count from the database */
 const rWord = (v) => (v >= 4 ? 'תודה' : 'למה ככה?');
