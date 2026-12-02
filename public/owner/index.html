@@ -220,7 +220,6 @@ button{font-family:inherit;cursor:pointer;color:inherit}
       <div class="meter"><small><span>מוניטין</span><b id="repn">100</b></small><div class="bar"><div id="repbar"></div></div></div>
       <div class="meter"><small><span>אוהדים</span></small><span id="fans">12,000<span id="delta"></span></span></div>
     </div>
-    <div id="place"></div>
   </div>
 
   <div id="stage" hidden>
@@ -622,7 +621,6 @@ async function decision(i) {
   stage.classList.add('down'); stage.style.transform = '';
   await film(BEFORE[d.id], `החלטה ${i + 1} מתוך ${D.length}`, 2600);
   setScene(d.scene, G.fans / START_FANS);
-  $('place').textContent = d.place;
   $('who').textContent = d.who; $('av').textContent = d.who.replace(/^ה/, '').replace(/["'״]/g, '').slice(0, 2);
   $('step').textContent = `החלטה ${i + 1} מתוך ${D.length}`;
   msgs.innerHTML = ''; acts.innerHTML = ''; $('err').hidden = true;
@@ -757,7 +755,7 @@ $('start').onclick = async () => {
   $('repn').textContent = '100'; $('repbar').style.width = '100%';
   $('fans').firstChild.textContent = fmt(START_FANS); $('delta').textContent = '';
   $('hud').hidden = false; stage.hidden = false;
-  setScene('office', 1); $('place').textContent = 'במשרד החדש שלך';
+  setScene('office', 1);
   $('who').textContent = 'המנכ"ל'; $('av').textContent = 'מנ'; $('step').textContent = 'היום הראשון';
   msgs.innerHTML = ''; acts.innerHTML = '';
   stage.classList.remove('down'); fit();
