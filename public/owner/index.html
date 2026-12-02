@@ -135,6 +135,47 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 @keyframes stamp{0%,62%{opacity:0;transform:scale(2) rotate(-14deg)}75%{opacity:1;transform:scale(.95) rotate(-14deg)}100%{opacity:1;transform:scale(1) rotate(-14deg)}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 
+
+/* the opening shot: inside the hall, camera rising from the water to the stands */
+#opening{position:absolute;inset:0;z-index:7;overflow:hidden;background:#04060b}
+#opening[hidden]{display:none}
+.cam{position:absolute;left:0;right:0;top:0;height:1500px;transform:translateY(var(--from));transition:transform 5s cubic-bezier(.5,0,.15,1)}
+.cam.up{transform:translateY(var(--to))}
+.roof{position:absolute;left:0;right:0;top:0;height:260px;background:linear-gradient(#020306,#0b1220);overflow:hidden}
+.truss{position:absolute;left:-10%;right:-10%;height:2px;background:#1f2a3c}
+.lampx{position:absolute;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,250,228,1) 0 7%,rgba(255,236,180,.45) 24%,transparent 68%);animation:lampF 3s ease-in-out infinite}
+@keyframes lampF{0%,100%{opacity:1}50%{opacity:.82}}
+.beam{position:absolute;top:60px;width:120px;height:900px;background:linear-gradient(rgba(255,240,200,.16),transparent 70%);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);mix-blend-mode:screen}
+.stands{position:absolute;left:-40px;right:-40px;top:250px;height:640px;background:linear-gradient(#0c1220,#151d2e);transform:perspective(900px) rotateX(16deg);transform-origin:50% 100%;padding:16px 10px 0;display:grid;grid-template-columns:repeat(26,minmax(0,1fr));gap:6px 4px;align-content:start}
+.f2{position:relative;height:40px}
+.f2 .hd{position:absolute;top:0;left:50%;width:13px;height:13px;margin-left:-6.5px;border-radius:50%}
+.f2 .bd{position:absolute;top:11px;left:50%;width:22px;height:28px;margin-left:-11px;border-radius:9px 9px 3px 3px}
+.f2.j{animation:jumpF .55s ease-in-out infinite alternate}
+.f2 .sc{position:absolute;top:-9px;left:-6px;right:-6px;height:6px;background:repeating-linear-gradient(90deg,#d7263d 0 6px,#fff 6px 9px);border-radius:2px;animation:scarf .55s ease-in-out infinite alternate}
+@keyframes jumpF{to{transform:translateY(-6px)}}
+@keyframes scarf{to{transform:translateY(-4px) rotate(-6deg)}}
+.flag{position:absolute;height:70px;background:repeating-linear-gradient(90deg,#d7263d 0 22px,#fff 22px 30px);transform-origin:0 50%;animation:flagW 1.6s ease-in-out infinite;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+@keyframes flagW{0%,100%{transform:skewY(-4deg) scaleX(1)}50%{transform:skewY(4deg) scaleX(.94)}}
+.smoke{position:absolute;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,80,90,.45),rgba(255,80,90,0) 65%);animation:drift 6s ease-in-out infinite alternate;mix-blend-mode:screen}
+@keyframes drift{to{transform:translate(40px,-60px) scale(1.3)}}
+.flare{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff2c4;box-shadow:0 0 30px 14px rgba(255,90,60,.85),0 0 80px 40px rgba(255,60,60,.35);animation:flick .15s steps(2) infinite}
+@keyframes flick{50%{opacity:.75;transform:scale(1.15)}}
+.led{position:absolute;left:0;right:0;top:900px;height:46px;background:#06080c;border-top:3px solid #d7263d;border-bottom:3px solid #d7263d;overflow:hidden;display:flex;align-items:center}
+.led span{white-space:nowrap;font:900 22px Heebo,sans-serif;color:#ff3b4c;text-shadow:0 0 10px rgba(255,59,76,.8);animation:marq 9s linear infinite}
+@keyframes marq{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.water{position:absolute;left:-120px;right:-120px;top:946px;height:620px;transform:perspective(700px) rotateX(38deg);transform-origin:50% 0;background:linear-gradient(#3ccbef,#1689bd 55%,#0b5d86);overflow:hidden}
+.water .shim{position:absolute;inset:-40px;background:repeating-radial-gradient(circle at 30% 40%,rgba(255,255,255,.22) 0 2px,transparent 3px 26px);animation:shim 4s linear infinite}
+@keyframes shim{to{transform:translate(26px,18px)}}
+.rope{position:absolute;left:0;right:0;height:7px;background:repeating-linear-gradient(90deg,#fff 0 16px,#e23b4a 16px 32px)}
+.cap{position:absolute;width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 4px rgba(255,255,255,.25);animation:bobC 1.2s ease-in-out infinite alternate}
+@keyframes bobC{to{transform:translateY(-4px)}}
+.ball{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a0,#f2c14e 60%,#c48f1e);animation:ballA 2.4s ease-in-out infinite}
+@keyframes ballA{0%{transform:translate(0,0)}50%{transform:translate(-90px,-50px)}100%{transform:translate(0,0)}}
+.goal{position:absolute;width:120px;height:60px;border:5px solid #fff;border-bottom:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 2px,transparent 2px 10px),repeating-linear-gradient(0deg,rgba(255,255,255,.35) 0 2px,transparent 2px 10px)}
+#opening .shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.6) 100%);pointer-events:none}
+#title,#rules{background:linear-gradient(rgba(5,7,11,.15),rgba(5,7,11,.55) 40%,rgba(5,7,11,.92))}
+#title h1{font-size:56px;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+
 /* screens */
 .screen{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px 24px;text-align:center;background:radial-gradient(ellipse at 50% 30%,#1c2a44,#0a0d14 70%)}
 .screen[hidden]{display:none}
@@ -229,9 +270,11 @@ button{font-family:inherit;cursor:pointer;color:inherit}
     <span id="fskip">נגיעה במסך מדלגת</span>
   </div>
 
+  <div id="opening" hidden><div class="cam" id="cam"></div><div class="shade"></div></div>
+
   <div class="screen" id="title" hidden>
-    <div class="kick">בעל הבית</div>
-    <h1>מתחילים</h1>
+    <div class="kick">מתחילים</div>
+    <h1>בעל הבית</h1>
     <p>העמותה של האוהדים העבירה לך את קבוצת הכדור מים האדומה של העיר. האולם מלא, והאוהדים מבסוטים חבל על הזמן מהמהלך.</p>
     <button class="big" id="go" type="button">אני רוצה להחליט דברים</button>
   </div>
@@ -606,19 +649,62 @@ async function confirmIt(btn) {
   if (last) { filmOff(); end(); } else decision(G.i + 1);
 }
 
+
+/* ---------- the opening shot ---------- */
+function buildOpening() {
+  let h = '<div class="roof">';
+  for (let y = 30; y < 250; y += 46) h += `<div class="truss" style="top:${y}px"></div>`;
+  [[-30, 40], [70, 10], [170, 0], [270, 10], [350, 40]].forEach(([x, y]) => { h += `<div class="lampx" style="left:${x}px;top:${y}px"></div><div class="beam" style="left:${x}px"></div>`; });
+  h += '</div><div class="stands">';
+  const skins = ['#e0ad86', '#c48f6a', '#8a5a3c', '#f0c6a3', '#a8724f'];
+  for (let i = 0; i < 26 * 15; i++) {
+    const shirt = i % 9 === 0 ? '#f4f4f4' : (i % 5 === 0 ? '#ff4d5e' : '#d7263d');
+    const j = i % 3 !== 1 ? ' j' : '';
+    const sc = i % 4 === 0 ? '<div class="sc"></div>' : '';
+    h += `<div class="f2${j}" style="animation-delay:${(i * 37 % 11) * .05}s">${sc}<div class="hd" style="background:${skins[i % 5]}"></div><div class="bd" style="background:${shirt}"></div></div>`;
+  }
+  h += '</div>';
+  [[-60, 330], [180, 420], [40, 560]].forEach(([x, y], k) => { h += `<div class="smoke" style="left:${x}px;top:${y}px;animation-delay:${k * 1.3}s"></div>`; });
+  [[60, 640], [300, 600], [150, 720]].forEach(([x, y]) => { h += `<div class="flare" style="left:${x}px;top:${y}px"></div>`; });
+  h += '<div class="flag" style="left:-10px;top:800px;width:170px"></div><div class="flag" style="left:200px;top:790px;width:190px;animation-delay:.5s"></div>';
+  h += '<div class="led"><span>' + 'יאללה אדום · בעל הבית · '.repeat(8) + '</span></div>';
+  h += '<div class="water"><div class="shim"></div>';
+  [16, 44, 72].forEach((t) => { h += `<div class="rope" style="top:${t}%"></div>`; });
+  h += '<div class="goal" style="left:50%;margin-left:-60px;top:2%"></div>';
+  [[30, 26, '#d7263d'], [48, 34, '#f4f4f4'], [58, 22, '#d7263d'], [40, 52, '#f4f4f4'], [66, 48, '#d7263d'], [24, 60, '#f4f4f4']].forEach(([x, y, c], k) => { h += `<div class="cap" style="left:${x}%;top:${y}%;background:${c};animation-delay:${k * .2}s"></div>`; });
+  h += '<div class="ball" style="left:52%;top:30%"></div></div>';
+  return h;
+}
+let openSkip = null;
+$('opening').addEventListener('click', () => { if (openSkip) openSkip(); });
+function opening() {
+  return new Promise((resolve) => {
+    const cam = $('cam'), H = app.clientHeight;
+    cam.innerHTML = buildOpening();
+    cam.style.setProperty('--from', `${-(1500 - H) + 40}px`);
+    cam.style.setProperty('--to', '-110px');
+    cam.classList.remove('up');
+    $('opening').hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => cam.classList.add('up')));
+    let done = false;
+    const finish = () => { if (done) return; done = true; openSkip = null; cam.style.transition = 'none'; cam.classList.add('up'); resolve(); };
+    openSkip = finish; setTimeout(finish, 5200);
+  });
+}
+
 /* ---------- intro, title, rules, end ---------- */
 async function intro() {
-  setScene('arena', 1);
-  await film('contract', '', 2800);
-  await film('crowd', '', 2600);
-  await film('keys', '', 2400);
-  await film('palm', 'ברוך הבא ליום הראשון שלך כבעל הבית', 2600);
-  filmOff();
+  await opening();
   $('title').hidden = false;
 }
-$('go').onclick = () => { $('title').hidden = true; $('rules').hidden = false; };
+$('go').onclick = async () => {
+  $('title').hidden = true;
+  await film('contract', 'ברוך הבא ליום הראשון שלך כבעל הבית', 3000);
+  filmOff();
+  $('rules').hidden = false;
+};
 $('start').onclick = async () => {
-  $('rules').hidden = true;
+  $('rules').hidden = true; $('opening').hidden = true; $('cam').innerHTML = '';
   G = { i: -1, rep: 100, fans: START_FANS, log: [], tries: 0 };
   shownFans = START_FANS;
   $('repn').textContent = '100'; $('repbar').style.width = '100%';
