@@ -183,7 +183,7 @@ kbd{background:rgba(255,255,255,.12);border-radius:6px;padding:1px 7px;font-fami
       <input id="nameIn" maxlength="16" placeholder="השם שלך ביציע" required>
       <span class="fl" id="gateLbl">באיזה שער אתה יושב?</span>
       <div class="gates" id="gatePick" role="radiogroup" aria-labelledby="gateLbl"></div>
-      <div class="actions"><button class="btn" type="submit" id="saveBtn">לטבלה!</button><button class="btn ghost" id="againBtn" type="button">עוד פעם</button><a class="btn ghost" href="../" style="text-decoration:none">חזרה לאחרייך הפועל</a></div>
+      <div class="actions"><button class="btn" type="submit" id="saveBtn">שליחה</button><button class="btn ghost" id="againBtn" type="button">עוד פעם</button><a class="btn ghost" href="../" style="text-decoration:none">חזרה לאחרייך הפועל</a></div>
     </form>
     <div id="board">
       <h3>טבלת האלופים</h3>
@@ -964,7 +964,7 @@ function endGame(won, reason) {
   $('sTime').textContent = fmt(G.t);
   $('sDist').textContent = Math.floor(G.dist);
   $('sTasks').textContent = `${done}/${MISSIONS.length}`;
-  $('saveBtn').disabled = false; $('saveBtn').textContent = 'לטבלה!';
+  $('saveBtn').disabled = false; $('saveBtn').textContent = 'שליחה';
   LB.top().then(res => renderBoard(res, null));
   $('hud').hidden = true; $('touch').hidden = true;
   setTimeout(() => { $('over').hidden = false; }, won ? 400 : 700);
