@@ -39,14 +39,14 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 #hud{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;z-index:5;display:flex;flex-direction:column;gap:7px}
 #hud[hidden]{display:none}
 .meters{display:flex;gap:8px}
-.meter{flex:1;background:rgba(8,10,16,.66);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.meter{flex:1;background:rgba(8,10,16,.85);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .meter small{display:flex;justify-content:space-between;font-size:11px;color:#c9d1dc}
 .meter small b{color:#fff}
 .bar{height:7px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:6px}
 .bar>div{height:100%;width:100%;background:linear-gradient(90deg,var(--red2),var(--red));transition:width .9s ease}
 #fans{font-size:20px;font-weight:900;line-height:1.1;display:block;margin-top:2px}
 #delta{font-size:11px;font-weight:700;color:#ff8a94;margin-inline-start:4px}
-#place{align-self:flex-start;background:rgba(8,10,16,.6);border-radius:999px;padding:4px 12px;font-size:12px;color:#e6ebf2}
+#place{align-self:flex-start;background:rgba(8,10,16,.85);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px 12px;font-size:12px;color:#e6ebf2}
 
 /* phone + hand */
 #stage{position:absolute;left:50%;bottom:0;width:320px;height:620px;transform-origin:50% 100%;z-index:4;transition:transform .5s ease}
@@ -62,7 +62,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 .m{max-width:92%;border-radius:14px;padding:8px 11px;font-size:12.5px;line-height:1.42;animation:pop .25s ease both;white-space:pre-line}
 .m.in{align-self:flex-start;background:#fff;border-bottom-left-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .m.out{align-self:flex-end;background:var(--red);color:#fff;font-weight:700;border-bottom-right-radius:4px}
-.m.warn{align-self:stretch;max-width:none;background:#fde8ea;font-size:11.5px;padding:6px 10px}
+.m.warn{align-self:stretch;max-width:none;background:#fde8ea;border:1px solid #f3b8c0;font-size:11.5px;padding:6px 10px}
 .m.warn b{color:#9b1526}
 .m.sure{align-self:stretch;max-width:none;background:#15171c;color:#fff;text-align:center;font-weight:900;font-size:13px}
 .typing{align-self:flex-start;background:#fff;border-radius:14px;padding:9px 12px;display:flex;gap:4px}
@@ -95,8 +95,10 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 #film{position:absolute;inset:0;z-index:8;background:#05070b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;opacity:0;pointer-events:none;transition:opacity .35s}
 #film.on{opacity:1;pointer-events:auto}
 #fstage{position:relative;width:min(340px,86vw);height:min(340px,86vw);border-radius:22px;overflow:hidden;background:#1b2130}
-#fcap{font-size:16px;color:#e6ebf2;text-align:center;max-width:330px;min-height:24px;font-weight:700}
-#fnum{font-size:32px;font-weight:900;color:#ff5a68;min-height:0}
+#fcap{font-size:16px;color:#fff;text-align:center;max-width:340px;font-weight:700;background:#1b2130;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 16px}
+#fcap:empty{display:none}
+#fnum{font-size:30px;font-weight:900;color:#ff5a68}
+#fnum:empty{display:none}
 #fnext{background:#fff;color:#15171c;border:0;border-radius:999px;font-weight:900;font-size:16px;padding:12px 30px;min-height:48px;opacity:0;transition:opacity .3s}
 #fnext.on{opacity:1}
 #fskip{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:18px;font-size:12px;color:#8a93a3}
@@ -160,9 +162,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 @keyframes drift{to{transform:translate(40px,-60px) scale(1.3)}}
 .flare{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff2c4;box-shadow:0 0 30px 14px rgba(255,90,60,.85),0 0 80px 40px rgba(255,60,60,.35);animation:flick .15s steps(2) infinite}
 @keyframes flick{50%{opacity:.75;transform:scale(1.15)}}
-.led{position:absolute;left:0;right:0;top:900px;height:46px;background:#06080c;border-top:3px solid #d7263d;border-bottom:3px solid #d7263d;overflow:hidden;display:flex;align-items:center}
-.led span{white-space:nowrap;font:900 22px Heebo,sans-serif;color:#ff3b4c;text-shadow:0 0 10px rgba(255,59,76,.8);animation:marq 9s linear infinite}
-@keyframes marq{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.rail{position:absolute;left:0;right:0;top:900px;height:46px;background:linear-gradient(#1a2232,#0a0e16);border-top:4px solid #d7263d}
 .water{position:absolute;left:-120px;right:-120px;top:946px;height:620px;transform:perspective(700px) rotateX(38deg);transform-origin:50% 0;background:linear-gradient(#3ccbef,#1689bd 55%,#0b5d86);overflow:hidden}
 .water .shim{position:absolute;inset:-40px;background:repeating-radial-gradient(circle at 30% 40%,rgba(255,255,255,.22) 0 2px,transparent 3px 26px);animation:shim 4s linear infinite}
 @keyframes shim{to{transform:translate(26px,18px)}}
@@ -173,8 +173,11 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 @keyframes ballA{0%{transform:translate(0,0)}50%{transform:translate(-90px,-50px)}100%{transform:translate(0,0)}}
 .goal{position:absolute;width:120px;height:60px;border:5px solid #fff;border-bottom:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 2px,transparent 2px 10px),repeating-linear-gradient(0deg,rgba(255,255,255,.35) 0 2px,transparent 2px 10px)}
 #opening .shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.6) 100%);pointer-events:none}
-#title,#rules{background:linear-gradient(rgba(5,7,11,.15),rgba(5,7,11,.55) 40%,rgba(5,7,11,.92))}
-#title h1{font-size:56px;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+#title,#rules{background:rgba(5,7,11,.35)}
+.panel{width:100%;max-width:360px;background:rgba(10,13,20,.9);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:22px 20px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.panel p{color:#e6ebf2}
+.panel .rules{background:rgba(255,255,255,.06);width:100%}
+#title h1{font-size:52px}
 
 /* screens */
 .screen{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px 24px;text-align:center;background:radial-gradient(ellipse at 50% 30%,#1c2a44,#0a0d14 70%)}
@@ -186,14 +189,14 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 .rules{display:flex;flex-direction:column;gap:8px;font-size:15px;color:#dfe5ee;text-align:right;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 16px;max-width:340px}
 #end{justify-content:flex-start;overflow:auto;padding-top:40px}
 .score{display:flex;gap:10px;width:100%;max-width:360px}
-.score div{flex:1;background:rgba(255,255,255,.06);border-radius:16px;padding:12px}
+.score div{flex:1;background:#1b2130;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:12px}
 .score b{display:block;font-size:28px;font-weight:900}
 .score small{color:#aab4c2}
 #tries{color:#ffb3ba;font-weight:700;margin:0}
 #log{width:100%;max-width:360px;text-align:right;display:flex;flex-direction:column;gap:6px;font-size:13px}
-#log div{background:rgba(255,255,255,.05);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;gap:10px}
+#log div{background:#1b2130;border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;gap:10px}
 #log span{color:#ff8a94;white-space:nowrap;font-weight:700}
-#sugg{width:100%;max-width:360px;background:rgba(255,255,255,.06);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;text-align:right}
+#sugg{width:100%;max-width:360px;background:#1b2130;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;text-align:right}
 #sugg b{font-size:15px}
 #sugg textarea{font:15px Heebo,sans-serif;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#0f1420;color:#fff;padding:10px;min-height:80px;resize:vertical;-webkit-user-select:text;user-select:text}
 #sugg button{align-self:flex-start;background:#fff;color:#15171c;border:0;border-radius:999px;font-weight:900;padding:10px 22px;min-height:44px}
@@ -273,13 +276,16 @@ button{font-family:inherit;cursor:pointer;color:inherit}
   <div id="opening" hidden><div class="cam" id="cam"></div><div class="shade"></div></div>
 
   <div class="screen" id="title" hidden>
+    <div class="panel">
     <div class="kick">מתחילים</div>
     <h1>בעל הבית</h1>
     <p>העמותה של האוהדים העבירה לך את קבוצת הכדור מים האדומה של העיר. האולם מלא, והאוהדים מבסוטים חבל על הזמן מהמהלך.</p>
     <button class="big" id="go" type="button">אני רוצה להחליט דברים</button>
+    </div>
   </div>
 
   <div class="screen" id="rules" hidden>
+    <div class="panel">
     <div class="kick">בעל הבית</div>
     <div class="rules">
       <div>• כל החלטה מגיעה לטלפון. אתה בוחר, האגודל לוחץ.</div>
@@ -287,6 +293,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
       <div>• קנית מותג מעולה. תשמור עליו!</div>
     </div>
     <button class="big" id="start" type="button">להתחיל</button>
+    </div>
   </div>
 
   <div class="screen" id="end" hidden>
@@ -447,7 +454,7 @@ const FILMS = {
   /* after */
   tickets: `<div class="ab" style="inset:0;background:linear-gradient(#0e1524,#1a2232)"></div>
     ${[0,1,2,3].map((i)=>person(40+i*60,120,'var(--red)',`animation:walk 1.6s ${i*.15}s ease-in both`)).join('')}
-    ${[0,1,2,3,4,5].map((i)=>`<div class="ab" style="left:${120+i*4}px;bottom:${50+i*10}px;width:100px;height:40px;background:#f2c14e;border:2px dashed #b5852a;border-radius:4px;transform:rotate(${i%2?-4:3}deg);animation:land .6s ${.6+i*.12}s both"></div>`).join('')}`,
+    ${[0,1,2,3,4,5].map((i)=>`<div class="ab" style="left:${120+i*4}px;bottom:${50+i*10}px;width:104px;height:42px;background:#d7263d;border:2px dashed #fff;border-radius:6px;color:#fff;font:900 15px Heebo,sans-serif;display:flex;align-items:center;justify-content:center;transform:rotate(${i%2?-4:3}deg);animation:land .6s ${.6+i*.12}s both">כרטיס</div>`).join('')}`,
   reno: `<div class="ab" style="inset:0;background:#cfd6de"></div>${paper(`<div style="padding:20px;text-align:center"><div style="font:900 22px Heebo">שיפוץ האולם</div><div style="margin:18px auto 8px;height:22px;border-radius:11px;background:#e6dccb;overflow:hidden"><div style="width:2%;height:100%;background:#d7263d"></div></div><div style="font:900 28px Heebo;color:#9b1526">0%</div></div>`,'left:30px;right:30px;top:80px')}`,
   namesFlag: `<div class="ab" style="inset:0;background:linear-gradient(#111827,#1a2232)"></div>
     ${paper(`<div style="padding:12px 14px;font:700 13px Heebo;line-height:1.8"><b>רשימת מורחקים</b><br>יוסי ש. · דני ק. · רועי א. · עומר ב. · אבי מ.</div>`,'left:30px;right:30px;top:24px;animation:slideIn .6s both')}
@@ -474,7 +481,7 @@ const FILMS = {
     <div class="ab" style="left:60px;top:50px;width:220px;height:46px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;font:900 16px Heebo;color:#15171c"><span style="animation:swap 1.6s both">מנכ"ל</span><span style="position:absolute;animation:swapIn 1.6s both">יו"ר</span></div>`,
   bin: `<div class="ab" style="inset:0;background:linear-gradient(#2b2520,#1d1915)"></div>
     <div class="ab" style="left:130px;bottom:40px;width:90px;height:110px;background:#5a6270;border-radius:4px 4px 14px 14px"></div>
-    ${[0,1,2].map((i)=>`<div class="ab" style="left:${140+i*20}px;top:60px;width:60px;height:38px;background:#d7263d;border:2px solid #fff;border-radius:6px;animation:bin 1s ${i*.3}s ease-in both"></div>`).join('')}`,
+    ${[0,1,2].map((i)=>`<div class="ab" style="left:${130+i*20}px;top:60px;width:72px;height:42px;background:#d7263d;border:2px solid #fff;border-radius:6px;color:#fff;font:900 14px Heebo,sans-serif;display:flex;align-items:center;justify-content:center;animation:bin 1s ${i*.3}s ease-in both">מנוי</div>`).join('')}`,
   caps: `<div class="ab" style="inset:0">${pool('inset:0')}</div>
     ${[60,140,220].map((x,i)=>`<div class="ab" style="left:${x}px;top:${140+i*20}px;width:24px;height:18px;border-radius:12px 12px 4px 4px;background:#d7263d;animation:float 1s ${i*.2}s infinite"></div>`).join('')}
     ${[40,250].map((x,i)=>`<div class="ab" style="left:${x}px;top:40px;animation:out 1.6s ${i*.3}s both"><div style="width:22px;height:22px;border-radius:50%;background:#d9a37d"></div></div>`).join('')}`,
@@ -667,9 +674,9 @@ function buildOpening() {
   [[-60, 330], [180, 420], [40, 560]].forEach(([x, y], k) => { h += `<div class="smoke" style="left:${x}px;top:${y}px;animation-delay:${k * 1.3}s"></div>`; });
   [[60, 640], [300, 600], [150, 720]].forEach(([x, y]) => { h += `<div class="flare" style="left:${x}px;top:${y}px"></div>`; });
   h += '<div class="flag" style="left:-10px;top:800px;width:170px"></div><div class="flag" style="left:200px;top:790px;width:190px;animation-delay:.5s"></div>';
-  h += '<div class="led"><span>' + 'יאללה אדום · בעל הבית · '.repeat(8) + '</span></div>';
+  h += '<div class="rail"></div>';
   h += '<div class="water"><div class="shim"></div>';
-  [16, 44, 72].forEach((t) => { h += `<div class="rope" style="top:${t}%"></div>`; });
+  [44, 72].forEach((t) => { h += `<div class="rope" style="top:${t}%"></div>`; });
   h += '<div class="goal" style="left:50%;margin-left:-60px;top:2%"></div>';
   [[30, 26, '#d7263d'], [48, 34, '#f4f4f4'], [58, 22, '#d7263d'], [40, 52, '#f4f4f4'], [66, 48, '#d7263d'], [24, 60, '#f4f4f4']].forEach(([x, y, c], k) => { h += `<div class="cap" style="left:${x}%;top:${y}%;background:${c};animation-delay:${k * .2}s"></div>`; });
   h += '<div class="ball" style="left:52%;top:30%"></div></div>';
