@@ -14,6 +14,7 @@
     logo.addEventListener('click', function (e) {
       if (going) return;
       going = true; e.preventDefault(); e.stopPropagation();
+      try { window.yhTrack && window.yhTrack('owner_logo', {game: 'home'}); } catch (err) { /* ignore */ }
       var flash = document.createElement('div');
       flash.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#05070b;opacity:0;transition:opacity .35s;pointer-events:none';
       document.body.appendChild(flash);

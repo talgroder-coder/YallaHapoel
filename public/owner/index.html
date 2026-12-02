@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="../analytics.js?v=8"></script>
 <style>
 /* בעל הבית. You took the city's red water-polo club over from the fans' trust. Every
    decision looks like a choice, but only the mistake that really happened goes through: the good
@@ -330,6 +331,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fmt = (n) => Math.max(0, Math.round(n)).toLocaleString('en-US');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const D = [{"id": "s03", "scene": "office", "place": "במשרד שלך", "who": "המנכ\"ל", "q": "משחק אימון בשבוע הבא. עד היום הכניסה הייתה חופשית.", "bad": "לגבות 50 ₪ לכרטיס", "good": "כניסה חופשית כמו תמיד", "error": "שגיאה: לא ניתן לבצע את הפעולה. נסה לבחור תשובה אחרת.", "warn": "יו\"ר העמותה: אנשים באים לאימונים בחינם כבר 15 שנה.", "afterLine": "אף אחד לא קנה, אז רכשת 500 כרטיסים מכיסך וחילקת בחינם.", "fans": 900, "rep": 7}, {"id": "s05", "scene": "office", "place": "במשרד של הבעלים", "who": "המנכ\"ל", "q": "האולם שלנו קטן. האולם של היריבה מהעיר פנוי. העמותה תצביע בעד המעבר אם תבטיח שיפוץ.", "bad": "לעבור, ולהבטיח שיפוץ בעוד כמה שנים", "good": "להישאר באולם עד לקבלת אישור השיפוץ", "error": "Runtime Error", "warn": "הטוויטר גועש: לשחק בבית של היריבה? זה כמו להחליף את הצבע האדום.", "afterLine": "העמותה הצביעה בעד. השיפוץ לא התחיל.", "fans": 1100, "rep": 7}, {"id": "s04", "scene": "arena", "place": "מול היציע המלא", "who": "מנהל הביטחון", "q": "בסוף המשחק אוהדים קיללו את הבת שלך מהיציע. מה התגובה?", "bad": "תתבע את האוהדים אישית, תרחיק אותם מהיציע ותפרסם את שמותיהם בפומבי", "good": "תרחיק אותם מכמה משחקים ותבצע גישור במקביל", "error": "הכפתור לא עובד זמנית.", "warn": "יו\"ר העמותה: מה שעשו לה נורא. אבל לפרסם שמות זה דבר שלא עושים.", "afterLine": "השמות פורסמו. המון אוהדים לא באים יותר.", "fans": 1000, "rep": 7}, {"id": "s06", "scene": "plane", "place": "במטוס עם השחקנים", "who": "המנהל המקצועי", "q": "משחקי הבית באירופה השנה: איפה הקבוצה גרה ומשחקת?", "bad": "כל הסגל עובר לרומניה", "good": "נשארים בישראל וטסים לרומניה כל משחק", "error": "נסה ללחוץ שוב", "warn": "קבוצת הפייסבוק: אתה מנתק את השחקנים מהקהילה. אל תעשה את זה.", "afterLine": "משחקי הבית עברו לרומניה. האוהדים שואלים איזה זרים ישחקו בליגה הישראלית", "fans": 900, "rep": 7}, {"id": "s07", "scene": "office", "place": "במשרד, מול המצגת", "who": "מנהלת השיווק", "q": "מכירת המנויים מתחילה. מה המטרה?", "bad": "יותר מנויים מהכדורגל. בלי מבצעים, זה פרימיום", "good": "מחיר הוגן לאוהדים", "error": "שגיאה: לא ניתן לבצע את הפעולה. נסה לבחור תשובה אחרת.", "warn": "מנהלת השיווק: לכדורגל יש פי 4 מנויים.", "afterLine": "ביום הראשון חידשו כמה מאות. וזהו.", "fans": 900, "rep": 6}, {"id": "s09", "scene": "living", "place": "בסלון, מול המשחק", "who": "מנהלת הסושיאל", "q": "העליתי פוסט של המועדון שתומך בשביתה למען החטופים.", "bad": "לכתוב לה בפומבי: לא מאשר, תורידי", "good": "לדבר איתה בפרטי ולבקש להסיר את הפוסט", "error": "שגיאה: לא ניתן לבצע את הפעולה. נסה לבחור תשובה אחרת.", "warn": "מנהלת הסושיאל: כולם יראו את זה. אני מבקשת לא.", "afterLine": "הפוסט נמחק. התגובה שלך נצפתה מאות אלפי פעמים.", "fans": 1000, "rep": 7}, {"id": "s10", "scene": "studio", "place": "באולפן", "who": "האנליסט", "q": "מאמן של קבוצה אירופית אמר שלא בטוח לבוא לשחק אצלנו.", "bad": "לעקוץ אותו ברשת", "good": "להזמין אותו בנימוס", "error": "שגיאה: לא ניתן לבצע את הפעולה. נסה לבחור תשובה אחרת.", "warn": "האנליסט: הליגה האירופית לא אוהבת את זה.", "afterLine": "הליגה האירופית קנסה אותך על \"בדיחה\".", "fans": 500, "rep": 7}, {"id": "s11", "scene": "car", "place": "באוטו, בלילה", "who": "קצין הביטחון", "q": "שמועה: אוהדים מתכננים להתפרע בדרבי.", "bad": "להודיע למשטרה ולתקשורת שיש מידע", "good": "לבדוק קודם עם האוהדים", "error": "שגיאה: לא ניתן לבצע את הפעולה. נסה לבחור תשובה אחרת.", "warn": "ראש האולטראס: אין שום מידע. אתה ממציא כדי שיחסמו אותנו.", "afterLine": "האוהדים טוענים שלא היה שום מידע.", "fans": 700, "rep": 7}, {"id": "s12", "scene": "office", "place": "במשרד, אחרי עונה קשה", "who": "היועץ", "q": "האולם ריק והתקשורת שואלת מי אחראי.", "bad": "לפטר את המנכ\"ל ולמנות יו\"ר", "good": "להודות שהאחריות שלך ולהתרחק מניהול אקטיבי של הקבוצה", "error": "הבחירה שלך לא עבדה.", "warn": "המנכ\"ל: עשיתי בדיוק מה שביקשת.", "afterLine": "חזרתם לאולם הקטן עם 1,400 מנויים.", "fans": 800, "rep": 6}, {"id": "s14", "scene": "lawyer", "place": "במשרד עורכי הדין", "who": "עורך הדין", "q": "אוהד אחד מבקר אותך ברשת כל יום.", "bad": "לתבוע אותו אישית", "good": "להתעלם", "error": "שגיאה: לא ניתן לבצע את הפעולה. נסה לבחור תשובה אחרת.", "warn": "עורך הדין: תביעה נגד אוהד היא כותרת, לא ניצחון.", "afterLine": "נראה שלא מעריכים את העבודה הקשה שלך כבעלים של הקבוצה", "fans": 600, "rep": 7}, {"id": "s13", "scene": "pool", "place": "ליד בריכת האימון", "who": "מאמן הנוער", "q": "יש הצעה לשתף פעולה עם מועדון מעיר שכנה.", "bad": "להחליף את הנוער שלנו בילדים של העיר השכנה", "good": "לפתור את הבעיה עם הנוער ולהמשיך בשיתוף פעולה", "error": "שגיאה: לא ניתן לבצע את הפעולה. נסה לבחור תשובה אחרת.", "warn": "מאמן הנוער: הילדים פה גדלו ביציע. הם הקבוצה.", "afterLine": "חלק מההורים ביטלו את המנוי.", "fans": 700, "rep": 7}, {"id": "s16", "scene": "toilet", "place": "בשירותים", "who": "הסוכן", "q": "הכוכב שגדל בנוער שוקל לעבור ליריבה. אפשר לשבת?", "bad": "קודם שיחתום על בלעדיות", "good": "לשבת עם השחקן והמשפחה ולמצוא פתרון", "error": "שגיאה: לא ניתן לבצע את הפעולה. נסה לבחור תשובה אחרת.", "warn": "מאמן הנוער: הוא גדל אצלנו. תדבר איתו.", "afterLine": "הכוכב חתם אצל היריבה מהעיר.", "fans": 800, "rep": 7}, {"id": "s17", "scene": "romania", "place": "ברומניה, באולם כמעט ריק", "who": "המאמן", "q": "משחק אירופי הערב. כמה דקות לשחקנים המקומיים?", "bad": "אפס. רק זרים במים", "good": "לתת להם לשחק", "error": "שגיאה: לא ניתן לבצע את הפעולה. נסה לבחור תשובה אחרת.", "warn": "הטוויטר גועש: זה בדיוק מה ששנאנו אצל היריבה.", "afterLine": "אף שחקן מקומי לא נכנס למים.", "fans": 700, "rep": 7}];
+const track = (name, params) => { try { if (window.yhTrack) window.yhTrack(name, Object.assign({ game: 'owner' }, params || {})); } catch (e) { /* never break the game */ } };
 
 /* ---------- scene backgrounds ---------- */
 const crowdHTML = (n, cols, ratio, h, style, cls) => {
@@ -617,7 +619,7 @@ const filmOff = () => $('film').classList.remove('on');
 /* ---------- one decision ---------- */
 let busy = false;
 async function decision(i) {
-  const d = D[i]; G.i = i;
+  const d = D[i]; G.i = i; G.stageTries = 0;
   stage.classList.add('down'); stage.style.transform = '';
   await film(BEFORE[d.id], `החלטה ${i + 1} מתוך ${D.length}`, 2600);
   setScene(d.scene, G.fans / START_FANS);
@@ -646,7 +648,8 @@ async function decision(i) {
 async function glitch(btn) {
   if (busy) return; busy = true;
   const d = D[G.i];
-  G.tries++;
+  G.tries++; G.stageTries++;
+  track('owner_fake', { stage: G.i + 1 });
   await press(btn);
   btn.classList.add('shake');
   setTimeout(() => btn.classList.remove('shake'), 400);
@@ -685,6 +688,7 @@ async function confirmIt(btn) {
   const lost = Math.min(G.fans, d.fans);
   G.rep = Math.max(0, G.rep - d.rep); G.fans -= lost;
   G.log.push({ text: d.bad, lost });
+  track('stage', { stage: G.i + 1, result: G.stageTries ? 'tried' : 'straight' });
   hud(lost);
   await sleep(500);
   stage.classList.add('down'); stage.style.transform = '';
@@ -750,7 +754,8 @@ $('go').onclick = async () => {
 };
 $('start').onclick = async () => {
   $('rules').hidden = true; $('opening').hidden = true; $('cam').innerHTML = '';
-  G = { i: -1, rep: 100, fans: START_FANS, log: [], tries: 0 };
+  G = { i: -1, rep: 100, fans: START_FANS, log: [], tries: 0, stageTries: 0, t0: Date.now() };
+  track('game_start');
   shownFans = START_FANS;
   $('repn').textContent = '100'; $('repbar').style.width = '100%';
   $('fans').firstChild.textContent = fmt(START_FANS); $('delta').textContent = '';
@@ -769,6 +774,7 @@ $('start').onclick = async () => {
 };
 
 function end() {
+  track('game_end', { duration_s: Math.round((Date.now() - G.t0) / 1000), tries: G.tries });
   $('hud').hidden = true; stage.hidden = true;
   $('endFans').textContent = fmt(G.fans); $('endRep').textContent = Math.round(G.rep);
   $('tries').textContent = G.tries ? `ניסית ${G.tries} ${G.tries === 1 ? 'פעם' : 'פעמים'} לבחור אחרת. לא היה משנה.` : 'לא ניסית אפילו פעם אחת לבחור אחרת.';
@@ -776,7 +782,7 @@ function end() {
   $('suggText').value = ''; $('suggMsg').textContent = ''; $('suggSend').disabled = false;
   $('end').hidden = false; $('end').scrollTop = 0;
 }
-$('again').onclick = () => { $('end').hidden = true; $('rules').hidden = false; };
+$('again').onclick = () => { track('play_again'); $('end').hidden = true; $('rules').hidden = false; };
 
 /* suggestion box, same table as the other games (insert only) */
 const SB_URL = 'https://sphylbpcfxfiivzajpdu.supabase.co', SB_KEY = 'sb_publishable_mPRJs91szPHamdVLkOXajw_n5Ud4f9J';
@@ -792,7 +798,7 @@ $('sugg').onsubmit = async (e) => {
     const r = await fetch(`${SB_URL}/rest/v1/hapoel_suggestions`, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       body: JSON.stringify({ player_id: pid(), message: text, stage: null, lang: 'he', countries: 'owner' }) });
     if (!r.ok) throw new Error(String(r.status));
-    $('suggMsg').textContent = 'תודה! אנחנו קוראים כל הצעה.'; $('suggText').value = '';
+    $('suggMsg').textContent = 'תודה! אנחנו קוראים כל הצעה.'; $('suggText').value = ''; track('owner_suggest');
   } catch (err) { $('suggMsg').textContent = 'לא הצלחנו לשלוח. נסה שוב.'; $('suggSend').disabled = false; }
 };
 

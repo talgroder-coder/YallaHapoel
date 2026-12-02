@@ -2,7 +2,7 @@
 // Pages report game moments with window.yhTrack(name, params). Everything is anonymous:
 // a random player id kept on this device and a random id for this visit. No names, no IPs.
 //
-// Events (params.game is 'acharaich', 'derby', 'corner' or 'home'):
+// Events (params.game is 'acharaich', 'derby', 'corner', 'owner' or 'home'):
 //   visit          a page opened                     (sent here, automatically)
 //   game_start     a game began
 //   stage          a round / mission ended           stage: number, result
@@ -13,11 +13,14 @@
 //   board_open, howto_open, support_click (ultras / wiki / amuta), share_click (share menu / copied link)   (sent here)
 //   car_hint, car_caught                             the hidden Derby Day car
 //   corner_car_hint, corner_car_caught               the black car that opens זריקת קרן (game 'corner')
+//   owner_logo                                       the club logo that opens בעל הבית (game 'home')
+//   owner_fake     a fake error on the good option   stage: number (game 'owner')
+//   owner_suggest  a suggestion sent from בעל הבית's end screen
 (function () {
   var GA_ID = 'G-ZB0ECHPJ5P';
   var SB_URL = 'https://sphylbpcfxfiivzajpdu.supabase.co', SB_KEY = 'sb_publishable_mPRJs91szPHamdVLkOXajw_n5Ud4f9J';
   var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  var page = /\/derby-day\//.test(location.pathname) ? 'derby' : /\/corner\//.test(location.pathname) ? 'corner' : 'home';
+  var page = /\/derby-day\//.test(location.pathname) ? 'derby' : /\/corner\//.test(location.pathname) ? 'corner' : /\/owner\//.test(location.pathname) ? 'owner' : 'home';
 
   function uuid() { try { return crypto.randomUUID(); } catch (e) { return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return (Math.random() * 16 | 0).toString(16); }); } }
   function stored(store, key) { try { var v = store.getItem(key); if (!v) { v = uuid(); store.setItem(key, v); } return v; } catch (e) { return uuid(); } }
@@ -81,6 +84,9 @@
     else if (name === 'car_caught') log('car_caught', 'home', null, params.hinted ? 'hinted' : 'early');
     else if (name === 'corner_car_hint') log('corner_car_hint', 'home');
     else if (name === 'corner_car_caught') log('corner_car_caught', 'home', null, params.hinted ? 'hinted' : 'early');
+    else if (name === 'owner_logo') log('owner_logo', 'home');
+    else if (name === 'owner_fake') log('owner_fake', 'owner', params.stage);
+    else if (name === 'owner_suggest') log('owner_suggest', 'owner');
   };
   addEventListener('pagehide', function () { if (live) { log('game_abandon', live.game, live.stage); live = null; } });
 
