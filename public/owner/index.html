@@ -214,7 +214,6 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 #rate .rlab{font-size:13px;font-weight:700;color:#ff8a94}
 #rate .rtop{display:flex;align-items:baseline;gap:6px}
 #rate .rnum{font-size:46px;font-weight:900;line-height:1}
-#rate .rof{font-size:15px;color:#aab4c2;font-weight:700}
 #rate .rcnt{font-size:13px;color:#aab4c2}
 .rmini{display:flex;gap:3px}
 .rmini span{width:22px;height:22px;position:relative;display:block}
@@ -336,13 +335,13 @@ button{font-family:inherit;cursor:pointer;color:inherit}
     <p id="tries"></p>
     <section id="rate" aria-labelledby="rLab">
       <div class="rlab" id="rLab">הדירוג הממוצע של המשחק</div>
-      <div class="rtop"><span class="rnum" id="rAvg">–</span><span class="rof">מתוך 5</span></div>
+      <div class="rtop"><span class="rnum" id="rAvg">–</span></div>
       <div class="rmini" id="rMini" aria-hidden="true"></div>
       <div class="rcnt" id="rCnt">טוען דירוגים…</div>
       <div class="rsep"></div>
       <b class="rask" id="rAsk">ומה אתה נותן? בחר בין 1 ל־5 סמלים</b>
       <div class="rpick" id="rPick" role="radiogroup" aria-labelledby="rAsk"></div>
-      <button type="button" id="rSend" disabled>בחר סמלים כדי לדרג</button>
+      <button type="button" id="rSend" disabled>שליחת דירוג</button>
       <div class="rmsg" id="rMsg" aria-live="polite"></div>
     </section>
     <form id="sugg">
@@ -828,7 +827,7 @@ function end() {
 $('again').onclick = () => { track('play_again'); $('end').hidden = true; $('rules').hidden = false; };
 
 /* rating: 1-5 club logos, one per session, average and count from the database */
-const RW = ['', 'גרוע', 'ככה ככה', 'בסדר', 'טוב', 'מעולה'];
+const rWord = (v) => (v >= 4 ? 'תודה' : 'למה ככה?');
 const LOGO = 'logo-sm.png';
 let rPicked = 0;
 function rSession() { try { return +sessionStorage.getItem('owner_rated') || 0; } catch (e) { return 0; } }
@@ -854,24 +853,24 @@ function rateInit() {
       const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', `${i} מתוך 5`);
       b.innerHTML = `<img src="${LOGO}" alt="">`;
       b.onmouseenter = () => { if (!b.disabled) rPaint(i); };
-      b.onclick = () => { rPicked = i; rPaint(i, true); $('rSend').disabled = false; $('rSend').textContent = `שליחת הדירוג: ${i} מתוך 5`; $('rMsg').textContent = RW[i]; };
+      b.onclick = () => { rPicked = i; rPaint(i, true); $('rSend').disabled = false; $('rMsg').textContent = rWord(i); };
       box.append(b);
     }
     box.onmouseleave = () => { if (!rSession()) rPaint(rPicked); };
     $('rSend').onclick = async () => {
       if (!rPicked || rSession()) return;
-      $('rSend').disabled = true; $('rSend').textContent = 'שולח…';
+      $('rSend').disabled = true;
       try {
         const sum = await rpc('submit_owner_rating', { p_player: pid(), p_stars: rPicked });
         try { sessionStorage.setItem('owner_rated', String(rPicked)); } catch (e) { /* private mode */ }
         track('owner_rate', { stars: rPicked });
-        rShow(sum); rLock(rPicked, `תודה! נתת ${rPicked} מתוך 5`);
-      } catch (e) { $('rSend').disabled = false; $('rSend').textContent = `שליחת הדירוג: ${rPicked} מתוך 5`; $('rMsg').textContent = 'השליחה לא הצליחה. נסה שוב.'; }
+        rShow(sum); rLock(rPicked, rWord(rPicked));
+      } catch (e) { $('rSend').disabled = false; $('rMsg').textContent = 'השליחה לא הצליחה. נסה שוב.'; }
     };
   }
   const done = rSession();
-  if (done) rLock(done, `כבר דירגת במשחק הזה: ${done} מתוך 5. תודה!`);
-  else { rPicked = 0; rPaint(0); $('rSend').disabled = true; $('rSend').textContent = 'בחר סמלים כדי לדרג'; $('rMsg').textContent = ''; }
+  if (done) rLock(done, rWord(done));
+  else { rPicked = 0; rPaint(0); $('rSend').disabled = true; $('rMsg').textContent = ''; }
   rShow(null); $('rCnt').textContent = 'טוען דירוגים…';
   rpc('owner_rating_summary').then(rShow).catch(() => { $('rCnt').textContent = 'הדירוגים לא זמינים כרגע'; });
 }
