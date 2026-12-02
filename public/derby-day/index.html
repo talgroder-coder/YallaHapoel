@@ -819,6 +819,8 @@ function checkCaught() {
 }
 
 // ---------- leaderboard: shared database in the artifact, Supabase on the website, this device otherwise ----------
+// one row per name: rows are sorted best-first, so the first one is the name's best score
+function bestPerName(rows) { const seen = new Set(); return rows.slice().sort((a, b) => b.score - a.score).filter(r => { const k = r.name.normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }); }
 const LB = (() => {
   let db = null, uid = null, ready = null;
   const cfg = window.YALLA_CONFIG || {}, sb = cfg.supabaseUrl && cfg.supabaseKey ? cfg : null;
@@ -881,7 +883,7 @@ const LB = (() => {
   async function top() {
     await init();
     if (db) {
-      try { const snap = await limit(db.collection('scores').orderBy('score', 'desc').limit(50).get()); return {rows: snap.docs.map(d => clean(d.data())), shared: true}; }
+      try { const snap = await limit(db.collection('scores').orderBy('score', 'desc').limit(50).get()); return {rows: bestPerName(snap.docs.map(d => clean(d.data()))), shared: true}; }
       catch (e) { /* fall through */ }
     }
     if (sb) {
@@ -889,12 +891,12 @@ const LB = (() => {
         const r = await limit(fetch(sb.supabaseUrl + '/rest/v1/' + (sb.table || 'scores') + '?select=name,gate,score,missions,time_s,won&order=score.desc&limit=300', {headers: sbHeaders()}));
         if (r.ok) {
           const seen = new Set(), rows = [];
-          for (const x of await r.json()) { const c = clean(x), k = c.name + '|' + c.gate; if (!seen.has(k)) { seen.add(k); rows.push(c); } }
+          for (const x of await r.json()) { const c = clean(x), k = c.name.normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase(); if (!seen.has(k)) { seen.add(k); rows.push(c); } }
           return {rows, shared: true};
         }
       } catch (e) { /* fall through */ }
     }
-    return {rows: localAll().map(clean), shared: false};
+    return {rows: bestPerName(localAll().map(clean)), shared: false};
   }
   return {save, top, init, startGame};
 })();

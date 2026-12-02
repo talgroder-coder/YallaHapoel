@@ -711,6 +711,8 @@ function endGame() {
 }
 
 // ---------- leaderboard ----------
+// one row per name: rows are sorted best-first, so the first one is the name's best score
+function bestPerName(rows) { const seen = new Set(); return rows.slice().sort((a, b) => b.score - a.score).filter(r => { const k = r.name.normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }); }
 const LB = (() => {
   const sb = window.YALLA_CONFIG && window.YALLA_CONFIG.supabaseUrl ? window.YALLA_CONFIG : null;
   const limit = p => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]);
@@ -738,10 +740,10 @@ const LB = (() => {
     if (sb) {
       try {
         const r = await limit(fetch(sb.supabaseUrl + '/rest/v1/corner_scores?select=name,gate,score,hits&order=score.desc,created_at.asc&limit=300', {headers: headers()}));
-        if (r.ok) { const seen = new Set(), rows = []; for (const x of await r.json()) { const c = clean(x), k = c.name + '|' + c.gate; if (!seen.has(k)) { seen.add(k); rows.push(c); } } return {rows, shared: true}; }
+        if (r.ok) { const seen = new Set(), rows = []; for (const x of await r.json()) { const c = clean(x), k = c.name.normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase(); if (!seen.has(k)) { seen.add(k); rows.push(c); } } return {rows, shared: true}; }
       } catch (e) { /* fall through */ }
     }
-    return {rows: localAll().map(clean), shared: false};
+    return {rows: bestPerName(localAll().map(clean)), shared: false};
   }
   return {startGame, save, top};
 })();

@@ -102,7 +102,25 @@ export async function submitScore({ nickname, points, correct, rounds, league, f
   if (!res.ok) throw new Error(`save ${res.status}`);
 }
 
+/** Same name typed differently (spaces, capitals) counts as one name. */
+export function nameKey(n) {
+  return String(n || '').normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+/** Rows come sorted best-first: keep only the first (highest) row for each name. */
+export function bestPerName(rows, field = 'nickname') {
+  const seen = new Set();
+  return rows.filter((r) => {
+    const k = nameKey(r[field]);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
 export async function fetchTop(period, limit = 20) {
+  const want = limit;
+  limit = Math.max(300, want * 15); // fetch extra, then keep one row per name
   const since = periodStart(period);
   const load = (withClub) => {
     const q = new URLSearchParams({
@@ -116,21 +134,19 @@ export async function fetchTop(period, limit = 20) {
   let res = await load(hasClubColumn);
   if (!res.ok && hasClubColumn && res.status === 400) { hasClubColumn = false; res = await load(false); }
   if (!res.ok) throw new Error(`load ${res.status}`);
-  return res.json();
+  return bestPerName(await res.json()).slice(0, want);
 }
 
 /** Where would `points` rank in the period? 1 + number of higher scores. */
 export async function rankFor(points, period) {
   const since = periodStart(period);
-  const q = new URLSearchParams({ select: 'id', points: `gt.${points}` });
+  // Count distinct names above this score, the same way the table shows them.
+  const q = new URLSearchParams({ select: 'nickname', points: `gt.${points}`, limit: '5000' });
   if (since) q.append('created_at', `gte.${since}`);
-  const res = await fetch(`${URL_}/rest/v1/hapoel_scores?${q}`, {
-    method: 'HEAD',
-    headers: headers({ Prefer: 'count=exact', Range: '0-0' }),
-  });
-  if (!res.ok && res.status !== 206) throw new Error(`rank ${res.status}`);
-  const total = Number((res.headers.get('content-range') || '').split('/')[1]);
-  return Number.isFinite(total) ? total + 1 : null;
+  const res = await fetch(`${URL_}/rest/v1/hapoel_scores?${q}`, { headers: headers() });
+  if (!res.ok) throw new Error(`rank ${res.status}`);
+  const names = new Set((await res.json()).map((r) => nameKey(r.nickname)));
+  return names.size + 1;
 }
 
 /** Suggestion box: add only (nobody can read them with the public key). */
