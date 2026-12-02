@@ -81,7 +81,7 @@ as $$
 declare since timestamptz;
 declare r jsonb;
 begin
-  if encode(sha256(convert_to(coalesce(code, ''), 'UTF8')), 'hex') <> '162479f1e2873ac195444b89ca6ffdbf3233758fc233d47da5e58a48b28b0bf0' then
+  if encode(sha256(convert_to(coalesce(code, ''), 'UTF8')), 'hex') <> 'c9cb337aa5b5581d429f09cc5c297f0d1059758045982b8565d37279271d2ab9' then
     raise exception 'code' using errcode = '28000';
   end if;
   -- "today" starts at midnight in Israel; otherwise the last N days
