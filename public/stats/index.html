@@ -109,6 +109,8 @@ td small{color:var(--mute);font-weight:500}
 
   <div class="grid kpis" id="kpis"></div>
 
+  <section class="card sugg-card"><h2>Returning visitors, week by week <span>Sunday–Saturday, Israel time</span></h2><table id="weekly"></table></section>
+
   <section class="card sugg-card"><h2>Suggestions <span id="suggN">from the suggestion boxes in this period</span></h2><div class="sugg" id="sugg"></div></section>
 
   <div class="grid cols">
@@ -241,6 +243,11 @@ td small{color:var(--mute);font-weight:500}
       var what = e.n + (e.v != null ? ' · ' + e.v : '') + (e.l ? ' · ' + e.l : '');
       return '<div><time>' + t + '</time><span>' + esc(GN[e.g] || e.g) + '</span><span>' + esc(what) + '</span></div>';
     }).join('') || '<div class="empty">Waiting for the first event</div>';
+    var WK = d.weekly || [];
+    $('weekly').innerHTML = WK.length ? '<tr><td><b>Week of</b></td><td><b>Visitors</b></td><td><b>Came back from an earlier week</b></td><td><b>Came back another day this week</b></td></tr>' + WK.slice().reverse().map(function (w) {
+      var dt = new Date(w.w + 'Z').toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', timeZone: 'UTC'});
+      return '<tr><td>' + dt + '</td><td>' + n(w.visitors) + '</td><td>' + n(w.returning) + ' <small>' + pct(w.returning, w.visitors) + '</small></td><td>' + n(w.multi_day) + ' <small>' + pct(w.multi_day, w.visitors) + '</small></td></tr>';
+    }).join('') : '<tr><td class="empty">No data yet</td></tr>';
     var SG = d.suggestions || [];
     $('suggN').textContent = n(SG.length) + (SG.length === 1 ? ' message' : ' messages') + ' in this period · newest first';
     $('sugg').innerHTML = SG.map(function (x) {

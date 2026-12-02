@@ -111,6 +111,16 @@ begin
     'visitors',  (select count(distinct player) from ev where name = 'visit'),
     'returning', (select count(distinct e.player) from ev e join firsts f using (player) where e.name = 'visit' and f.first_seen < since),
     'visits',    (select count(distinct session) from ev where name = 'visit'),
+    -- the last 8 weeks (Sunday to Saturday, Israel time): visitors, how many had visited before that week,
+    -- and how many came back on another day within the same week
+    'weekly', (select coalesce(jsonb_agg(jsonb_build_object('w', wk, 'visitors', v, 'returning', rt, 'multi_day', md) order by wk), '[]'::jsonb) from (
+       select pw.wk, count(*) v, count(*) filter (where (f.first_seen at time zone 'Asia/Jerusalem') < pw.wk) rt, count(*) filter (where pw.d > 1) md
+       from (select player, wk, count(distinct dday) d from (
+               select player, (created_at at time zone 'Asia/Jerusalem')::date dday,
+                      date_trunc('week', (created_at at time zone 'Asia/Jerusalem') + interval '1 day') - interval '1 day' wk
+               from site_events where name = 'visit' and player is not null and created_at > now() - interval '8 weeks') a
+             group by player, wk) pw
+       join firsts f using (player) group by pw.wk) x),
     'games', (select coalesce(jsonb_object_agg(game, g), '{}'::jsonb) from (
       select s.game, jsonb_build_object(
         'starts',      (select count(*) from starts x where x.game = s.game),
