@@ -34,6 +34,7 @@ create table if not exists public.duel_rooms (
 alter table public.duel_rooms add column if not exists steps integer not null default 3;
 alter table public.duel_rooms add column if not exists host_live jsonb;
 alter table public.duel_rooms add column if not exists guest_live jsonb;
+alter table public.duel_rooms add column if not exists forfeit text;   -- 'host' or 'guest': who left, when the other took a technical win
 alter table public.duel_rooms enable row level security;
 revoke all on public.duel_rooms from anon, authenticated;
 create index if not exists duel_rooms_created on public.duel_rooms (created_at desc);
@@ -47,7 +48,7 @@ returns jsonb language sql stable as $$
     'host', r.host_name, 'guest', r.guest_name,
     'host_q', r.host_q, 'guest_q', r.guest_q, 'host_score', r.host_score, 'guest_score', r.guest_score,
     'host_wins', r.host_wins, 'guest_wins', r.guest_wins, 'draws', r.draws,
-    'host_again', r.host_again, 'guest_again', r.guest_again, 'host_live', r.host_live, 'guest_live', r.guest_live,
+    'host_again', r.host_again, 'guest_again', r.guest_again, 'host_live', r.host_live, 'guest_live', r.guest_live, 'forfeit', r.forfeit,
     'host_idle', extract(epoch from now() - r.host_seen)::int,
     'guest_idle', case when r.guest_seen is null then null else extract(epoch from now() - r.guest_seen)::int end,
     'starts_in_ms', case when r.starts_at is null then null else (extract(epoch from r.starts_at - now()) * 1000)::int end,
@@ -167,6 +168,30 @@ begin
 end;
 $$;
 
+-- technical win: the friend's page has not been heard from for 90 seconds in the middle of a round
+create or replace function public.duel_forfeit(p_code text, p_token uuid)
+returns jsonb
+language plpgsql security definer set search_path = public
+as $$
+declare r public.duel_rooms; host boolean;
+begin
+  select * into r from duel_rooms where code = upper(btrim(p_code)) for update;
+  if not found then raise exception 'no room' using errcode = 'P0002'; end if;
+  if p_token = r.host_token then host := true; elsif p_token = r.guest_token then host := false;
+  else raise exception 'token' using errcode = '28000'; end if;
+  if r.state <> 'playing' then return public.duel_view(r); end if;
+  if (host and r.guest_seen > now() - interval '90 seconds') or (not host and r.host_seen > now() - interval '90 seconds') then
+    return public.duel_view(r);
+  end if;
+  update duel_rooms set state = 'done', rounds_done = rounds_done + 1, forfeit = case when host then 'guest' else 'host' end,
+         host_wins = host_wins + host::int, guest_wins = guest_wins + (not host)::int
+  where code = r.code returning * into r;
+  return public.duel_view(r);
+end;
+$$;
+revoke all on function public.duel_forfeit(text, uuid) from public;
+grant execute on function public.duel_forfeit(text, uuid) to anon, authenticated;
+
 -- "עוד סיבוב": when both asked, a new round with new questions starts in 5 seconds
 create or replace function public.duel_again(p_code text, p_token uuid)
 returns jsonb
@@ -182,7 +207,7 @@ begin
   where code = r.code returning * into r;
   if r.host_again and r.guest_again then
     update duel_rooms set round = round + 1, seed = floor(random() * 2000000000)::int, state = 'playing',
-           starts_at = now() + interval '5 seconds', host_q = 0, guest_q = 0, host_score = 0, guest_score = 0, host_live = null, guest_live = null,
+           starts_at = now() + interval '5 seconds', host_q = 0, guest_q = 0, host_score = 0, guest_score = 0, host_live = null, guest_live = null, forfeit = null,
            host_again = false, guest_again = false
     where code = r.code returning * into r;
   end if;
