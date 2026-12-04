@@ -96,13 +96,6 @@ button:disabled{cursor:default}
 .total{font-size:56px;font-weight:900;line-height:1;margin:4px 0}
 .x{position:absolute;top:12px;left:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);display:grid;place-items:center;padding:0}
 .card{position:relative}
-#nameIn{width:100%;height:50px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:700 16px Heebo,sans-serif;padding:0 14px;margin:4px 0 10px;text-align:center}
-#nameIn:focus{outline:none;border-color:#fff}
-#board2{list-style:none;margin:12px 0 0;padding:0;text-align:right;max-height:260px;overflow:auto}
-#board2 li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:10px;font-weight:700;font-size:15px}
-#board2 li:nth-child(odd){background:rgba(255,255,255,.05)}
-#board2 li.me{background:rgba(226,0,26,.25)}
-#board2 b{font-variant-numeric:tabular-nums}
 .small{font-size:13px;color:var(--mute)}
 .share{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;border:0;border-radius:999px;background:#1FAF54;color:#fff;font-weight:900;font-size:17px;min-height:52px;box-shadow:0 10px 26px rgba(31,175,84,.3)}
 .share svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
@@ -168,13 +161,6 @@ button:disabled{cursor:default}
   <div class="kick">סיימת את 5 השלבים</div>
   <div class="total" id="endTotal">0</div>
   <p id="endLine"></p>
-  <form id="saveF">
-    <label class="small" for="nameIn">השם שלך בטבלה</label>
-    <input id="nameIn" maxlength="16" autocomplete="nickname" placeholder="איך קוראים לך?">
-    <button type="submit" class="big" id="saveB">שליחה</button>
-  </form>
-  <div class="small" id="saveMsg" aria-live="polite"></div>
-  <ol id="board2"></ol>
   <button type="button" class="share" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.2-3.6A8 8 0 1 1 8.4 18.4z"/></svg><span>שתפו בוואטסאפ</span></button>
   <form class="sugg" id="suggF">
     <b>תציעו קטגוריות ושאלות חדשות</b>
@@ -246,7 +232,6 @@ function newGame() {
     return { cat: c, phrase: pick };
   });
   G = { stages, i: -1, total: 0, t0: Date.now(), solvedCount: 0, saved: false, ticket: null };
-  LB.startGame().then((t) => { if (G) G.ticket = t; });
   track('game_start');
   nextStage();
 }
@@ -426,31 +411,8 @@ function endGame() {
   track('game_end', { duration_s: secs, score: G.total, correct: G.solvedCount });
   $('endTotal').textContent = fmt(G.total);
   $('endLine').textContent = `פתרת ${G.solvedCount} מתוך 5.`;
-  $('saveF').hidden = false; $('saveMsg').textContent = '';
-  try { $('nameIn').value = localStorage.getItem('derbyDayName') || ''; } catch (e) { /* ignore */ }
-  $('endOv').hidden = false;
-  showBoard();
+  $('endOv').hidden = false; $('share').focus();
 }
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-async function showBoard(me) {
-  const { rows } = await LB.top();
-  $('board2').innerHTML = rows.slice(0, 10).map((r, j) => `<li class="${me && r.name === me.name && r.score === me.score ? 'me' : ''}"><span>${j + 1}. ${esc(r.name)}</span><b>${fmt(r.score)}</b></li>`).join('') || '<li><span>עוד אין תוצאות. תהיה הראשון!</span></li>';
-}
-$('saveF').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const name = $('nameIn').value.trim().replace(/\s+/g, ' ');
-  if (!name) { $('nameIn').focus(); return; }
-  if (/מכבי|maccabi/i.test(name)) { $('saveMsg').textContent = 'לא ביציע שלנו. תבחר שם אחר.'; return; }
-  try { localStorage.setItem('derbyDayName', name); } catch (err) { /* ignore */ }
-  $('saveB').disabled = true; $('saveMsg').textContent = 'שולח…';
-  const entry = { name, score: G.total, solved: G.solvedCount, time: (Date.now() - G.t0) / 1000 };
-  const ok = await LB.save(entry, G.ticket);
-  G.saved = true;
-  if (ok) track('score_saved');
-  $('saveF').hidden = true; $('saveB').disabled = false;
-  $('saveMsg').textContent = ok ? 'נשמר בטבלה ✓' : 'נשמר אצלך בטלפון.';
-  showBoard(entry);
-});
 $('again').onclick = () => { track('play_again'); $('endOv').hidden = true; newGame(); };
 $('home').onclick = () => { location.href = new URL('../', location.href).href; };
 
@@ -482,42 +444,6 @@ $('suggF').onsubmit = async (e) => {
   } catch (err) { $('suggMsg').textContent = 'לא הצלחנו לשלוח. נסו שוב.'; }
   $('suggSend').disabled = false;
 };
-
-const LB = (() => {
-  const sb = window.YALLA_CONFIG && window.YALLA_CONFIG.supabaseUrl ? window.YALLA_CONFIG : null;
-  const limit = (p) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]);
-  const headers = () => Object.assign({ apikey: sb.supabaseKey, 'Content-Type': 'application/json' }, /^eyJ/.test(sb.supabaseKey) ? { Authorization: 'Bearer ' + sb.supabaseKey } : {});
-  const key = (n) => String(n).normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
-  const best = (rows) => { const seen = new Set(); return rows.slice().sort((a, b) => b.score - a.score).filter((r) => { const k = key(r.name); if (seen.has(k)) return false; seen.add(k); return true; }); };
-  const clean = (r) => ({ name: String(r.name || '').trim().slice(0, 16) || 'אוהד', score: Math.max(0, Math.round(+r.score || 0)) });
-  const localAll = () => { try { return JSON.parse(localStorage.getItem('wheelBoard') || '[]'); } catch (e) { return []; } };
-  const localSave = (e) => { try { const a = localAll(); a.push({ name: e.name, score: e.score }); localStorage.setItem('wheelBoard', JSON.stringify(best(a).slice(0, 30))); } catch (err) { /* blocked */ } };
-  function playerId() { try { let id = localStorage.getItem('wheelPlayer'); if (!id) { id = crypto.randomUUID(); localStorage.setItem('wheelPlayer', id); } return id; } catch (e) { return crypto.randomUUID(); } }
-  async function startGame() {
-    if (!sb) return null;
-    try { const r = await limit(fetch(sb.supabaseUrl + '/rest/v1/rpc/start_wheel_game', { method: 'POST', headers: headers(), body: JSON.stringify({ p_player: playerId() }) })); if (r.ok) return await r.json(); } catch (e) { /* offline */ }
-    return null;
-  }
-  async function save(e, ticket) {
-    localSave(e);
-    if (!sb || !ticket) return false;
-    try {
-      const r = await limit(fetch(sb.supabaseUrl + '/rest/v1/rpc/submit_wheel_score', { method: 'POST', headers: headers(),
-        body: JSON.stringify({ p_game: ticket, p_name: e.name, p_score: e.score, p_solved: e.solved, p_time: Math.round(e.time) }) }));
-      return r.ok;
-    } catch (err) { return false; }
-  }
-  async function top() {
-    if (sb) {
-      try {
-        const r = await limit(fetch(sb.supabaseUrl + '/rest/v1/wheel_scores?select=name,score&order=score.desc,created_at.asc&limit=300', { headers: headers() }));
-        if (r.ok) return { rows: best((await r.json()).map(clean)), shared: true };
-      } catch (e) { /* fall through */ }
-    }
-    return { rows: best(localAll().map(clean)), shared: false };
-  }
-  return { startGame, save, top };
-})();
 
 /* ---------- start / leave ---------- */
 $('go').onclick = () => { $('intro').hidden = true; newGame(); };
