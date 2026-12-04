@@ -83,6 +83,36 @@ td small{color:var(--mute);font-weight:500}
 .gate button{background:var(--red);border:0;color:#fff;border-radius:10px;padding:12px;font:700 15px inherit;cursor:pointer}
 .err{color:var(--warn);font-size:13px;min-height:1em}
 [hidden]{display:none!important}
+/* overview: the few numbers that matter, then everything else under "All details" */
+.hero{background:linear-gradient(135deg,rgba(227,6,19,.22),rgba(227,6,19,.04));border:1px solid rgba(227,6,19,.55);border-radius:18px;padding:16px 18px;margin-bottom:12px}
+.hero .hl{color:var(--soft);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.hero .hl i{width:10px;height:10px;border-radius:50%;background:var(--red2);animation:pulse 1.4s infinite}
+.hero .hv{font-size:84px;font-weight:900;line-height:1;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.hero .hs{color:var(--soft);font-size:13.5px}
+.lg{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.lg .r{display:grid;grid-template-columns:120px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:13.5px}
+.lg .r i{display:block;height:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.lg .r i b{display:block;height:100%;background:var(--red2);border-radius:6px}
+.lg .r em{font-style:normal;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.lg .r.off{color:var(--mute)}
+.ov4{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}
+@media(min-width:760px){.ov4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.gt th{color:var(--mute);font-weight:600;font-size:11.5px;text-align:right;padding:0 0 6px}
+.gt th:first-child,.gt td:first-child{text-align:left}
+.gt td{text-align:right;font-weight:600;font-size:13px;padding-left:6px;white-space:nowrap}
+.gt th{padding-left:6px}
+.gt td:first-child{white-space:normal}
+.gt td:first-child{font-weight:800}
+.gt .hi{color:var(--ok)}.gt .lo{color:var(--red2)}
+.ovc{margin-bottom:12px}
+.bring{display:grid;gap:4px}
+.bring .h{font-size:12px;color:var(--mute);font-weight:700;margin-top:8px;text-transform:uppercase;letter-spacing:.04em}
+.fb{display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.fb p{margin:0;padding:6px 0;border-top:1px solid var(--line)}
+.fb p small{color:var(--mute);margin-right:6px}
+details.more{margin-top:6px}
+details.more>summary{cursor:pointer;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-weight:800;color:var(--soft);margin-bottom:12px}
+details.more>summary::after{content:" ▾"}details.more[open]>summary::after{content:" ▴"}
 </style>
 </head>
 <body>
@@ -107,7 +137,19 @@ td small{color:var(--mute);font-weight:500}
     <div class="upd" id="upd"></div>
   </header>
 
-  <section class="card live-card"><h2>Live now <span id="liveSub">updates every 15 seconds</span></h2><div class="live" id="live"></div></section>
+  <section class="hero">
+    <div class="hl"><i></i>Live now</div>
+    <div class="hv" id="ovLive">–</div>
+    <div class="hs" id="ovLiveSub">people on the site in the last 5 minutes</div>
+    <div class="lg" id="ovLiveGames"></div>
+  </section>
+  <div class="grid ov4" id="ovKpis"></div>
+  <section class="card ovc"><h2>Who played what <span id="ovPeriod1">today</span></h2><table class="gt" id="ovGames"></table></section>
+  <section class="card ovc"><h2>What brings people <span id="ovPeriod2">today</span></h2><div class="bring" id="ovBring"></div></section>
+  <section class="card ovc"><h2>Fan feedback <span id="ovPeriod3">today</span></h2><div class="fb" id="ovFeed"></div></section>
+
+  <details class="more"><summary>All details</summary>
+  <section class="card live-card"><h2>Live by game <span id="liveSub">updates every 15 seconds</span></h2><div class="live" id="live"></div></section>
 
   <div class="grid kpis" id="kpis"></div>
 
@@ -116,23 +158,24 @@ td small{color:var(--mute);font-weight:500}
   <section class="card sugg-card"><h2>Suggestions <span id="suggN">from the suggestion boxes in this period</span></h2><div class="sugg" id="sugg"></div></section>
 
   <div class="grid cols">
-    <section class="card"><h2>אחרייך הפועל <span>the main game</span></h2><table id="gA"></table></section>
+    <section class="card"><h2>Main game <span>Acharaich Hapoel</span></h2><table id="gA"></table></section>
     <section class="card"><h2>Derby Day <span>the hidden game</span></h2><table id="gD"></table></section>
-    <section class="card"><h2>זריקת קרן <span>the hidden water-cup game</span></h2><table id="gC"></table></section>
-    <section class="card"><h2>גלגל המזל נאחס <span>the hidden wheel game</span></h2><table id="gW"></table></section>
-    <section class="card"><h2>גלגל הנאחס · שחק מול חבר <span>1-on-1 live duel in the wheel game</span></h2><table id="gV"></table></section>
-    <section class="card"><h2>באנרים לגלגל המזל <span>"משחק חדש" banners: clicks → arrived → played</span></h2><table id="gP"></table></section>
-    <section class="card"><h2>גלגל המזל נאחס · stage by stage <span>stage reached · solved or lost</span></h2><div class="bars" id="stW"></div></section>
-    <section class="card"><h2>זריקת קרן · cup by cup <span>stage reached · how each cup ended</span></h2><div class="bars" id="stC"></div></section>
-    <section class="card"><h2>בעל הבית <span>the owner game, opened from the club logo</span></h2><table id="gO"></table></section>
-    <section class="card"><h2>בעל הבית · decision by decision <span>decisions reached · how players chose · fake errors</span></h2><div class="bars" id="stO"></div></section>
-    <section class="card"><h2>Where players stop · אחרייך הפועל <span>stages finished</span></h2><div class="bars" id="stA"></div></section>
+    <section class="card"><h2>Corner Throw <span>the hidden water-cup game</span></h2><table id="gC"></table></section>
+    <section class="card"><h2>Nachas Wheel <span>the hidden wheel game</span></h2><table id="gW"></table></section>
+    <section class="card"><h2>Wheel vs a friend <span>1-on-1 live duel in the wheel game</span></h2><table id="gV"></table></section>
+    <section class="card"><h2>Wheel banners <span>"new game" banners: clicks → arrived → played</span></h2><table id="gP"></table></section>
+    <section class="card"><h2>Nachas Wheel · stage by stage <span>stage reached · solved or lost</span></h2><div class="bars" id="stW"></div></section>
+    <section class="card"><h2>Corner Throw · cup by cup <span>stage reached · how each cup ended</span></h2><div class="bars" id="stC"></div></section>
+    <section class="card"><h2>The Owner <span>opened from the club logo</span></h2><table id="gO"></table></section>
+    <section class="card"><h2>The Owner · decision by decision <span>decisions reached · how players chose · fake errors</span></h2><div class="bars" id="stO"></div></section>
+    <section class="card"><h2>Where players stop · Main game <span>stages finished</span></h2><div class="bars" id="stA"></div></section>
     <section class="card"><h2>Where players stop · Derby Day <span>caught at mission</span></h2><div class="bars" id="stD"></div></section>
     <section class="card"><h2>Last 24 hours <span class="legend"><b style="background:#5b7bd5"></b>visits<b style="background:var(--red)"></b>games</span></h2><div class="chart" id="chart"></div><div class="axis" id="axis"></div></section>
     <section class="card"><h2>The hidden car, causes and shares</h2><table id="extra"></table></section>
     <section class="card"><h2>Where visitors come from</h2><div class="bars" id="src"></div></section>
     <section class="card"><h2>Live feed <span>last 25 events</span></h2><div class="feed" id="feed"></div></section>
   </div>
+  </details>
 </div>
 
 <script>
@@ -167,7 +210,67 @@ td small{color:var(--mute);font-weight:500}
   }
   var MISSION = {1: '1 · enter', 2: '2 · finger', 3: '3 · selfie', 4: '4 · smoke', 5: '5 · run', 6: '6 · escape'};
 
+  var mmss = function (s) { if (s == null) return '–'; s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  var GAMES = [['acharaich', 'Main game'], ['owner', 'The Owner'], ['derby', 'Derby Day'], ['corner', 'Corner Throw'], ['wheel', 'Nachas Wheel'], ['duel', 'Wheel vs friend']];
+  var SRC = {facebook: 'Facebook', share: 'Shared link (site)', whatsapp: 'WhatsApp', google: 'Google', x: 'X / Twitter', instagram: 'Instagram', tiktok: 'TikTok',
+             duel_invite: 'Friend invite link', duel_share: 'Duel result shared', wheel_share: 'Wheel shared', owner_share: 'Owner shared'};
+  function overview(d) {
+    var L = d.live || {}, PG = L.playing_by_game || {}, BG = L.by_game_5m || {};
+    var when = days === 1 ? 'today' : 'last ' + days + ' days';
+    ['ovPeriod1', 'ovPeriod2', 'ovPeriod3'].forEach(function (id) { $(id).textContent = when; });
+    // 1. live now
+    var playing = GAMES.reduce(function (a, g) { return a + (PG[g[0]] || 0); }, 0);
+    $('ovLive').textContent = n(L.visits_5m);
+    $('ovLiveSub').textContent = 'on the site in the last 5 minutes · ' + n(playing) + ' in a game · ' + n(L.visits_30m) + ' in the last 30 minutes';
+    var rowsL = GAMES.map(function (g) { return [g[1], PG[g[0]] || 0]; }).concat([['Home page', BG.home || 0]]);
+    var maxL = Math.max(1, Math.max.apply(null, rowsL.map(function (r) { return r[1]; })));
+    $('ovLiveGames').innerHTML = rowsL.map(function (r) {
+      return '<div class="r' + (r[1] ? '' : ' off') + '"><span>' + r[0] + '</span><i><b style="width:' + (r[1] / maxL * 100) + '%"></b></i><em>' + n(r[1]) + '</em></div>';
+    }).join('');
+    // 2. visitors, games, links, direct
+    var src = d.sources || {}, links = 0, top = [];
+    // moves inside the site (a car, a banner, a "back home" button) are not links from outside
+    var inside = /^(direct|internal|home|end|home_car|owner_derby|promo_.*|wheel_intro|wheel_end|duel_(end|home|new|gone|left))$/;
+    Object.keys(src).forEach(function (k) { if (!inside.test(k)) { links += src[k]; top.push([k, src[k]]); } });
+    top.sort(function (a, b) { return b[1] - a[1]; });
+    var games = GAMES.reduce(function (a, g) { return a + ((d.games[g[0]] || {}).starts || 0); }, 0);
+    $('ovKpis').innerHTML = [
+      kpi('Visitors', n(d.visitors), n(d.returning) + ' had been here before (' + pct(d.returning, d.visitors) + ')'),
+      kpi('Games played', n(games), d.visitors ? (games / d.visitors).toFixed(1) + ' per visitor' : ''),
+      kpi('Visits from a link', n(links), top.slice(0, 2).map(function (t) { return (SRC[t[0]] || t[0]) + ' ' + n(t[1]); }).join(' · ') || 'no links yet'),
+      kpi('Direct visits', n(src.direct), 'typed the address or opened a bookmark, no link')
+    ].join('');
+    // 3. per game
+    var list = GAMES.map(function (g) { return [g[1], d.games[g[0]] || {}]; }).sort(function (a, b) { return (b[1].starts || 0) - (a[1].starts || 0); });
+    var cls = function (v, good, bad, inv) { if (v == null) return ''; return inv ? (v >= bad ? 'lo' : v <= good ? 'hi' : '') : (v >= good ? 'hi' : v <= bad ? 'lo' : ''); };
+    var p = function (a, b) { return b ? Math.round(a / b * 100) : null; };
+    $('ovGames').innerHTML = '<tr><th>Game</th><th>Players</th><th>Games</th><th>Done</th><th>Again</th><th>Left</th><th>Time</th></tr>' + list.map(function (r) {
+      var G = r[1], fin = p(G.finishes, G.starts), again = r[0] === 'Wheel vs friend' ? p((d.duel || {}).rematches, (d.duel || {}).rounds) : p(G.play_again, G.finishes), left = p(G.abandons, G.starts);
+      return '<tr><td>' + r[0] + '</td><td>' + n(G.players) + '</td><td>' + n(G.starts) + '</td>'
+        + '<td class="' + cls(fin, 70, 40) + '">' + (fin == null ? '–' : fin + '%') + '</td>'
+        + '<td class="' + cls(again, 60, 25) + '">' + (again == null ? '–' : again + '%') + '</td>'
+        + '<td class="' + cls(left, 10, 35, true) + '">' + (left == null ? '–' : left + '%') + '</td>'
+        + '<td>' + mmss(G.avg_secs) + '</td></tr>';
+    }).join('');
+    // 4. what brings people
+    var DV = d.duel || {}, PR = d.promo || {}, sum = function (o) { return Object.keys(o || {}).reduce(function (a, k) { return a + (o[k] || 0); }, 0); };
+    var found = ((d.car || {}).caught || 0) + ((d.corner_car || {}).caught || 0) + ((d.owner || {}).logo || 0) + ((d.wheel || {}).car || 0);
+    var srcBars = {}; top.forEach(function (t) { srcBars[SRC[t[0]] || t[0]] = t[1]; });
+    $('ovBring').innerHTML = '<div class="h">Links people came from</div>' + bars(srcBars)
+      + '<div class="h">Spreading the word</div><table>' + rows([
+        ['Shares sent from the games', n((d.shares || 0) + (DV.invites || 0))],
+        ['Friend invites', n(DV.invites), n(DV.link_opens) + ' opened · ' + n(DV.joined) + ' joined'],
+        ['Wheel banner clicks', n(sum(PR.clicks)), n(sum(PR.played)) + ' went on to play'],
+        ['Found a secret game', n(found), 'cars and logo on the home page']
+      ]) + '</table>';
+    // 5. feedback
+    var R = (d.owner || {}).rating || {}, sg = d.suggestions || [];
+    var GL = {owner: 'The Owner', wheel: 'Wheel', acharaich: 'Main game'};
+    $('ovFeed').innerHTML = '<table>' + rows([['The Owner rating', (R.avg || '–') + ' / 5', n(R.count) + ' ratings'], ['Suggestions sent', n(sg.length)]]) + '</table>'
+      + sg.slice(0, 3).map(function (x) { return '<p dir="auto"><small>' + (GL[x.g] || x.g) + '</small>' + esc(String(x.m).slice(0, 140)) + '</p>'; }).join('');
+  }
   function render(d) {
+    overview(d);
     var A = d.games.acharaich || {}, D = d.games.derby || {}, C = d.games.corner || {}, O = d.games.owner || {}, W = d.games.wheel || {}, V = d.games.duel || {}, DV = d.duel || {}, OW = d.owner || {}, L = d.live || {};
     var starts = (A.starts || 0) + (D.starts || 0) + (C.starts || 0) + (O.starts || 0) + (W.starts || 0) + (V.starts || 0), ends = (A.finishes || 0) + (D.finishes || 0) + (C.finishes || 0) + (O.finishes || 0) + (W.finishes || 0) + (V.finishes || 0), again = (A.play_again || 0) + (D.play_again || 0) + (C.play_again || 0) + (O.play_again || 0) + (W.play_again || 0) + (V.play_again || 0);
     var sup = d.support || {}, supTotal = (sup.ultras || 0) + (sup.wiki || 0) + (sup.amuta || 0);
@@ -175,7 +278,7 @@ td small{color:var(--mute);font-weight:500}
     var period = days === 1 ? 'today' : 'last ' + days + ' days';
     var homeVisits = d.visits || 0;
     var PG = L.playing_by_game || {}, BG = L.by_game_5m || {};
-    var LG = [['acharaich', 'אחרייך הפועל'], ['owner', 'בעל הבית'], ['derby', 'Derby Day'], ['corner', 'זריקת קרן'], ['wheel', 'גלגל המזל נאחס'], ['duel', 'גלגל הנאחס · מול חבר']];
+    var LG = [['acharaich', 'Main game'], ['owner', 'The Owner'], ['derby', 'Derby Day'], ['corner', 'Corner Throw'], ['wheel', 'Nachas Wheel'], ['duel', 'Wheel vs friend']];
     var playingNow = LG.reduce(function (a, g) { return a + (PG[g[0]] || 0); }, 0);
     $('liveSub').textContent = n(playingNow) + ' playing now · ' + n(L.visits_5m) + ' on the site in the last 5 min';
     $('live').innerHTML = LG.map(function (g) {
@@ -189,8 +292,8 @@ td small{color:var(--mute);font-weight:500}
       kpi('Completion', pct(ends, starts), n(ends) + ' games reached the end'),
       kpi('Play again', pct(again, ends), n(again) + ' clicks on play again'),
       kpi('Hidden car found', pct(car.caught, homeVisits), n(car.caught) + ' caught · ' + n(car.hints) + ' saw the hint'),
-      kpi('Black car found', pct(ccar.caught, homeVisits), n(ccar.caught) + ' opened זריקת קרן · ' + n(ccar.hints) + ' saw the hint'),
-      kpi('Club logo opened', pct(OW.logo, homeVisits), n(OW.logo) + ' opened בעל הבית from the logo'),
+      kpi('Black car found', pct(ccar.caught, homeVisits), n(ccar.caught) + ' opened Corner Throw · ' + n(ccar.hints) + ' saw the hint'),
+      kpi('Club logo opened', pct(OW.logo, homeVisits), n(OW.logo) + ' opened The Owner from the logo'),
       kpi('Wheel duel invites', n(DV.invites), n(DV.joined) + ' friends joined · ' + n(DV.rounds) + ' duels played'),
       kpi('Cause clicks', pct(supTotal, homeVisits), n(supTotal) + ' clicks on donate / join')
     ].join('');
@@ -213,9 +316,9 @@ td small{color:var(--mute);font-weight:500}
     $('gW').innerHTML = gameRows(W, false) + rows([
       ['Opened from the black car (home page)', n(WH.car)],
       ['Hints shown (after 2 mistakes)', n(WH.hint)],
-      ['"זרוק עצם" used', n(WH.bone)],
-      ['"להחליף" used', n(WH.swap)],
-      ['"כפול או כלום": hit / miss', n(WH.double_hit) + ' / ' + n(WH.double_miss)],
+      ['"Throw a bone" used', n(WH.bone)],
+      ['"Swap" used', n(WH.swap)],
+      ['"Double or nothing": hit / miss', n(WH.double_hit) + ' / ' + n(WH.double_miss)],
       ['Saved to the leaderboard', n(WH.board)],
       ['Suggestions sent', n(WH.suggest)]
     ]);
@@ -223,17 +326,17 @@ td small{color:var(--mute);font-weight:500}
     var objTxt = function (o, names) { var k = Object.keys(o || {}); return k.length ? k.map(function (x) { return ((names && names[x]) || x) + ' ' + n(o[x]); }).join(' · ') : ''; };
     $('gV').innerHTML = rows([
       ['Rooms opened', n(DV.rooms), objTxt(DV.rooms_from, FROM)],
-      ['Invitations sent ("הזמן חבר לשחק נגדו")', n(DV.invites), n(DV.inviters) + ' people · ' + objTxt(DV.invite_by, {invite_menu: 'share menu', invite_wa: 'WhatsApp', copy: 'copied link', result_menu: 'result shared', result_wa: 'result shared'})],
+      ['Invitations sent', n(DV.invites), n(DV.inviters) + ' people · ' + objTxt(DV.invite_by, {invite_menu: 'share menu', invite_wa: 'WhatsApp', copy: 'copied link', result_menu: 'result shared', result_wa: 'result shared'})],
       ['Invitation links opened', n(DV.link_opens)],
       ['Friends who joined (1-on-1 games)', n(DV.joined), pct(DV.joined, DV.rooms) + ' of rooms']
     ]) + rows([
       ['Duels played to the end', n(DV.rounds), n(DV.players) + ' players'],
-      ['Rematches ("עוד סיבוב")', n(DV.rematches)],
+      ['Rematches', n(DV.rematches)],
       ['Left in the middle', n(V.abandons), pct(V.abandons, V.starts) + ' of starts'],
       ['Average duel', secs(V.avg_secs), 'median ' + secs(V.median_secs)]
     ]);
     var PR = d.promo || {}, PC = PR.clicks || {}, PA = PR.arrived || {}, PP = PR.played || {};
-    var PLACES = [['owner_end', 'בעל הבית · מסך הסיום'], ['acharaich_s2', 'אחרייך הפועל · לפני שלב 2'], ['acharaich_s4', 'אחרייך הפועל · לפני שלב 4']];
+    var PLACES = [['owner_end', 'The Owner · end screen'], ['acharaich_s2', 'Main game · before stage 2'], ['acharaich_s4', 'Main game · before stage 4']];
     var sum = function (o) { return Object.keys(o).reduce(function (a, k) { return a + (o[k] || 0); }, 0); };
     $('gP').innerHTML = rows([['All banners', n(sum(PC)) + ' clicks', n(sum(PA)) + ' arrived · ' + n(sum(PP)) + ' played']].concat(PLACES.map(function (x) {
       return [x[1], n(PC[x[0]] || 0) + ' clicks', n(PA[x[0]] || 0) + ' arrived · ' + n(PP[x[0]] || 0) + ' played (' + pct(PP[x[0]] || 0, PC[x[0]] || 0) + ')'];
@@ -249,8 +352,8 @@ td small{color:var(--mute);font-weight:500}
       ['Opened from the club logo', n(OW.logo)],
       ['Fake errors (good option tapped)', n(OW.fake), n(OW.fake_players) + ' players tried at least once'],
       ['Suggestions sent', n(OW.suggest)],
-      ['"שמענו אתכם" popup: shown', n(OW.news_shown)],
-      ['"שמענו אתכם" popup: closed with the X', n((OW.news_close || {}).x), OW.news_shown ? pct((OW.news_close || {}).x, OW.news_shown) + ' of those who saw it · ' + n((OW.news_close || {}).outside) + ' tapped outside' : ''],
+      ['"We heard you" popup: shown', n(OW.news_shown)],
+      ['"We heard you" popup: closed with the X', n((OW.news_close || {}).x), OW.news_shown ? pct((OW.news_close || {}).x, OW.news_shown) + ' of those who saw it · ' + n((OW.news_close || {}).outside) + ' tapped outside' : ''],
       ['Rating (all time)', OW.rating && OW.rating.count ? OW.rating.avg + ' / 5' : '—', OW.rating ? n(OW.rating.count) + ' ratings, ' + n(OW.rated_in_period) + ' in this period' : '']
     ]);
     var ORES = {tried: 'tried the good option first', straight: 'went straight to the bad one'};
@@ -265,8 +368,8 @@ td small{color:var(--mute);font-weight:500}
     $('extra').innerHTML = rows([
       ['Saw "Catch Me If You Can"', n(car.hints)],
       ['Caught the car', n(car.caught), n(car.caught_before_hint) + ' before the hint'],
-      ['Saw the "זריקת קרן" hint on the black car', n(ccar.hints)],
-      ['Opened זריקת קרן from the black car', n(ccar.caught), n(ccar.caught_before_hint) + ' before the hint'],
+      ['Saw the Corner Throw hint on the black car', n(ccar.hints)],
+      ['Opened Corner Throw from the black car', n(ccar.caught), n(ccar.caught_before_hint) + ' before the hint'],
       ['Donate · Ultras', n(sup.ultras)],
       ['Visit WikiHapoel', n(sup.wiki)],
       ['Join · Hapoel Ussishkin', n(sup.amuta)],
@@ -276,7 +379,7 @@ td small{color:var(--mute);font-weight:500}
     ]);
     var dev = d.devices || {};
     $('src').innerHTML = bars(d.sources) + '<div class="legend" style="margin-top:8px">Phone ' + pct(dev.mobile, (dev.mobile || 0) + (dev.desktop || 0)) + ' · Computer ' + pct(dev.desktop, (dev.mobile || 0) + (dev.desktop || 0)) + '</div>';
-    var GN = {home: 'home', acharaich: 'אחרייך', derby: 'Derby', corner: 'קרן', owner: 'בעל הבית', wheel: 'גלגל המזל נאחס', duel: 'גלגל הנאחס · מול חבר'};
+    var GN = {home: 'home', acharaich: 'Main game', derby: 'Derby', corner: 'Corner', owner: 'Owner', wheel: 'Wheel', duel: 'Wheel duel'};
     $('feed').innerHTML = (d.recent || []).map(function (e) {
       var t = new Date(e.t).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Jerusalem'});
       var what = e.n + (e.v != null ? ' · ' + e.v : '') + (e.l ? ' · ' + e.l : '');
@@ -293,7 +396,7 @@ td small{color:var(--mute);font-weight:500}
       var dt = new Date(x.t), tm = dt.toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem'});
       if (days > 1) tm = dt.toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', timeZone: 'Asia/Jerusalem'}) + ' ' + tm;
       var meta = [x.n ? esc(x.n) : '', x.s ? 'after stage ' + esc(x.s) : ''].filter(Boolean).join(' · ');
-      return '<div><time>' + tm + '</time><span class="g' + (x.g === 'owner' ? ' o' : '') + '">' + (x.g === 'owner' ? 'בעל הבית' : x.g === 'wheel' ? 'גלגל המזל נאחס' : 'אחרייך הפועל') + '</span><p dir="auto">' + esc(x.m) + (meta ? '<small dir="auto">' + meta + '</small>' : '') + '</p></div>';
+      return '<div><time>' + tm + '</time><span class="g' + (x.g === 'owner' ? ' o' : '') + '">' + (x.g === 'owner' ? 'The Owner' : x.g === 'wheel' ? 'Nachas Wheel' : 'Main game') + '</span><p dir="auto">' + esc(x.m) + (meta ? '<small dir="auto">' + meta + '</small>' : '') + '</p></div>';
     }).join('') || '<div class="empty" style="display:block;border:0">No suggestions in this period yet</div>';
     $('upd').textContent = 'Updates every 15 seconds · last update ' + new Date().toLocaleTimeString('en-GB', {timeZone: 'Asia/Jerusalem'}) + ' (Israel time)';
   }
