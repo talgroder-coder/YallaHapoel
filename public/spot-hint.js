@@ -44,12 +44,27 @@
     var el = document.elementFromPoint(innerWidth / 2, innerHeight / 3);
     return !!(el && el.closest && el.closest('#home'));        // nothing on top of it
   }
+  // a car's box: the car itself, so the ring is centred on it
+  function boxOf(el) {
+    if (!el.classList || !el.classList.contains('fan-car')) return el.getBoundingClientRect();
+    var l = Infinity, t = Infinity, r = -Infinity, b = -Infinity, kids = el.children;
+    for (var i = 0; i < kids.length; i++) {
+      var k = kids[i];
+      // only the car itself (body, windows, wheels, plate): not its shadow, nor the fans' scarves hanging below
+      if (!/^(path|rect)$/i.test(k.tagName) || !k.getAttribute('fill') || k.getAttribute('fill') === 'none') continue;
+      var q = k.getBoundingClientRect();
+      if (!q.width && !q.height) continue;
+      l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom);
+    }
+    if (l === Infinity) return el.getBoundingClientRect();
+    return { left: l, top: t, right: r, bottom: b, width: r - l, height: b - t, car: true };  // wider ring: the fans' arms stick out
+  }
   function spots() {
     var list = cars(), els = [document.querySelector('.brand-logo'), at(list, 697.7, 487.1), derbyCar(list), at(list, 1074.4, 592.1)];
     var out = [];
     for (var i = 0; i < els.length; i++) {
       if (!els[i]) continue;
-      var r = els[i].getBoundingClientRect();
+      var r = boxOf(els[i]);
       if (r.width && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight) out.push(r);
     }
     return out;
@@ -58,14 +73,14 @@
     if (!homeShowing()) return;
     var rs = spots();
     if (!rs.length) return;
-    var W = innerWidth, H = innerHeight;
+    var W = document.documentElement.clientWidth || innerWidth, H = innerHeight;
     var svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    svg.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:40;pointer-events:none;opacity:0;transition:opacity .45s ease';
+    svg.style.cssText = 'position:fixed;left:0;top:0;width:' + W + 'px;height:' + H + 'px;z-index:40;pointer-events:none;opacity:0;transition:opacity .45s ease';
     var holes = '', rings = '';
     rs.forEach(function (r) {
-      var cx = r.left + r.width / 2, cy = r.top + r.height / 2, rx = r.width / 2 + PAD, ry = r.height / 2 + PAD;
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2, rx = r.width / 2 + PAD + (r.car ? r.width * 0.18 : 0), ry = r.height / 2 + PAD;
       holes += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="#000" filter="url(#yhSpotSoft)"/>';
       rings += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="none" stroke="#fff" stroke-width="2" opacity=".85">' +
         (reduce ? '' : '<animate attributeName="stroke-width" values="2;5;2" dur="1s" repeatCount="indefinite"/><animate attributeName="opacity" values=".85;.45;.85" dur="1s" repeatCount="indefinite"/>') + '</ellipse>';
