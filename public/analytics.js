@@ -20,7 +20,7 @@
   var GA_ID = 'G-ZB0ECHPJ5P';
   var SB_URL = 'https://sphylbpcfxfiivzajpdu.supabase.co', SB_KEY = 'sb_publishable_mPRJs91szPHamdVLkOXajw_n5Ud4f9J';
   var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  var page = /\/derby-day\//.test(location.pathname) ? 'derby' : /\/corner\//.test(location.pathname) ? 'corner' : /\/owner\//.test(location.pathname) ? 'owner' : 'home';
+  var page = /\/derby-day\//.test(location.pathname) ? 'derby' : /\/corner\//.test(location.pathname) ? 'corner' : /\/owner\//.test(location.pathname) ? 'owner' : /\/wheel\//.test(location.pathname) ? 'wheel' : 'home';
 
   function uuid() { try { return crypto.randomUUID(); } catch (e) { return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return (Math.random() * 16 | 0).toString(16); }); } }
   function stored(store, key) { try { var v = store.getItem(key); if (!v) { v = uuid(); store.setItem(key, v); } return v; } catch (e) { return uuid(); } }

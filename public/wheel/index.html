@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>גלגל המזל של הפועל</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="גלגל המזל של הפועל">
+<meta property="og:description" content="5 שלבים, גלגל אחד, ושמות שכל אוהד אדום מכיר.">
+<meta property="og:image" content="https://yallahapoel.com/og.jpg?v=2">
+<meta name="theme-color" content="#14070b">
+<link rel="icon" type="image/png" href="../hapoel.png">
+<script src="config.js"></script>
+<script src="../analytics.js?v=13"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* גלגל המזל של הפועל: a hidden game on YallaHapoel.com.
+   Design "A": a TV studio – dark stage, spotlights, a big wheel in the middle, a white letter board.
+   5 stages, one phrase each from another category; spin, pick letters, buy א/ה/ו/י, solve.
+   No yellow anywhere: red, white, black and grey only. No sound. */
+:root{color-scheme:dark;--red:#E2001A;--red2:#ff3b48;--ink:#fff;--mute:#c9b8bd}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#07070a;color:var(--ink);font:16px/1.45 Heebo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(ellipse at 50% 0,#3a0d16 0,#14070b 55%,#07070a) fixed}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+.beam{position:fixed;top:-20px;width:110px;height:340px;background:linear-gradient(rgba(255,255,255,.14),transparent);filter:blur(5px);pointer-events:none;z-index:0}
+#app{position:relative;z-index:1;max-width:460px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));gap:10px}
+#quit{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;z-index:20;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(8,8,12,.7);display:grid;place-items:center;padding:0}
+#quit svg,.x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+/* HUD */
+.hud{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-left:44px}
+.pill{background:rgba(255,255,255,.12);border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#strikes{display:flex;gap:4px}
+#strikes i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.4)}
+#strikes i.on{background:var(--red2);border-color:var(--red2)}
+.cat{color:#ff8a94;font-weight:800;font-size:15px;text-align:center}
+/* board */
+#board{display:flex;flex-direction:column;gap:6px;align-items:center;min-height:84px;justify-content:center;width:100%}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:nowrap}
+.word{display:flex;gap:3px}
+.t{width:var(--tw,26px);height:calc(var(--tw,26px) * 1.3);border-radius:5px;display:grid;place-items:center;font-weight:900;font-size:calc(var(--tw,26px) * .72);background:#2a1218;border:2px solid #5b2430;color:#111;transition:background .25s,border-color .25s}
+.t.on{background:#fff;border-color:var(--red)}
+.t.flip{animation:flip .45s}
+@keyframes flip{0%{transform:rotateY(90deg)}100%{transform:none}}
+.t.typed{background:#fff;border-color:#fff;color:var(--red)}
+.t.cur{border-color:#fff;box-shadow:0 0 0 2px var(--red2) inset;animation:blink 1s infinite}
+@keyframes blink{50%{border-color:#5b2430}}
+.t.bad{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.t.sym{background:none;border:0;color:#fff;width:auto;padding:0 1px}
+/* wheel */
+.wheelbox{position:relative;width:min(250px,64vw);aspect-ratio:1;flex:none}
+#wheel{width:100%;height:100%;border-radius:50%;transition:transform 3.4s cubic-bezier(.12,.6,.1,1);box-shadow:0 0 0 6px rgba(255,255,255,.08),0 18px 50px rgba(0,0,0,.6)}
+.ptr{position:absolute;top:-10px;left:50%;margin-left:-13px;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:26px solid #fff;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));z-index:2}
+.hub{position:absolute;inset:50% auto auto 50%;width:27%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.5);z-index:1}
+.hub img{width:78%;height:78%}
+#msg{font-weight:800;font-size:16px;min-height:24px;text-align:center}
+#msg.good{color:#7fe0a0}#msg.bad{color:var(--red2)}
+.spin{border:0;border-radius:999px;font-weight:900;font-size:18px;padding:12px 34px;background:var(--red);color:#fff;box-shadow:0 8px 24px rgba(226,0,26,.45);min-height:50px}
+.spin:disabled{background:#3a2a2e;color:#9c8c90;box-shadow:none}
+/* keyboard */
+#kbd{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;width:100%}
+.k{height:42px;border-radius:8px;border:0;background:#2b2f3a;color:#fff;font-weight:800;font-size:18px;position:relative}
+.k.v{background:#4a1d26}
+.k.v::after{content:"₪";position:absolute;bottom:1px;left:4px;font-size:10px;opacity:.75}
+.k:disabled{opacity:.25}
+.k.hit{background:#fff;color:#111;opacity:.55}
+.k.miss{background:#111;color:#666;text-decoration:line-through;opacity:.5}
+.acts{display:flex;gap:8px;width:100%}
+.acts button{flex:1;border:0;border-radius:999px;padding:11px 6px;font-weight:800;font-size:15px;min-height:46px;background:rgba(255,255,255,.12)}
+.acts button.p{background:#fff;color:#111}
+.acts button:disabled{opacity:.35}
+/* overlays */
+.ov{position:fixed;inset:0;z-index:15;background:rgba(5,3,6,.78);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.ov[hidden]{display:none}
+.card{width:100%;max-width:380px;background:linear-gradient(180deg,#231017,#13090d);border:1px solid rgba(255,255,255,.14);border-top:6px solid var(--red);border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.6);animation:cin .35s cubic-bezier(.2,1.3,.4,1)}
+@keyframes cin{from{opacity:0;transform:translateY(14px) scale(.95)}}
+.card h1{margin:4px 0 6px;font-size:34px;font-weight:900;line-height:1.05}
+.card h2{margin:4px 0 6px;font-size:26px;font-weight:900}
+.card p{margin:0 0 12px;color:var(--mute);font-size:15.5px}
+.kick{font-size:13px;font-weight:800;color:#ff8a94}
+.rules{text-align:right;margin:0 0 14px;padding:0 18px 0 0;color:#e9dfe2;font-size:14.5px}
+.rules li{margin:4px 0}
+.big{width:100%;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:900;font-size:18px;padding:13px;min-height:52px;box-shadow:0 10px 28px rgba(226,0,26,.4)}
+.ghost{width:100%;margin-top:8px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:none;color:#fff;font-weight:800;font-size:15px;padding:11px;min-height:46px}
+.opts{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
+.opts button{border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);border-radius:14px;padding:12px;font-weight:800;font-size:17px;min-height:50px}
+.opts button.no{border-color:#5b2430;color:#7d6066;text-decoration:line-through}
+.answer{font-size:24px;font-weight:900;margin:6px 0 10px}
+.gain{font-size:44px;font-weight:900;color:#fff;line-height:1}
+.total{font-size:56px;font-weight:900;line-height:1;margin:4px 0}
+.x{position:absolute;top:12px;left:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);display:grid;place-items:center;padding:0}
+.card{position:relative}
+#nameIn{width:100%;height:50px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:700 16px Heebo,sans-serif;padding:0 14px;margin:4px 0 10px;text-align:center}
+#nameIn:focus{outline:none;border-color:#fff}
+#board2{list-style:none;margin:12px 0 0;padding:0;text-align:right;max-height:260px;overflow:auto}
+#board2 li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:10px;font-weight:700;font-size:15px}
+#board2 li:nth-child(odd){background:rgba(255,255,255,.05)}
+#board2 li.me{background:rgba(226,0,26,.25)}
+#board2 b{font-variant-numeric:tabular-nums}
+.small{font-size:13px;color:var(--mute)}
+@media (max-height:700px){.wheelbox{width:min(200px,52vw)}.k{height:38px}}
+@media (prefers-reduced-motion:reduce){#wheel{transition-duration:.6s}.t.flip,.card{animation:none}}
+</style>
+</head>
+<body>
+<div class="beam" style="left:6%;transform:rotate(-14deg)"></div><div class="beam" style="right:6%;transform:rotate(14deg)"></div>
+<button type="button" id="quit" aria-label="יציאה למסך הראשי"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+
+<main id="app" aria-live="polite">
+  <div class="hud"><span class="pill" id="stageP">שלב 1 מתוך 5</span><span id="strikes" aria-label="טעויות"><i></i><i></i><i></i></span><span class="pill" id="scoreP">0 נק׳</span></div>
+  <div class="cat" id="cat"></div>
+  <div id="board" aria-label="הלוח"></div>
+  <div class="wheelbox"><div class="ptr" aria-hidden="true"></div><div id="wheel" role="img" aria-label="הגלגל"></div><div class="hub"><img src="../hapoel.png" alt=""></div></div>
+  <div id="msg"></div>
+  <button type="button" class="spin" id="spin">לסובב</button>
+  <div id="kbd" role="group" aria-label="אותיות"></div>
+  <div class="acts"><button type="button" id="buy">לקנות אות (250)</button><button type="button" class="p" id="solve">לפתור</button></div>
+</main>
+
+<!-- intro -->
+<div class="ov" id="intro"><div class="card">
+  <div class="kick">מצאת משחק סודי</div>
+  <h1>גלגל המזל<br>של הפועל</h1>
+  <p>5 שלבים, גלגל אחד, ושמות שכל אוהד אדום מכיר.</p>
+  <ul class="rules">
+    <li>מסובבים את הגלגל ובוחרים אות. כל הופעה שלה שווה את הסכום בגלגל.</li>
+    <li>את <b>א, ה, ו, י</b> קונים ב־250 נקודות.</li>
+    <li><b>פשיטת רגל</b> מאפסת את נקודות השלב. <b>שער עצמי</b> ואות שלא בלוח הן טעות.</li>
+    <li>יודעים את התשובה? לוחצים <b>לפתור</b> ומקלידים את האותיות החסרות. תשובה לא נכונה היא טעות.</li>
+    <li>3 טעויות והשלב נגמר בלי נקודות. מי שפותר מוקדם מקבל בונוס על כל אות שעוד מוסתרת.</li>
+  </ul>
+  <button type="button" class="big" id="go">יאללה, מסובבים</button>
+</div></div>
+
+<!-- stage card -->
+<div class="ov" id="stageCard" hidden><div class="card">
+  <div class="kick" id="scNum"></div>
+  <h2 id="scCat"></h2>
+  <p id="scHint"></p>
+  <button type="button" class="big" id="scGo">יאללה</button>
+</div></div>
+
+<!-- stage result -->
+<div class="ov" id="resOv" hidden><div class="card">
+  <div class="kick" id="resKick"></div>
+  <div class="answer" id="resAns"></div>
+  <div class="gain" id="resGain"></div>
+  <p id="resLine"></p>
+  <button type="button" class="big" id="resGo">לשלב הבא</button>
+</div></div>
+
+<!-- end -->
+<div class="ov" id="endOv" hidden><div class="card">
+  <div class="kick">סיימת את 5 השלבים</div>
+  <div class="total" id="endTotal">0</div>
+  <p id="endLine"></p>
+  <form id="saveF">
+    <label class="small" for="nameIn">השם שלך בטבלה</label>
+    <input id="nameIn" maxlength="16" autocomplete="nickname" placeholder="איך קוראים לך?">
+    <button type="submit" class="big" id="saveB">שליחה</button>
+  </form>
+  <div class="small" id="saveMsg" aria-live="polite"></div>
+  <ol id="board2"></ol>
+  <button type="button" class="ghost" id="again">עוד משחק</button>
+</div></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const track = (name, params) => { try { if (window.yhTrack) window.yhTrack(name, Object.assign({ game: 'wheel' }, params || {})); } catch (e) { /* never break the game */ } };
+const fmt = (n) => Math.round(n).toLocaleString('he-IL');
+
+/* ---------- the phrases (checked against ויקיפועל / Wikipedia / the main game's data) ---------- */
+const CATS = [
+  { name: 'שחקני עבר', hint: 'שחקן שלבש את האדום.', list: ['גדעון טיש','גילי לנדאו','אריה בז׳רנו','שייע פייגנבוים','אמציה לבקוביץ','ריפעת טורק','שלום תקווה','יוסי אבוקסיס','אסי דומב','סלים טועמה','גל שיש','ביברס נאתכו','אליניב ברדה','וואליד באדיר','עומר דמארי','כפיר אודי','פיני בלילי','מילאן אוסטרץ','ג׳ון פיינטסיל','טל חן','מהראן לאלה','איתי שכטר','טוטו תמוז','אלרואי כהן','דאגלס דה סילבה'] },
+  { name: 'יריבות מאירופה', hint: 'קבוצה שהפועל פגשה באירופה.', list: ['צ׳לסי','מילאן','פארמה','לידס יונייטד','פנאתינייקוס','פריז סן ז׳רמן','ריינג׳רס','סלטיק','המבורג','בנפיקה','שאלקה','ליון','אטאלנטה','אנדרלכט','לגיה ורשה','ויקטוריה פלזן','רד בול זלצבורג','חטאפה','סנט אטיין','לודוגורץ'] },
+  { name: 'אוהדים מפורסמים', hint: 'מפורסם שאוהד את הפועל.', list: ['אריק איינשטיין','בעז בנאי','גל סוקולובסקי','בן כספית','עלי מוהר','אייל קיציס','יצחק קלפטר','דב נבון','גבי ברלין','יעקב כהן','אקי אבני','עידו רוזנבלום','דן שפירא','אורי בנאי','יהלי סובול'] },
+  { name: 'מאמנים', hint: 'מאמן שעמד על הקווים של הפועל.', list: ['קובי רפואה','גיא לוזון','אלי כהן','אלי גוטמן','דרור קשטן','יוסי אבוקסיס','ניר קלינגר','ניסים אביטן','בני קונפורטי','מרדכי שפיגלר'] },
+  { name: 'שירי לאה קטמין', hint: 'שם של שיר של לאה קטמין.', list: ['מהיום שבו נולדתי','הפועל אחריך','יאללה הפועל שלי','נרקוטיקה','מחכים כל השבוע','אני אמות אם צריך','מיום הולדתי','אני אתן הכל בשבילך','הפועל זה החיים','דוקטור','בכל העולם','יוצא היום לקרב','לא בית״ר ולא *כבי','הפועל תראי מה קרה לי','צמרמורת','כולם בטירוף','תראו הפועל','עולה איתך לטדי','כמוך אין אף אחת','לא תשברו אותנו','בכל שבוע קרנבל','מי המציא את המילה','יאללה יאללה כפיים','קוקאין ואלכוהול','אותך אני אוהב','לא משנה מתי','תקשיבו לנו','הפועל אני תמיד מאחורייך','תלמדו אותנו','אמרו לו','אמרו עליי הכל','רק בזכותך','חוץ ממך אין עוד אחרת','מזמן','שער חמש להתעורר','לכל מקום שתלכי','עם השיניים על הגדרות','כשהפועל שוב עולה אל המגרש','מה את עושה לי','אולי נלך לים','אותך אוהב בטוב וברע','אותנו מרגשת','צבא של אדומים','בלה צ׳או'] },
+];
+const LETTERS = 'אבגדהוזחטיכלמנסעפצקרשת'.split('');
+const VOWELS = new Set(['א', 'ה', 'ו', 'י']);
+const FIN = { 'ם': 'מ', 'ן': 'נ', 'ץ': 'צ', 'ף': 'פ', 'ך': 'כ' };
+const base = (c) => FIN[c] || c;
+const isLetter = (c) => LETTERS.includes(base(c));
+const VOWEL_COST = 250, SOLVE_BONUS = 100, STRIKES = 3;
+
+/* ---------- the wheel: 12 slices, no yellow ---------- */
+const SL = [
+  { v: 500, bg: '#E2001A', fg: '#fff' }, { v: 200, bg: '#fff', fg: '#111' }, { v: 800, bg: '#111', fg: '#fff' },
+  { v: 300, bg: '#B80015', fg: '#fff' }, { v: 'bank', t: 'פשיטת רגל', bg: '#000', fg: '#fff' }, { v: 600, bg: '#fff', fg: '#111' },
+  { v: 400, bg: '#E2001A', fg: '#fff' }, { v: 1000, bg: '#111', fg: '#fff' }, { v: 250, bg: '#fff', fg: '#111' },
+  { v: 'own', t: 'שער עצמי', bg: '#6b7280', fg: '#fff' }, { v: 700, bg: '#B80015', fg: '#fff' }, { v: 150, bg: '#fff', fg: '#111' },
+];
+const N = SL.length, A = 360 / N;
+(function drawWheel() {
+  let s = '<svg viewBox="-100 -100 200 200" width="100%" height="100%" aria-hidden="true">';
+  SL.forEach((x, i) => {
+    const a0 = (i * A - 90 - A / 2) * Math.PI / 180, a1 = ((i + 1) * A - 90 - A / 2) * Math.PI / 180;
+    s += `<path d="M0 0 L${98 * Math.cos(a0)} ${98 * Math.sin(a0)} A98 98 0 0 1 ${98 * Math.cos(a1)} ${98 * Math.sin(a1)} Z" fill="${x.bg}" stroke="#d6d6d6" stroke-width=".6"/>`;
+    const label = x.t || x.v.toLocaleString('en-US'), small = !!x.t;
+    // numbers sit across the slice; Hebrew words run along it (from the rim toward the hub), so they stay inside
+    s += small
+      ? `<text transform="rotate(${i * A - 90}) translate(60 0)${Math.cos((i * A - 90) * Math.PI / 180) < 0 ? ' rotate(180)' : ''}" text-anchor="middle" dominant-baseline="middle" direction="rtl" font-family="Heebo,sans-serif" font-weight="900" font-size="10" fill="${x.fg}">${label}</text>`
+      : `<text transform="rotate(${i * A - 90}) translate(67 0) rotate(90)" text-anchor="middle" dominant-baseline="middle" font-family="Heebo,sans-serif" font-weight="900" font-size="12.5" fill="${x.fg}">${label}</text>`;
+  });
+  s += '<circle r="98" fill="none" stroke="#fff" stroke-width="3"/>';
+  for (let i = 0; i < N; i++) { const a = (i * A - 90 - A / 2) * Math.PI / 180; s += `<circle cx="${95 * Math.cos(a)}" cy="${95 * Math.sin(a)}" r="2.2" fill="#fff"/>`; }
+  $('wheel').innerHTML = s + '</svg>';
+})();
+
+/* ---------- state ---------- */
+let G = null; // { stages:[{cat,phrase}], i, total, stageScore, strikes, used:Set, spinVal, spinning, t0, solved }
+let rot = 0;
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function newGame() {
+  const used = new Set();
+  const stages = CATS.map((c) => {
+    const pick = shuffle(c.list).find((p) => !used.has(p));
+    used.add(pick);
+    return { cat: c, phrase: pick };
+  });
+  G = { stages, i: -1, total: 0, t0: Date.now(), solvedCount: 0, saved: false, ticket: null };
+  LB.startGame().then((t) => { if (G) G.ticket = t; });
+  track('game_start');
+  nextStage();
+}
+
+function nextStage() {
+  G.i += 1;
+  if (G.i >= G.stages.length) return endGame();
+  Object.assign(G, { stageScore: 0, strikes: 0, used: new Set(), spinVal: null, spinning: false, over: false, solving: false, typed: [], blanks: [] });
+  const st = G.stages[G.i];
+  $('scNum').textContent = `שלב ${G.i + 1} מתוך ${G.stages.length}`;
+  $('scCat').textContent = st.cat.name;
+  $('scHint').textContent = st.cat.hint + ` ${words(st.phrase)}.`;
+  $('stageCard').hidden = false; $('scGo').focus();
+  render(); say('');
+}
+const words = (p) => { const n = p.split(' ').length; return n === 1 ? 'מילה אחת' : `${n} מילים`; };
+$('scGo').onclick = () => { $('stageCard').hidden = true; say('סובבו את הגלגל'); $('spin').focus(); };
+
+/* ---------- board ---------- */
+function shown(c) { return !isLetter(c) || G.used.has(base(c)); }
+function hiddenCount() { return [...G.stages[G.i].phrase].filter((c) => isLetter(c) && !G.used.has(base(c))).length; }
+function renderBoard(flipLetter) {
+  const p = G.stages[G.i].phrase, ws = p.split(' ');
+  // rows of at most 11 tiles
+  const rows = []; let cur = [], len = 0;
+  ws.forEach((w) => { const l = [...w].length; if (cur.length && len + l + 1 > 11) { rows.push(cur); cur = []; len = 0; } cur.push(w); len += l + (cur.length > 1 ? 1 : 0); });
+  if (cur.length) rows.push(cur);
+  const longest = Math.max(...rows.map((r) => r.reduce((a, w) => a + [...w].length, 0) + (r.length - 1) * 2));
+  const avail = Math.min(436, window.innerWidth - 24);
+  const tw = Math.max(20, Math.min(32, Math.floor(avail / longest) - 3));
+  $('board').style.setProperty('--tw', tw + 'px');
+  let idx = 0;
+  $('board').innerHTML = rows.map((r) => '<div class="row">' + r.map((w) => '<div class="word">' + [...w].map((c) => {
+    if (!isLetter(c)) return `<div class="t sym">${c}</div>`;
+    const on = shown(c), at = idx++;
+    if (!on && G.solving) {
+      const k = G.blanks.indexOf(at), typed = G.typed[k];
+      return `<div class="t${typed ? ' typed' : ''}${k === G.typed.length ? ' cur' : ''}${G.shake ? ' bad' : ''}">${typed ? shapeAt(typed, c) : ''}</div>`;
+    }
+    return `<div class="t${on ? ' on' : ''}${on && flipLetter && base(c) === flipLetter ? ' flip' : ''}">${on ? c : ''}</div>`;
+  }).join('') + '</div>').join('') + '</div>').join('');
+  $('board').setAttribute('aria-label', 'הלוח: ' + [...p].map((c) => (c === ' ' ? ' ' : shown(c) ? c : '_')).join(''));
+}
+function render(flip) {
+  $('stageP').textContent = `שלב ${G.i + 1} מתוך ${G.stages.length}`;
+  $('scoreP').textContent = `${fmt(G.total + G.stageScore)} נק׳`;
+  $('cat').textContent = G.stages[G.i].cat.name;
+  [...$('strikes').children].forEach((x, j) => x.classList.toggle('on', j < G.strikes));
+  renderBoard(flip);
+  renderKeys();
+}
+function renderKeys() {
+  const p = G.stages[G.i].phrase;
+  const inP = new Set([...p].filter(isLetter).map(base));
+  $('kbd').innerHTML = LETTERS.map((l) => {
+    const used = G.used.has(l), cls = 'k' + (VOWELS.has(l) ? ' v' : '') + (used ? (inP.has(l) ? ' hit' : ' miss') : '');
+    let dis = used || G.over || G.spinning;
+    if (G.solving) dis = G.over;
+    else if (!dis) dis = VOWELS.has(l) ? !(G.buying) : G.spinVal == null;
+    return `<button type="button" class="${cls}" data-l="${l}" ${dis ? 'disabled' : ''} aria-label="${l}${VOWELS.has(l) ? ' (לקנות)' : ''}">${l}</button>`;
+  }).join('');
+  const busy = G.over || G.spinning || G.spinVal != null || G.buying || G.solving;
+  $('spin').disabled = busy || !consonantsLeft();
+  $('buy').disabled = busy || G.stageScore < VOWEL_COST || !vowelsLeft();
+  $('buy').textContent = G.buying ? 'בחרו אות לקנות' : `לקנות אות (${VOWEL_COST})`;
+  $('solve').disabled = G.over || G.spinning || G.spinVal != null || G.buying || (G.solving && G.typed.length < G.blanks.length);
+  $('solve').textContent = G.solving ? 'בדיקה' : 'לפתור';
+  $('buy').hidden = false;
+  if (G.solving) { $('buy').disabled = false; $('buy').textContent = G.typed.length ? 'מחיקה' : 'ביטול'; }
+  $('spin').hidden = !!G.solving;
+}
+const consonantsLeft = () => LETTERS.some((l) => !VOWELS.has(l) && !G.used.has(l));
+const vowelsLeft = () => [...VOWELS].some((l) => !G.used.has(l));
+function say(t, cls) { $('msg').textContent = t; $('msg').className = cls || ''; }
+
+/* ---------- spin ---------- */
+$('spin').onclick = () => {
+  if (G.spinning || G.over) return;
+  G.spinning = true; render(); say('...');
+  const i = Math.floor(Math.random() * N);
+  rot += 360 * 4 + ((360 - i * A) - (rot % 360) + 360) % 360 + (Math.random() - .5) * (A * .6);
+  $('wheel').style.transform = `rotate(${rot}deg)`;
+  const ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 700 : 3500;
+  setTimeout(() => landed(SL[i]), ms);
+};
+function landed(s) {
+  G.spinning = false;
+  if (s.v === 'bank') {
+    G.stageScore = 0; render(); say('פשיטת רגל! נקודות השלב התאפסו', 'bad'); return;
+  }
+  if (s.v === 'own') { strike('שער עצמי! זו טעות'); return; }
+  G.spinVal = s.v; render(); say(`${fmt(s.v)} לכל הופעה. בחרו אות`);
+}
+function strike(text) {
+  G.strikes += 1; G.spinVal = null; G.buying = false;
+  if (G.strikes >= STRIKES) { render(); say(text, 'bad'); setTimeout(() => stageOver(false), 900); return; }
+  render(); say(`${text} (${G.strikes} מתוך ${STRIKES})`, 'bad');
+}
+
+/* ---------- letters ---------- */
+$('kbd').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-l]'); if (!b || b.disabled) return;
+  if (G.solving) {
+    if (G.typed.length < G.blanks.length) { G.typed.push(b.dataset.l); render(); }
+    if (G.typed.length === G.blanks.length) say('לוחצים "בדיקה"');
+    return;
+  }
+  const l = b.dataset.l, p = G.stages[G.i].phrase;
+  const count = [...p].filter((c) => isLetter(c) && base(c) === l).length;
+  G.used.add(l);
+  if (VOWELS.has(l)) {
+    G.buying = false; G.stageScore -= VOWEL_COST;
+    render(count ? l : null);
+    say(count ? `יש ${count === 1 ? 'אחת' : count}! ${l}` : `אין ${l} בלוח`, count ? 'good' : 'bad');
+  } else {
+    const v = G.spinVal; G.spinVal = null;
+    if (!count) { strike(`אין ${l} בלוח`); return; }
+    G.stageScore += v * count;
+    render(l); say(`יש ${count === 1 ? 'אחת' : count}! +${fmt(v * count)}`, 'good');
+  }
+  if (!hiddenCount()) setTimeout(() => stageOver(true), 700);
+});
+$('buy').onclick = () => {
+  if ($('buy').disabled) return;
+  if (G.solving) {
+    if (G.typed.length) { G.typed.pop(); render(); return; }
+    G.solving = false; render(); say('סובבו את הגלגל'); return;
+  }
+  G.buying = true; render(); say('בחרו אחת מ־א, ה, ו, י');
+};
+
+/* ---------- solve: type the missing letters straight into the board ---------- */
+// a letter typed into a spot that ends a word shows in its final form (מ→ם and so on)
+const TOFIN = { 'מ': 'ם', 'נ': 'ן', 'צ': 'ץ', 'פ': 'ף', 'כ': 'ך' };
+function shapeAt(l, c) { return FIN[c] && TOFIN[l] ? TOFIN[l] : l; }
+$('solve').onclick = () => {
+  if ($('solve').disabled) return;
+  const p = [...G.stages[G.i].phrase];
+  if (!G.solving) {
+    // the letter spots not shown yet, in reading order
+    let k = 0; G.blanks = [];
+    p.forEach((c) => { if (isLetter(c)) { if (!shown(c)) G.blanks.push(k); k += 1; } });
+    G.solving = true; G.typed = []; render(); say('הקלידו את האותיות החסרות, לפי הסדר');
+    return;
+  }
+  // check
+  const letters = p.filter(isLetter);
+  const ok = G.blanks.every((at, k) => base(letters[at]) === G.typed[k]);
+  if (ok) { G.solving = false; stageOver(true, true); return; }
+  G.strikes += 1; G.typed = []; G.shake = true; render(); G.shake = false;
+  if (G.strikes >= STRIKES) { G.solving = false; setTimeout(() => stageOver(false), 600); say('לא נכון', 'bad'); }
+  else say(`לא נכון. טעות ${G.strikes} מתוך ${STRIKES}. אפשר לנסות שוב או לבטל`, 'bad');
+};
+
+/* ---------- stage end ---------- */
+function stageOver(won, bySolve) {
+  if (G.over) return;
+  G.over = true;
+  const bonus = won && bySolve ? hiddenCount() * SOLVE_BONUS : 0;
+  const gain = won ? G.stageScore + bonus : 0;
+  G.total += gain; if (won) G.solvedCount += 1;
+  [...G.stages[G.i].phrase].forEach((c) => { if (isLetter(c)) G.used.add(base(c)); });
+  G.stageScore = 0; render();
+  track('stage', { stage: G.i + 1, result: won ? 'solved' : 'lost' });
+  $('resKick').textContent = won ? 'פתרת!' : 'נגמרו הניסיונות';
+  $('resAns').textContent = G.stages[G.i].phrase;
+  $('resGain').textContent = won ? `+${fmt(gain)}` : '0';
+  $('resLine').textContent = won ? (bonus ? `כולל בונוס ${fmt(bonus)} על אותיות שעוד היו מוסתרות.` : 'כל הכבוד.') : 'השלב הזה לא נותן נקודות.';
+  $('resGo').textContent = G.i + 1 >= G.stages.length ? 'לתוצאה' : 'לשלב הבא';
+  setTimeout(() => { $('resOv').hidden = false; $('resGo').focus(); }, won ? 300 : 0);
+}
+$('resGo').onclick = () => { $('resOv').hidden = true; nextStage(); };
+
+/* ---------- end + leaderboard ---------- */
+function endGame() {
+  const secs = Math.round((Date.now() - G.t0) / 1000);
+  track('game_end', { duration_s: secs, score: G.total, correct: G.solvedCount });
+  $('endTotal').textContent = fmt(G.total);
+  $('endLine').textContent = `פתרת ${G.solvedCount} מתוך 5.`;
+  $('saveF').hidden = false; $('saveMsg').textContent = '';
+  try { $('nameIn').value = localStorage.getItem('derbyDayName') || ''; } catch (e) { /* ignore */ }
+  $('endOv').hidden = false;
+  showBoard();
+}
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function showBoard(me) {
+  const { rows } = await LB.top();
+  $('board2').innerHTML = rows.slice(0, 10).map((r, j) => `<li class="${me && r.name === me.name && r.score === me.score ? 'me' : ''}"><span>${j + 1}. ${esc(r.name)}</span><b>${fmt(r.score)}</b></li>`).join('') || '<li><span>עוד אין תוצאות. תהיה הראשון!</span></li>';
+}
+$('saveF').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = $('nameIn').value.trim().replace(/\s+/g, ' ');
+  if (!name) { $('nameIn').focus(); return; }
+  if (/מכבי|maccabi/i.test(name)) { $('saveMsg').textContent = 'לא ביציע שלנו. תבחר שם אחר.'; return; }
+  try { localStorage.setItem('derbyDayName', name); } catch (err) { /* ignore */ }
+  $('saveB').disabled = true; $('saveMsg').textContent = 'שולח…';
+  const entry = { name, score: G.total, solved: G.solvedCount, time: (Date.now() - G.t0) / 1000 };
+  const ok = await LB.save(entry, G.ticket);
+  G.saved = true;
+  if (ok) track('score_saved');
+  $('saveF').hidden = true; $('saveB').disabled = false;
+  $('saveMsg').textContent = ok ? 'נשמר בטבלה ✓' : 'נשמר אצלך בטלפון.';
+  showBoard(entry);
+});
+$('again').onclick = () => { track('play_again'); $('endOv').hidden = true; newGame(); };
+
+const LB = (() => {
+  const sb = window.YALLA_CONFIG && window.YALLA_CONFIG.supabaseUrl ? window.YALLA_CONFIG : null;
+  const limit = (p) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]);
+  const headers = () => Object.assign({ apikey: sb.supabaseKey, 'Content-Type': 'application/json' }, /^eyJ/.test(sb.supabaseKey) ? { Authorization: 'Bearer ' + sb.supabaseKey } : {});
+  const key = (n) => String(n).normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
+  const best = (rows) => { const seen = new Set(); return rows.slice().sort((a, b) => b.score - a.score).filter((r) => { const k = key(r.name); if (seen.has(k)) return false; seen.add(k); return true; }); };
+  const clean = (r) => ({ name: String(r.name || '').trim().slice(0, 16) || 'אוהד', score: Math.max(0, Math.round(+r.score || 0)) });
+  const localAll = () => { try { return JSON.parse(localStorage.getItem('wheelBoard') || '[]'); } catch (e) { return []; } };
+  const localSave = (e) => { try { const a = localAll(); a.push({ name: e.name, score: e.score }); localStorage.setItem('wheelBoard', JSON.stringify(best(a).slice(0, 30))); } catch (err) { /* blocked */ } };
+  function playerId() { try { let id = localStorage.getItem('wheelPlayer'); if (!id) { id = crypto.randomUUID(); localStorage.setItem('wheelPlayer', id); } return id; } catch (e) { return crypto.randomUUID(); } }
+  async function startGame() {
+    if (!sb) return null;
+    try { const r = await limit(fetch(sb.supabaseUrl + '/rest/v1/rpc/start_wheel_game', { method: 'POST', headers: headers(), body: JSON.stringify({ p_player: playerId() }) })); if (r.ok) return await r.json(); } catch (e) { /* offline */ }
+    return null;
+  }
+  async function save(e, ticket) {
+    localSave(e);
+    if (!sb || !ticket) return false;
+    try {
+      const r = await limit(fetch(sb.supabaseUrl + '/rest/v1/rpc/submit_wheel_score', { method: 'POST', headers: headers(),
+        body: JSON.stringify({ p_game: ticket, p_name: e.name, p_score: e.score, p_solved: e.solved, p_time: Math.round(e.time) }) }));
+      return r.ok;
+    } catch (err) { return false; }
+  }
+  async function top() {
+    if (sb) {
+      try {
+        const r = await limit(fetch(sb.supabaseUrl + '/rest/v1/wheel_scores?select=name,score&order=score.desc,created_at.asc&limit=300', { headers: headers() }));
+        if (r.ok) return { rows: best((await r.json()).map(clean)), shared: true };
+      } catch (e) { /* fall through */ }
+    }
+    return { rows: best(localAll().map(clean)), shared: false };
+  }
+  return { startGame, save, top };
+})();
+
+/* ---------- start / leave ---------- */
+$('go').onclick = () => { $('intro').hidden = true; newGame(); };
+$('quit').onclick = () => { location.href = new URL('../', location.href).href; };
+addEventListener('resize', () => { if (G && G.i >= 0 && G.i < G.stages.length) renderBoard(); });
+// a blank board behind the intro
+G = { stages: [{ cat: CATS[0], phrase: 'גלגל המזל' }], i: 0, total: 0, stageScore: 0, strikes: 0, used: new Set(), over: true };
+render(); G = null;
+window.__wheel = { CATS, get G() { return G; } };
+})();
+</script>
+</body>
+</html>

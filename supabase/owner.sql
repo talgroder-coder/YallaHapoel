@@ -17,7 +17,7 @@ begin
                     'owner_news_shown', 'owner_news_close') then
     raise exception 'name' using errcode = '22023';
   end if;
-  if p_game not in ('home', 'acharaich', 'derby', 'corner', 'owner') then raise exception 'game' using errcode = '22023'; end if;
+  if p_game not in ('home', 'acharaich', 'derby', 'corner', 'owner', 'wheel') then raise exception 'game' using errcode = '22023'; end if;
   if p_session is null then raise exception 'session' using errcode = '22023'; end if;
   if (select count(*) from site_events where session = p_session and created_at > now() - interval '10 minutes') >= 120 then
     return;                                         -- quietly drop a flood
@@ -138,7 +138,7 @@ begin
         'left_at',     (select coalesce(jsonb_object_agg(k, n), '{}'::jsonb) from (select coalesce(value, 0)::text k, count(*) n from ev x where x.game = s.game and x.name = 'game_abandon' group by 1) y),
         'results',     (select coalesce(jsonb_object_agg(k, n), '{}'::jsonb) from (select coalesce(label, '?') k, count(*) n from ev x where x.game = s.game and x.name = 'stage' group by 1) y)
       ) g
-      from (values ('acharaich'), ('derby'), ('corner'), ('owner')) s(game)
+      from (values ('acharaich'), ('derby'), ('corner'), ('owner'), ('wheel')) s(game)
     ) z),
     'car', jsonb_build_object(
       'hints',  (select count(*) from ev where name = 'car_hint'),
