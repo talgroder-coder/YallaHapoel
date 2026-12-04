@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
-<script src="../analytics.js?v=8"></script>
+<script src="../analytics.js?v=11"></script>
 <style>
 /* בעל הבית. You took the city's red water-polo club over from the fans' trust. Every
    decision looks like a choice, but only the mistake that really happened goes through: the good
@@ -835,11 +835,12 @@ function showNews() {
   if (Date.now() >= NEWS_UNTIL) return;
   try { if (localStorage.getItem(NEWS_KEY)) return; localStorage.setItem(NEWS_KEY, '1'); } catch (e) { /* private mode: still show */ }
   $('news').hidden = false; $('newsX').focus();
+  track('owner_news_shown');
 }
-const newsClose = () => { $('news').hidden = true; };
-$('newsX').addEventListener('click', newsClose);
-$('news').addEventListener('click', (e) => { e.stopPropagation(); if (e.target === $('news')) newsClose(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('news').hidden) newsClose(); });
+const newsClose = (how) => { if ($('news').hidden) return; $('news').hidden = true; track('owner_news_close', { how }); };
+$('newsX').addEventListener('click', () => newsClose('x'));
+$('news').addEventListener('click', (e) => { e.stopPropagation(); if (e.target === $('news')) newsClose('outside'); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('news').hidden) newsClose('esc'); });
 $('go').onclick = async () => {
   $('title').hidden = true;
   await film('contract', 'ברוך הבא ליום הראשון שלך כבעל הבית', 3000);

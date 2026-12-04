@@ -13,7 +13,8 @@ as $$
 begin
   if p_name not in ('visit', 'game_start', 'game_end', 'play_again', 'stage', 'game_abandon', 'score_saved',
                     'board_open', 'howto_open', 'car_hint', 'car_caught', 'support_click', 'share_click',
-                    'corner_car_hint', 'corner_car_caught', 'owner_logo', 'owner_fake', 'owner_suggest') then
+                    'corner_car_hint', 'corner_car_caught', 'owner_logo', 'owner_fake', 'owner_suggest',
+                    'owner_news_shown', 'owner_news_close') then
     raise exception 'name' using errcode = '22023';
   end if;
   if p_game not in ('home', 'acharaich', 'derby', 'corner', 'owner') then raise exception 'game' using errcode = '22023'; end if;
@@ -155,6 +156,9 @@ begin
       'fake_players', (select count(distinct player) from ev where name = 'owner_fake'),
       'fake_at',  (select coalesce(jsonb_object_agg(k, n), '{}'::jsonb) from (select coalesce(value, 0)::text k, count(*) n from ev where name = 'owner_fake' group by 1) y),
       'suggest',  (select count(*) from ev where name = 'owner_suggest'),
+      -- the one-time "שמענו אתכם" popup: shown, and closed (label x / outside / esc)
+      'news_shown', (select count(*) from ev where name = 'owner_news_shown'),
+      'news_close', (select coalesce(jsonb_object_agg(k, n), '{}'::jsonb) from (select coalesce(label, '?') k, count(*) n from ev where name = 'owner_news_close' group by 1) y),
       'rating',   public.owner_rating_summary(),
       'rated_in_period', (select count(*) from public.owner_ratings where created_at >= since)
     ),

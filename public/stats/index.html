@@ -212,6 +212,8 @@ td small{color:var(--mute);font-weight:500}
       ['Opened from the club logo', n(OW.logo)],
       ['Fake errors (good option tapped)', n(OW.fake), n(OW.fake_players) + ' players tried at least once'],
       ['Suggestions sent', n(OW.suggest)],
+      ['"שמענו אתכם" popup: shown', n(OW.news_shown)],
+      ['"שמענו אתכם" popup: closed with the X', n((OW.news_close || {}).x), OW.news_shown ? pct((OW.news_close || {}).x, OW.news_shown) + ' of those who saw it · ' + n((OW.news_close || {}).outside) + ' tapped outside' : ''],
       ['Rating (all time)', OW.rating && OW.rating.count ? OW.rating.avg + ' / 5' : '—', OW.rating ? n(OW.rating.count) + ' ratings, ' + n(OW.rated_in_period) + ' in this period' : '']
     ]);
     var ORES = {tried: 'tried the good option first', straight: 'went straight to the bad one'};
