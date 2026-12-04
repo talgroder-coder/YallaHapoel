@@ -72,10 +72,6 @@ h1, h2, h3 { font-family: var(--cond); margin: 0; }
 /* share: the phone's own share menu (copies the link where there is none) */
 .share-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); color: var(--white); border: 1.5px solid rgba(255, 255, 255, 0.5); font-family: var(--cond); font-weight: 700; font-size: 18px; }
 .share-btn:hover { background: rgba(255, 255, 255, 0.2); }
-.pill-row { display: flex; flex-wrap: wrap; gap: 8px; align-self: flex-start; }
-.duel-btn { text-decoration: none; background: var(--red, #E2001A); border-color: var(--red, #E2001A); }
-.duel-btn:hover { background: #b80015; }
-.duel-end { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 .share-btn.done { background: #1f7a3a; border-color: #1f7a3a; }
 #share-btn { background: #1FAF54; border-color: #1FAF54; }
 #share-btn:hover { background: #18934A; }
