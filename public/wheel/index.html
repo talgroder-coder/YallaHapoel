@@ -35,7 +35,7 @@ button:disabled{cursor:default}
 .hud{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-left:44px}
 .pill{background:rgba(255,255,255,.12);border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #strikes{display:flex;gap:4px}
-#strikes i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.4)}
+#strikes i{width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.4)}
 #strikes i.on{background:var(--red2);border-color:var(--red2)}
 .cat{color:#ff8a94;font-weight:800;font-size:15px;text-align:center}
 #hint{background:#fff;color:#111;border-radius:12px;padding:6px 12px;font-weight:800;font-size:14px;text-align:center;animation:cin .35s}
@@ -79,6 +79,12 @@ button:disabled{cursor:default}
 .acts button{flex:1;border:0;border-radius:999px;padding:11px 6px;font-weight:800;font-size:15px;min-height:46px;background:rgba(255,255,255,.12)}
 .acts button.p{background:#fff;color:#111}
 .acts button:disabled{opacity:.35}
+.life button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);font-size:13.5px;min-height:46px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15}
+.life button small{font-size:11px;font-weight:700;color:var(--mute)}
+.life button.used{text-decoration:line-through}
+#dbl{border-color:var(--red2);color:#fff}
+#dbl[hidden]{display:none}
+#dbl.on{background:var(--red)}
 /* overlays */
 .ov{position:fixed;inset:0;z-index:15;background:rgba(5,3,6,.78);display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow:auto}
 .ov>.card{margin:auto}
@@ -119,7 +125,7 @@ button:disabled{cursor:default}
 <button type="button" id="quit" aria-label="יציאה למסך הראשי"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
 
 <main id="app" aria-live="polite">
-  <div class="hud"><span class="pill" id="stageP">שלב 1 מתוך 5</span><span id="strikes" aria-label="טעויות"><i></i><i></i><i></i></span><span class="pill" id="scoreP">0 נק׳</span></div>
+  <div class="hud"><span class="pill" id="stageP">שלב 1 מתוך 5</span><span id="strikes" aria-label="טעויות"><i></i><i></i><i></i><i></i><i></i></span><span class="pill" id="scoreP">0 נק׳</span></div>
   <div class="cat" id="cat"></div>
   <div id="hint" hidden></div>
   <div id="board" aria-label="הלוח"></div>
@@ -128,6 +134,11 @@ button:disabled{cursor:default}
   <button type="button" class="spin" id="spin">לסובב</button>
   <div id="kbd" role="group" aria-label="אותיות"></div>
   <div class="acts"><button type="button" id="buy">לקנות אות (250)</button><button type="button" class="p" id="solve">לפתור</button></div>
+  <div class="acts life" role="group" aria-label="עזרות">
+    <button type="button" id="bone">🦴 זרוק עצם<small dir="ltr">−500</small></button>
+    <button type="button" id="swap">🔄 להחליף<small dir="ltr">−300</small></button>
+    <button type="button" id="dbl">🎲 כפול או כלום<small>לפני סיבוב</small></button>
+  </div>
 </main>
 
 <!-- intro -->
@@ -140,7 +151,9 @@ button:disabled{cursor:default}
     <li>את <b>א, ה, ו, י</b> קונים ב־250 נקודות.</li>
     <li><b>הולכים לפירוק</b> מאפס את נקודות השלב. <b>איזה נאחס</b> ואות שלא בלוח הן טעות.</li>
     <li>יודעים את התשובה? לוחצים <b>לפתור</b> ומקלידים את האותיות החסרות. תשובה לא נכונה היא טעות.</li>
-    <li>3 טעויות והשלב נגמר בלי נקודות. מי שפותר מוקדם מקבל בונוס על כל אות שעוד מוסתרת.</li>
+    <li>5 טעויות והשלב נגמר בלי נקודות. אחרי 2 טעויות מקבלים רמז. מי שפותר מוקדם מקבל בונוס על כל אות שעוד מוסתרת.</li>
+    <li>פעם אחת במשחק: <b>זרוק עצם</b> (2–3 אותיות חינם, 500 נקודות) ו<b>להחליף</b> צירוף (300 נקודות). הנקודות יורדות מהניקוד הכולל.</li>
+    <li>מהשלב השני, לפני שמסובבים: <b>כפול או כלום</b>. מנחשים ישר. פגעת? הניקוד מוכפל. טעית? יורד חצי.</li>
   </ul>
   <button type="button" class="big" id="go">יאללה, מסובבים</button>
 </div></div>
@@ -201,7 +214,7 @@ const VOWELS = new Set(['א', 'ה', 'ו', 'י']);
 const FIN = { 'ם': 'מ', 'ן': 'נ', 'ץ': 'צ', 'ף': 'פ', 'ך': 'כ' };
 const base = (c) => FIN[c] || c;
 const isLetter = (c) => LETTERS.includes(base(c));
-const VOWEL_COST = 250, SOLVE_BONUS = 100, STRIKES = 3;
+const VOWEL_COST = 250, SOLVE_BONUS = 100, STRIKES = 5, HINT_AT = 2, BONE_COST = 500, SWAP_COST = 300;
 
 /* ---------- the wheel: 12 slices, no yellow ---------- */
 const SL = [
@@ -239,7 +252,7 @@ function newGame() {
     used.add(pick);
     return { cat: c, phrase: pick };
   });
-  G = { stages, i: -1, total: 0, t0: Date.now(), solvedCount: 0, saved: false, ticket: null };
+  G = { stages, i: -1, total: 0, t0: Date.now(), solvedCount: 0, saved: false, ticket: null, boneUsed: false, swapUsed: false, usedPhrases: used };
   track('game_start');
   nextStage();
 }
@@ -247,7 +260,7 @@ function newGame() {
 function nextStage() {
   G.i += 1;
   if (G.i >= G.stages.length) return endGame();
-  Object.assign(G, { stageScore: 0, strikes: 0, used: new Set(), spinVal: null, spinning: false, over: false, solving: false, typed: [], blanks: [], hinted: false });
+  Object.assign(G, { stageScore: 0, strikes: 0, used: new Set(), spinVal: null, spinning: false, over: false, solving: false, typed: [], blanks: [], hinted: false, spun: false, dbl: false, dblTried: false });
   $('hint').hidden = true;
   const st = G.stages[G.i];
   $('scNum').textContent = `שלב ${G.i + 1} מתוך ${G.stages.length}`;
@@ -313,6 +326,13 @@ function renderKeys() {
   $('buy').hidden = false;
   if (G.solving) { $('buy').disabled = false; $('buy').textContent = G.typed.length ? 'מחיקה' : 'ביטול'; }
   $('spin').hidden = !!G.solving;
+  const calm = !G.over && !G.spinning && G.spinVal == null && !G.buying && !G.solving;
+  $('bone').disabled = G.boneUsed || !calm || hiddenCount() < 3; $('bone').classList.toggle('used', G.boneUsed);
+  $('swap').disabled = G.swapUsed || !calm; $('swap').classList.toggle('used', G.swapUsed);
+  // double or nothing: from stage 2, only before the first spin of the stage
+  $('dbl').hidden = G.i < 1 || G.spun || G.used.size > 0 || G.dblTried || G.over || (G.total <= 0 && !G.dbl);
+  $('dbl').disabled = !calm; $('dbl').classList.toggle('on', !!G.dbl);
+  if (G.solving && G.dbl) { $('buy').disabled = !G.typed.length; $('buy').textContent = 'מחיקה'; }
 }
 const consonantsLeft = () => LETTERS.some((l) => !VOWELS.has(l) && !G.used.has(l));
 const vowelsLeft = () => [...VOWELS].some((l) => !G.used.has(l));
@@ -321,7 +341,7 @@ function say(t, cls) { $('msg').textContent = t; $('msg').className = cls || '';
 /* ---------- spin ---------- */
 $('spin').onclick = () => {
   if (G.spinning || G.over) return;
-  G.spinning = true; render(); say('...');
+  G.spinning = true; G.spun = true; render(); say('...');
   const i = Math.floor(Math.random() * N);
   rot += 360 * 4 + ((360 - i * A) - (rot % 360) + 360) % 360 + (Math.random() - .5) * (A * .6);
   $('wheel').style.transform = `rotate(${rot}deg)`;
@@ -337,7 +357,7 @@ function landed(s) {
   G.spinVal = s.v; render(); say(`${fmt(s.v)} לכל הופעה. בחרו אות`);
 }
 function maybeHint() {
-  if (G.hinted || G.strikes !== STRIKES - 1 || G.over) return;
+  if (G.hinted || G.strikes !== HINT_AT || G.over) return;
   G.hinted = true;
   const p = G.stages[G.i].phrase, h = HINTS[p];
   if (h) { $('hint').textContent = 'רמז: ' + h; }
@@ -383,9 +403,42 @@ $('buy').onclick = () => {
   if ($('buy').disabled) return;
   if (G.solving) {
     if (G.typed.length) { G.typed.pop(); render(); return; }
+    if (G.dbl) return; // double or nothing: no way back
     G.solving = false; render(); say('סובבו את הגלגל'); return;
   }
   G.buying = true; render(); say('בחרו אחת מ־א, ה, ו, י');
+};
+
+/* ---------- help buttons ---------- */
+// throw a bone: 2-3 free letters (3 for long phrases), for 500 points; once a game
+$('bone').onclick = () => {
+  if ($('bone').disabled) return;
+  const p = G.stages[G.i].phrase;
+  const hid = shuffle([...new Set([...p].filter((c) => isLetter(c) && !G.used.has(base(c))).map(base))]);
+  const n = [...p].filter(isLetter).length >= 9 ? 3 : 2;
+  const give = hid.slice(0, Math.min(n, hid.length - 1));
+  give.forEach((l) => G.used.add(l));
+  G.boneUsed = true; G.total -= BONE_COST;
+  render(); say(`זרקנו לכם עצם: ${give.join(', ')} (−${fmt(BONE_COST)})`, 'good');
+  track('bone', { stage: G.i + 1 });
+};
+// swap the phrase for another one from the same category, for 300 points; once a game
+$('swap').onclick = () => {
+  if ($('swap').disabled) return;
+  const st = G.stages[G.i];
+  const next = shuffle(st.cat.list).find((x) => x !== st.phrase && !G.usedPhrases.has(x));
+  if (!next) return;
+  G.usedPhrases.add(next); st.phrase = next;
+  G.swapUsed = true; G.used = new Set(); G.total -= SWAP_COST; G.hinted = false; $('hint').hidden = true;
+  render(); say(`צירוף חדש מאותה קטגוריה (−${fmt(SWAP_COST)})`, 'good');
+  track('swap', { stage: G.i + 1 });
+};
+// double or nothing: guess straight away. Right: everything so far x2. Wrong: half of it is gone
+$('dbl').onclick = () => {
+  if ($('dbl').disabled || $('dbl').hidden) return;
+  G.dbl = true; G.dblTried = true; G.blanks = blanksNow(); G.solving = true; G.typed = [];
+  render(); say(`כפול או כלום על ${fmt(G.total)}! הקלידו את כל התשובה`);
+  track('double', { stage: G.i + 1 });
 };
 
 /* ---------- solve: type the missing letters straight into the board ---------- */
@@ -405,6 +458,13 @@ $('solve').onclick = () => {
   // check
   const letters = p.filter(isLetter);
   const ok = G.blanks.every((at, k) => base(letters[at]) === G.typed[k]);
+  if (G.dbl) {
+    G.dbl = false; G.solving = false; G.typed = [];
+    if (ok) { G.doubled = G.total; G.total *= 2; stageOver(true, false); return; }
+    const lost = Math.ceil(G.total / 2); G.total -= lost; G.shake = true; render(); G.shake = false;
+    say(`לא נכון. ירדו ${fmt(lost)} נקודות. ממשיכים לשחק רגיל`, 'bad');
+    return;
+  }
   if (ok) { G.solving = false; stageOver(true, true); return; }
   G.strikes += 1; G.typed = []; G.shake = true;
   if (G.strikes < STRIKES) { maybeHint(); G.blanks = blanksNow(); }
@@ -418,15 +478,18 @@ function stageOver(won, bySolve) {
   if (G.over) return;
   G.over = true;
   const bonus = won && bySolve ? hiddenCount() * SOLVE_BONUS : 0;
-  const gain = won ? G.stageScore + bonus : 0;
-  G.total += gain; if (won) G.solvedCount += 1;
+  const doubled = G.doubled != null; const before = G.doubled; G.doubled = null;
+  const gain = won ? (doubled ? before : Math.max(0, G.stageScore + bonus)) : 0;
+  if (!doubled) G.total += gain;
+  if (won) G.solvedCount += 1;
   [...G.stages[G.i].phrase].forEach((c) => { if (isLetter(c)) G.used.add(base(c)); });
   G.stageScore = 0; render();
   track('stage', { stage: G.i + 1, result: won ? 'solved' : 'lost' });
   $('resKick').textContent = won ? 'פתרת!' : 'נגמרו הניסיונות';
   $('resAns').textContent = G.stages[G.i].phrase;
   $('resGain').textContent = won ? `+${fmt(gain)}` : '0';
-  $('resLine').textContent = won ? (bonus ? `כולל בונוס ${fmt(bonus)} על אותיות שעוד היו מוסתרות.` : 'כל הכבוד.') : 'השלב הזה לא נותן נקודות.';
+  $('resLine').textContent = doubled ? `כפול! הניקוד הוכפל ל־${fmt(G.total)}.` : won ? (bonus ? `כולל בונוס ${fmt(bonus)} על אותיות שעוד היו מוסתרות.` : 'כל הכבוד.') : 'השלב הזה לא נותן נקודות.';
+  $('resKick').textContent = doubled ? 'כפול או כלום: פגעת!' : $('resKick').textContent;
   $('resGo').textContent = G.i + 1 >= G.stages.length ? 'לתוצאה' : 'לשלב הבא';
   setTimeout(() => { $('resOv').hidden = false; $('resGo').focus(); }, won ? 300 : 0);
 }
