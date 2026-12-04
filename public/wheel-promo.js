@@ -5,7 +5,7 @@
     'background:linear-gradient(120deg,#3a0d16,#14070b 70%);border:1.5px solid rgba(226,0,26,.75);border-radius:16px;padding:10px 12px;text-align:right;' +
     'box-shadow:0 8px 22px rgba(0,0,0,.35);font-family:Heebo,system-ui,sans-serif;direction:rtl;-webkit-tap-highlight-color:transparent}' +
     '.wpromo:hover{border-color:#ff3b48}.wpromo:active{transform:scale(.98)}' +
-    '.wpromo .wpw{flex:none;width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 3px #fff;animation:wpspin 9s linear infinite}' +
+    '.wpromo .wpw{flex:none;width:52px;height:52px;display:block;background:none;overflow:visible;animation:wpspin 9s linear infinite}' +
     '.wpromo .wpt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}' +
     'a.wpromo.wpromo small{font-size:12px;font-weight:800;color:#ff8a94}a.wpromo.wpromo b{font-size:18px;font-weight:900;color:#fff;white-space:nowrap}' +
     'a.wpromo.wpromo em{font-style:normal;font-size:13px;color:#e3cfd3;margin-top:2px}' +
@@ -15,9 +15,9 @@
   var wheel = '<svg class="wpw" viewBox="-50 -50 100 100" aria-hidden="true">';
   cols.forEach(function (c, i) {
     var a0 = (i * 30 - 90) * Math.PI / 180, a1 = ((i + 1) * 30 - 90) * Math.PI / 180;
-    wheel += '<path d="M0 0L' + (49 * Math.cos(a0)).toFixed(1) + ' ' + (49 * Math.sin(a0)).toFixed(1) + 'A49 49 0 0 1 ' + (49 * Math.cos(a1)).toFixed(1) + ' ' + (49 * Math.sin(a1)).toFixed(1) + 'Z" fill="' + c + '" stroke="#ccc" stroke-width=".6"/>';
+    wheel += '<path d="M0 0L' + (49 * Math.cos(a0)).toFixed(1) + ' ' + (49 * Math.sin(a0)).toFixed(1) + 'A49 49 0 0 1 ' + (49 * Math.cos(a1)).toFixed(1) + ' ' + (49 * Math.sin(a1)).toFixed(1) + 'Z" fill="' + c + '" stroke="#3a0d16" stroke-width=".8"/>';
   });
-  wheel += '<circle r="13" fill="#fff"/><circle r="6" fill="#E2001A"/></svg>';
+  wheel += '<circle r="48" fill="none" stroke="#E2001A" stroke-width="2.5"/><circle r="12" fill="#fff" stroke="#E2001A" stroke-width="2"/><circle r="5" fill="#E2001A"/></svg>';
   function fill() {
     var list = document.querySelectorAll('a.wpromo:not([data-done])');
     if (list.length && !document.getElementById('wpromo-css')) { var st = document.createElement('style'); st.id = 'wpromo-css'; st.textContent = css; document.head.appendChild(st); }
