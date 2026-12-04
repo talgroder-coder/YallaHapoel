@@ -38,6 +38,8 @@ button:disabled{cursor:default}
 #strikes i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.4)}
 #strikes i.on{background:var(--red2);border-color:var(--red2)}
 .cat{color:#ff8a94;font-weight:800;font-size:15px;text-align:center}
+#hint{background:#fff;color:#111;border-radius:12px;padding:6px 12px;font-weight:800;font-size:14px;text-align:center;animation:cin .35s}
+#hint[hidden]{display:none}
 /* board */
 #board{display:flex;flex-direction:column;gap:6px;align-items:center;min-height:84px;justify-content:center;width:100%}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:nowrap}
@@ -116,6 +118,7 @@ button:disabled{cursor:default}
 <main id="app" aria-live="polite">
   <div class="hud"><span class="pill" id="stageP">שלב 1 מתוך 5</span><span id="strikes" aria-label="טעויות"><i></i><i></i><i></i></span><span class="pill" id="scoreP">0 נק׳</span></div>
   <div class="cat" id="cat"></div>
+  <div id="hint" hidden></div>
   <div id="board" aria-label="הלוח"></div>
   <div class="wheelbox"><div class="ptr" aria-hidden="true"></div><div id="wheel" role="img" aria-label="הגלגל"></div><div class="hub"><img src="../hapoel.png" alt=""></div></div>
   <div id="msg"></div>
@@ -182,12 +185,14 @@ const fmt = (n) => Math.round(n).toLocaleString('he-IL');
 
 /* ---------- the phrases (checked against ויקיפועל / Wikipedia / the main game's data) ---------- */
 const CATS = [
-  { name: 'שחקני עבר', hint: 'שחקן שלבש את האדום.', list: ['גדעון טיש','גילי לנדאו','אריה בז׳רנו','שייע פייגנבוים','אמציה לבקוביץ','ריפעת טורק','שלום תקווה','יוסי אבוקסיס','אסי דומב','סלים טועמה','גל שיש','ביברס נאתכו','אליניב ברדה','וואליד באדיר','עומר דמארי','כפיר אודי','פיני בלילי','מילאן אוסטרץ','ג׳ון פיינטסיל','טל חן','מהראן לאלה','איתי שכטר','טוטו תמוז','אלרואי כהן','דאגלס דה סילבה'] },
+  { name: 'שחקני עבר', hint: 'שחקן שלבש את האדום.', list: ['גדעון טיש','גילי לנדאו','אריה בז׳רנו','שייע פייגנבוים','אמציה לבקוביץ','ריפעת טורק','יוסי אבוקסיס','אסי דומב','סלים טועמה','גל שיש','אליניב ברדה','וואליד באדיר','עומר דמארי','כפיר אודי','פיני בלילי','מילאן אוסטרץ','ג׳ון פיינטסיל','טל חן','מהראן לאלה','איתי שכטר','טוטו תמוז','אלרואי כהן','דאגלס דה סילבה'] },
   { name: 'יריבות מאירופה', hint: 'קבוצה שהפועל פגשה באירופה.', list: ['צ׳לסי','מילאן','פארמה','לידס יונייטד','פנאתינייקוס','פריז סן ז׳רמן','ריינג׳רס','סלטיק','המבורג','בנפיקה','שאלקה','ליון','אטאלנטה','אנדרלכט','לגיה ורשה','ויקטוריה פלזן','רד בול זלצבורג','חטאפה','סנט אטיין','לודוגורץ'] },
   { name: 'אוהדים מפורסמים', hint: 'מפורסם שאוהד את הפועל.', list: ['אריק איינשטיין','בעז בנאי','גל סוקולובסקי','בן כספית','עלי מוהר','אייל קיציס','יצחק קלפטר','דב נבון','גבי ברלין','יעקב כהן','אקי אבני','עידו רוזנבלום','דן שפירא','אורי בנאי','יהלי סובול'] },
   { name: 'מאמנים', hint: 'מאמן שעמד על הקווים של הפועל.', list: ['קובי רפואה','גיא לוזון','אלי כהן','אלי גוטמן','דרור קשטן','יוסי אבוקסיס','ניר קלינגר','ניסים אביטן','בני קונפורטי','מרדכי שפיגלר'] },
   { name: 'שירי לאה קטמין', hint: 'שם של שיר של לאה קטמין.', list: ['מהיום שבו נולדתי','הפועל אחריך','יאללה הפועל שלי','נרקוטיקה','מחכים כל השבוע','אני אמות אם צריך','מיום הולדתי','אני אתן הכל בשבילך','הפועל זה החיים','דוקטור','בכל העולם','יוצא היום לקרב','לא בית״ר ולא *כבי','הפועל תראי מה קרה לי','צמרמורת','כולם בטירוף','תראו הפועל','עולה איתך לטדי','כמוך אין אף אחת','לא תשברו אותנו','בכל שבוע קרנבל','מי המציא את המילה','יאללה יאללה כפיים','קוקאין ואלכוהול','אותך אני אוהב','לא משנה מתי','תקשיבו לנו','הפועל אני תמיד מאחורייך','תלמדו אותנו','אמרו לו','אמרו עליי הכל','רק בזכותך','חוץ ממך אין עוד אחרת','מזמן','שער חמש להתעורר','לכל מקום שתלכי','עם השיניים על הגדרות','כשהפועל שוב עולה אל המגרש','מה את עושה לי','אולי נלך לים','אותך אוהב בטוב וברע','אותנו מרגשת','צבא של אדומים','בלה צ׳או'] },
 ];
+// after 2 mistakes in a stage: a hint with the year (players, opponents, songs); for fans and coaches a free letter
+const HINTS = {"גדעון טיש": "שיחק בהפועל מ־1955/56 עד 1968/69.", "גילי לנדאו": "שיחק בהפועל מ־1974/75 עד 1989/90.", "אריה בז׳רנו": "שיחק בהפועל מ־1968/69 עד 1984/85.", "שייע פייגנבוים": "שיחק בהפועל מ־1964/65 עד 1978/79.", "אמציה לבקוביץ": "היה בסגל האליפות של 1965/66.", "ריפעת טורק": "היה בסגל האליפות של 1980/81.", "יוסי אבוקסיס": "שיחק בהפועל מ־1987/88 עד 2006/07.", "אסי דומב": "היה בסגל של 2001/02.", "סלים טועמה": "כבש בדרבי של אפריל 2000, בעונת הדאבל.", "גל שיש": "שיחק בהפועל עד 2016/17.", "אליניב ברדה": "היה בסגל של 2005/06 ושל 2006/07.", "וואליד באדיר": "כבש מול ראפיד בוקרשט ב־2006.", "עומר דמארי": "הגיע להפועל בעונת 2011/12.", "כפיר אודי": "כבש מול בית״ר במרץ 2000.", "פיני בלילי": "כבש מול בית״ר באוקטובר 2002.", "מילאן אוסטרץ": "כבש מול לוקומוטיב מוסקבה ב־2001.", "ג׳ון פיינטסיל": "היה בסגל של 2005/06.", "טל חן": "היה בסגל של 2006/07.", "מהראן לאלה": "כבש מול סלטיק ב־2009.", "איתי שכטר": "היה בסגל האליפות של 2009/10.", "טוטו תמוז": "היה בסגל של 2010/11, עונת ליגת האלופות.", "אלרואי כהן": "כבש מול אקרנאס ב־2011.", "דאגלס דה סילבה": "היה בסגל של 2010/11.", "צ׳לסי": "שיחקנו נגדה בעונת 2001/02.", "פארמה": "שיחקנו נגדה בעונת 2001/02.", "מילאן": "שיחקנו נגדה בעונת 2001/02.", "לידס יונייטד": "שיחקנו נגדה בעונת 2002/03.", "פנאתינייקוס": "שיחקנו נגדה בעונת 2006/07.", "פריז סן ז׳רמן": "שיחקנו נגדה בעונת 2006/07.", "ריינג׳רס": "שיחקנו נגדה בעונת 2006/07.", "אנדרלכט": "שיחקנו נגדה בעונת 2007/08.", "חטאפה": "שיחקנו נגדה בעונת 2007/08.", "סנט אטיין": "שיחקנו נגדה בעונת 2008/09.", "המבורג": "שיחקנו נגדה בעונת 2009/10.", "סלטיק": "שיחקנו נגדה בעונת 2009/10.", "רד בול זלצבורג": "שיחקנו נגדה בעונת 2010/11.", "ליון": "שיחקנו נגדה בעונת 2010/11.", "בנפיקה": "שיחקנו נגדה בעונת 2010/11.", "שאלקה": "שיחקנו נגדה בעונת 2010/11.", "לגיה ורשה": "שיחקנו נגדה בעונת 2011/12.", "ויקטוריה פלזן": "שיחקנו נגדה בעונת 2012/13.", "לודוגורץ": "שיחקנו נגדה בעונת 2026/27.", "אטאלנטה": "שיחקנו נגדה בעונת 2026/27.", "מהיום שבו נולדתי": "מהאלבום הראשון של הלהקה, 2013.", "הפועל אחריך": "מהאלבום הראשון של הלהקה, 2013.", "יאללה הפועל שלי": "מהאלבום הראשון של הלהקה, 2013.", "נרקוטיקה": "מהאלבום הראשון של הלהקה, 2013.", "מחכים כל השבוע": "מהאלבום הראשון של הלהקה, 2013.", "אני אמות אם צריך": "מהאלבום הראשון של הלהקה, 2013.", "מיום הולדתי": "מהאלבום הראשון של הלהקה, 2013.", "אני אתן הכל בשבילך": "מהאלבום הראשון של הלהקה, 2013.", "הפועל זה החיים": "מהאלבום הראשון של הלהקה, 2013.", "דוקטור": "מהאלבום הראשון של הלהקה, 2013.", "בכל העולם": "מהאלבום הראשון של הלהקה, 2013.", "יוצא היום לקרב": "מהאלבום הראשון של הלהקה, 2013.", "לא בית״ר ולא *כבי": "מהאלבום הראשון של הלהקה, 2013.", "הפועל תראי מה קרה לי": "מהאלבום הראשון של הלהקה, 2013.", "צמרמורת": "מהאלבום הראשון של הלהקה, 2013.", "כולם בטירוף": "מהאלבום השני של הלהקה, 2014.", "תראו הפועל": "מהאלבום השני של הלהקה, 2014.", "עולה איתך לטדי": "מהאלבום השני של הלהקה, 2014.", "כמוך אין אף אחת": "מהאלבום השני של הלהקה, 2014.", "לא תשברו אותנו": "מהאלבום השני של הלהקה, 2014.", "בכל שבוע קרנבל": "מהאלבום השני של הלהקה, 2014.", "מי המציא את המילה": "מהאלבום השני של הלהקה, 2014.", "יאללה יאללה כפיים": "מהאלבום השני של הלהקה, 2014.", "קוקאין ואלכוהול": "מהאלבום השני של הלהקה, 2014.", "אותך אני אוהב": "מהאלבום השני של הלהקה, 2014.", "לא משנה מתי": "מהאלבום השני של הלהקה, 2014.", "תקשיבו לנו": "מהאלבום השני של הלהקה, 2014.", "הפועל אני תמיד מאחורייך": "מהאלבום השני של הלהקה, 2014.", "תלמדו אותנו": "מהאלבום השני של הלהקה, 2014.", "אמרו לו": "מהאלבום השני של הלהקה, 2014.", "אמרו עליי הכל": "מהאלבום השלישי של הלהקה, 2018.", "רק בזכותך": "מהאלבום השלישי של הלהקה, 2018.", "חוץ ממך אין עוד אחרת": "מהאלבום השלישי של הלהקה, 2018.", "מזמן": "מהאלבום השלישי של הלהקה, 2018.", "שער חמש להתעורר": "מהאלבום השלישי של הלהקה, 2018.", "לכל מקום שתלכי": "מהאלבום השלישי של הלהקה, 2018.", "עם השיניים על הגדרות": "מהאלבום השלישי של הלהקה, 2018.", "כשהפועל שוב עולה אל המגרש": "מהאלבום השלישי של הלהקה, 2018.", "מה את עושה לי": "מהאלבום השלישי של הלהקה, 2018.", "אולי נלך לים": "מהאלבום השלישי של הלהקה, 2018.", "אותך אוהב בטוב וברע": "מהאלבום השלישי של הלהקה, 2018.", "אותנו מרגשת": "מהאלבום השלישי של הלהקה, 2018.", "צבא של אדומים": "מהאלבום השלישי של הלהקה, 2018.", "בלה צ׳או": "מהאלבום השלישי של הלהקה, 2018."};
 const LETTERS = 'אבגדהוזחטיכלמנסעפצקרשת'.split('');
 const VOWELS = new Set(['א', 'ה', 'ו', 'י']);
 const FIN = { 'ם': 'מ', 'ן': 'נ', 'ץ': 'צ', 'ף': 'פ', 'ך': 'כ' };
@@ -239,7 +244,8 @@ function newGame() {
 function nextStage() {
   G.i += 1;
   if (G.i >= G.stages.length) return endGame();
-  Object.assign(G, { stageScore: 0, strikes: 0, used: new Set(), spinVal: null, spinning: false, over: false, solving: false, typed: [], blanks: [] });
+  Object.assign(G, { stageScore: 0, strikes: 0, used: new Set(), spinVal: null, spinning: false, over: false, solving: false, typed: [], blanks: [], hinted: false });
+  $('hint').hidden = true;
   const st = G.stages[G.i];
   $('scNum').textContent = `שלב ${G.i + 1} מתוך ${G.stages.length}`;
   $('scCat').textContent = st.cat.name;
@@ -257,21 +263,23 @@ function renderBoard(flipLetter) {
   const p = G.stages[G.i].phrase, ws = p.split(' ');
   // rows of at most 11 tiles
   const rows = []; let cur = [], len = 0;
-  ws.forEach((w) => { const l = [...w].length; if (cur.length && len + l + 1 > 11) { rows.push(cur); cur = []; len = 0; } cur.push(w); len += l + (cur.length > 1 ? 1 : 0); });
+  ws.forEach((w) => { const l = [...w].filter((c) => c !== '׳' && c !== '״').length; if (cur.length && len + l + 1 > 11) { rows.push(cur); cur = []; len = 0; } cur.push(w); len += l + (cur.length > 1 ? 1 : 0); });
   if (cur.length) rows.push(cur);
-  const longest = Math.max(...rows.map((r) => r.reduce((a, w) => a + [...w].length, 0) + (r.length - 1) * 2));
+  const longest = Math.max(...rows.map((r) => r.reduce((a, w) => a + [...w].filter((c) => c !== '׳' && c !== '״').length, 0) + (r.length - 1) * 2));
   const avail = Math.min(436, window.innerWidth - 24);
   const tw = Math.max(20, Math.min(32, Math.floor(avail / longest) - 3));
   $('board').style.setProperty('--tw', tw + 'px');
   let idx = 0;
-  $('board').innerHTML = rows.map((r) => '<div class="row">' + r.map((w) => '<div class="word">' + [...w].map((c) => {
+  // a ׳ or ״ belongs to the letter before it (ז׳, ג׳, ת״): no tile of its own, it shows with that letter
+  const tiles = (w) => { const out = []; [...w].forEach((c) => { if ((c === '׳' || c === '״') && out.length && isLetter(out[out.length - 1].c)) out[out.length - 1].mark = c; else out.push({ c, mark: '' }); }); return out; };
+  $('board').innerHTML = rows.map((r) => '<div class="row">' + r.map((w) => '<div class="word">' + tiles(w).map(({ c, mark }) => {
     if (!isLetter(c)) return `<div class="t sym">${c}</div>`;
     const on = shown(c), at = idx++;
     if (!on && G.solving) {
       const k = G.blanks.indexOf(at), typed = G.typed[k];
-      return `<div class="t${typed ? ' typed' : ''}${k === G.typed.length ? ' cur' : ''}${G.shake ? ' bad' : ''}">${typed ? shapeAt(typed, c) : ''}</div>`;
+      return `<div class="t${typed ? ' typed' : ''}${k === G.typed.length ? ' cur' : ''}${G.shake ? ' bad' : ''}">${typed ? shapeAt(typed, c) + mark : ''}</div>`;
     }
-    return `<div class="t${on ? ' on' : ''}${on && flipLetter && base(c) === flipLetter ? ' flip' : ''}">${on ? c : ''}</div>`;
+    return `<div class="t${on ? ' on' : ''}${on && flipLetter && base(c) === flipLetter ? ' flip' : ''}">${on ? c + mark : ''}</div>`;
   }).join('') + '</div>').join('') + '</div>').join('');
   $('board').setAttribute('aria-label', 'הלוח: ' + [...p].map((c) => (c === ' ' ? ' ' : shown(c) ? c : '_')).join(''));
 }
@@ -325,10 +333,24 @@ function landed(s) {
   if (s.v === 'own') { strike('איזה נאחס! זו טעות'); return; }
   G.spinVal = s.v; render(); say(`${fmt(s.v)} לכל הופעה. בחרו אות`);
 }
+function maybeHint() {
+  if (G.hinted || G.strikes !== STRIKES - 1 || G.over) return;
+  G.hinted = true;
+  const p = G.stages[G.i].phrase, h = HINTS[p];
+  if (h) { $('hint').textContent = 'רמז: ' + h; }
+  else {
+    // no year to give: open one hidden letter, free
+    const hid = [...new Set([...p].filter((c) => isLetter(c) && !G.used.has(base(c))).map(base))];
+    if (hid.length > 1) { const l = hid[Math.floor(Math.random() * hid.length)]; G.used.add(l); $('hint').textContent = `רמז: פתחנו לכם את האות ${l}`; }
+    else $('hint').textContent = 'רמז: נשארה רק אות אחת';
+  }
+  $('hint').hidden = false;
+  track('hint', { stage: G.i + 1 });
+}
 function strike(text) {
   G.strikes += 1; G.spinVal = null; G.buying = false;
   if (G.strikes >= STRIKES) { render(); say(text, 'bad'); setTimeout(() => stageOver(false), 900); return; }
-  render(); say(`${text} (${G.strikes} מתוך ${STRIKES})`, 'bad');
+  maybeHint(); render(); say(`${text} (${G.strikes} מתוך ${STRIKES})`, 'bad');
 }
 
 /* ---------- letters ---------- */
@@ -367,13 +389,13 @@ $('buy').onclick = () => {
 // a letter typed into a spot that ends a word shows in its final form (מ→ם and so on)
 const TOFIN = { 'מ': 'ם', 'נ': 'ן', 'צ': 'ץ', 'פ': 'ף', 'כ': 'ך' };
 function shapeAt(l, c) { return FIN[c] && TOFIN[l] ? TOFIN[l] : l; }
+function blanksNow() { const out = []; let k = 0; [...G.stages[G.i].phrase].forEach((c) => { if (isLetter(c)) { if (!shown(c)) out.push(k); k += 1; } }); return out; }
 $('solve').onclick = () => {
   if ($('solve').disabled) return;
   const p = [...G.stages[G.i].phrase];
   if (!G.solving) {
     // the letter spots not shown yet, in reading order
-    let k = 0; G.blanks = [];
-    p.forEach((c) => { if (isLetter(c)) { if (!shown(c)) G.blanks.push(k); k += 1; } });
+    G.blanks = blanksNow();
     G.solving = true; G.typed = []; render(); say('הקלידו את האותיות החסרות, לפי הסדר');
     return;
   }
@@ -381,7 +403,9 @@ $('solve').onclick = () => {
   const letters = p.filter(isLetter);
   const ok = G.blanks.every((at, k) => base(letters[at]) === G.typed[k]);
   if (ok) { G.solving = false; stageOver(true, true); return; }
-  G.strikes += 1; G.typed = []; G.shake = true; render(); G.shake = false;
+  G.strikes += 1; G.typed = []; G.shake = true;
+  if (G.strikes < STRIKES) { maybeHint(); G.blanks = blanksNow(); }
+  render(); G.shake = false;
   if (G.strikes >= STRIKES) { G.solving = false; setTimeout(() => stageOver(false), 600); say('לא נכון', 'bad'); }
   else say(`לא נכון. טעות ${G.strikes} מתוך ${STRIKES}. אפשר לנסות שוב או לבטל`, 'bad');
 };
