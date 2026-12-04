@@ -387,11 +387,17 @@ const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) {
 function newGame(opts) {
   opts = opts || {};
   const used = new Set();
-  const stages = opts.stages || CATS.map((c) => {
-    const pick = shuffle(c.list).find((p) => !used.has(p));
-    used.add(pick);
+  // solo: the categories in a new order every game, and no name comes back on this device
+  // until every name in its category has been played (then that category starts over)
+  let seen = []; try { seen = JSON.parse(localStorage.getItem('wheelSeen') || '[]'); } catch (e) { /* ignore */ }
+  const stages = opts.stages || shuffle(CATS).map((c) => {
+    let free = c.list.filter((p) => !used.has(p) && !seen.includes(p));
+    if (!free.length) { seen = seen.filter((p) => !c.list.includes(p)); free = c.list.filter((p) => !used.has(p)); }
+    const pick = shuffle(free)[0];
+    used.add(pick); seen.push(pick);
     return { cat: c, phrase: pick };
   });
+  if (!opts.stages) { try { localStorage.setItem('wheelSeen', JSON.stringify(seen)); } catch (e) { /* ignore */ } }
   stages.forEach((st) => used.add(st.phrase));
   // ראש בראש: the room's phrases, and after a refresh carry on from the stage and score the server has
   G = { stages, i: (opts.from || 0) - 1, total: opts.total || 0, t0: Date.now(), solvedCount: 0, saved: false, ticket: null, boneUsed: false, swapUsed: false, usedPhrases: used, duel: !!opts.duel };
@@ -572,7 +578,10 @@ $('bone').onclick = () => {
 $('swap').onclick = () => {
   if ($('swap').disabled) return;
   const st = G.stages[G.i];
-  const next = shuffle(st.cat.list).find((x) => x !== st.phrase && !G.usedPhrases.has(x));
+  let seenNow = []; try { seenNow = JSON.parse(localStorage.getItem('wheelSeen') || '[]'); } catch (e) { /* ignore */ }
+  const pool = shuffle(st.cat.list).filter((x) => x !== st.phrase && !G.usedPhrases.has(x));
+  const next = pool.find((x) => !seenNow.includes(x)) || pool[0];
+  if (next && !seenNow.includes(next)) { seenNow.push(next); try { localStorage.setItem('wheelSeen', JSON.stringify(seenNow)); } catch (e) { /* ignore */ } }
   if (!next) return;
   G.usedPhrases.add(next); st.phrase = next;
   G.swapUsed = true; G.used = new Set(); G.total -= SWAP_COST; G.hinted = false; $('hint').hidden = true;
