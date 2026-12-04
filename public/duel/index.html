@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ראש בראש · אחרייך הפועל</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="10 שאלות, אותן שאלות לשניכם. המהיר והמדויק מנצח.">
+<meta property="og:title" content="הוזמנת לראש בראש">
+<meta property="og:description" content="10 שאלות על הפועל, אותן שאלות לשנינו. בוא נראה מי האוהד הגדול יותר.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yallahapoel.com/duel/">
+<meta property="og:site_name" content="אחרייך הפועל">
+<meta property="og:image" content="https://yallahapoel.com/duel/og.jpg?v=1">
+<meta property="og:image:secure_url" content="https://yallahapoel.com/duel/og.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ראש בראש – שני אוהדים, אותן 10 שאלות">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14070b">
+<link rel="icon" type="image/png" href="../hapoel.png">
+<script src="bank.js"></script>
+<script src="../analytics.js?v=15"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Heebo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#E2001A;--red2:#B80015;--ink:#14070b;--off:#F7F4EF;--green:#1FAF54}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:radial-gradient(120% 80% at 50% 0%,#4a0a14 0%,#1d070c 55%,#0d0406 100%) fixed;color:#fff;font:16px/1.45 Heebo,system-ui,sans-serif;display:flex;justify-content:center}
+.app{width:100%;max-width:440px;padding:18px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.top a{color:#fff;opacity:.8;text-decoration:none;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:4px}
+.brand{font:800 15px/1 'Barlow Condensed',Heebo;letter-spacing:.5px;opacity:.75}
+.screen{display:none;flex-direction:column;gap:12px}
+.screen.on{display:flex}
+.card{background:#fff;color:#14070b;border-radius:18px;padding:18px 16px;display:flex;flex-direction:column;gap:10px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.eb{font-size:13px;font-weight:800;color:var(--red);letter-spacing:.3px}
+h1{margin:0;font:800 46px/1 'Barlow Condensed',Heebo}
+h2{margin:0;font:900 26px/1.15 Heebo}
+.sub{margin:0;color:#5b5f6b;font-size:15px}
+.hero{text-align:center;padding:8px 0 2px}
+.hero h1{font-size:64px;color:#fff;text-shadow:0 3px 0 var(--red2)}
+.hero p{margin:6px auto 0;max-width:330px;color:#f1d9dc;font-size:16px}
+.vsart{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 2px}
+.vsart i{width:64px;height:64px;border-radius:50%;background:var(--red);display:grid;place-items:center;font:900 28px Heebo;font-style:normal;border:3px solid #fff}
+.vsart i.b{background:#2c2c2c}
+.vsart b{font:800 30px 'Barlow Condensed'}
+label{font-weight:800;font-size:14px;text-align:right}
+input[type=text]{width:100%;font:600 16px Heebo;padding:12px 14px;border-radius:12px;border:1.5px solid #d7d2ca;background:var(--off);color:#14070b;text-align:right}
+input[type=text]:focus{outline:2px solid var(--red);border-color:transparent}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:999px;padding:14px;font:900 17px Heebo;cursor:pointer;text-decoration:none;color:#fff;background:var(--red)}
+.btn:active{transform:scale(.98)}
+.btn.g{background:var(--green)}
+.btn.k{background:#2c2c2c}
+.btn.o{background:transparent;color:#14070b;border:1.5px solid #cfc9bf}
+.btn.w{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.45)}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.err{color:var(--red);font-weight:700;font-size:14px;min-height:0;margin:0}
+.code{font:800 48px/1 'Barlow Condensed',monospace;letter-spacing:8px;background:var(--off);border-radius:14px;padding:12px 0 10px;direction:ltr}
+.small{font-size:13px;color:#777;margin:0}
+.wait{display:flex;flex-direction:column;align-items:center;gap:8px;color:#f1d9dc;font-weight:700;text-align:center}
+.dots i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#fff;margin:0 3px;animation:b 1s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes b{50%{opacity:.2}}
+/* scoreboard */
+.vs{display:flex;align-items:stretch;gap:8px}
+.pl{flex:1;background:#fff;color:#14070b;border-radius:14px;padding:8px 8px 6px;text-align:center;min-width:0}
+.pl.me{outline:3px solid var(--red);outline-offset:-3px}
+.pl b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl em{display:block;font:800 28px/1.05 'Barlow Condensed';font-style:normal}
+.pl span{display:block;font-size:12px;color:#777;font-weight:700;min-height:17px}
+.pl span.ok{color:var(--green)}
+.vsx{align-self:center;font:800 22px 'Barlow Condensed';color:#fff}
+.count{font:800 120px/1 'Barlow Condensed';text-align:center;color:#fff;margin:18px 0 0}
+.count+p{text-align:center;margin:0;color:#f1d9dc;font-weight:700}
+.prog{display:flex;justify-content:space-between;font-weight:800;font-size:14px;color:#f1d9dc}
+.timer{height:8px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:var(--red);transform-origin:right;transition:transform .1s linear}
+.q{background:#fff;color:#14070b;border-radius:18px;padding:16px;text-align:right}
+.q p{margin:0 0 10px;font-weight:900;font-size:18px;line-height:1.35}
+.opt{display:block;width:100%;text-align:right;border:2px solid #e2ddd4;background:#fff;border-radius:12px;padding:12px;font:700 16px Heebo;color:#14070b;margin-top:8px;cursor:pointer;white-space:pre-line}
+.opt.ltr{direction:ltr;text-align:left}
+.opt.right{background:#dff5e6;border-color:var(--green)}
+.opt.wrong{background:#fde3e6;border-color:var(--red)}
+.opt[disabled]{cursor:default}
+.gain{text-align:center;font-weight:900;font-size:18px;min-height:26px;margin:0}
+.gain.ok{color:#7ee2a0}.gain.no{color:#ffb3bc}
+.crown{font-size:52px;line-height:1}
+.final{display:flex;gap:8px}
+.final .pl em{font-size:34px}
+.series{font-weight:800;color:#5b5f6b;font-size:14px;margin:0}
+.again-note{font-weight:800;color:var(--green);font-size:14px;margin:0}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <a href="../?src=duel_home" id="home-link"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>למסך הראשי</a>
+    <span class="brand">אחרייך הפועל</span>
+  </div>
+
+  <!-- start: open a room -->
+  <section class="screen" id="s-start">
+    <div class="hero">
+      <div class="vsart"><i>?</i><b>VS</b><i class="b">?</i></div>
+      <h1>ראש בראש</h1>
+      <p>10 שאלות על הפועל, אותן שאלות לשניכם, באותו זמן. מי שעונה נכון ומהר יותר מנצח.</p>
+    </div>
+    <form class="card" id="f-start" novalidate>
+      <label for="n-start">איך קוראים לך?</label>
+      <input id="n-start" type="text" maxlength="20" autocomplete="nickname" spellcheck="false" placeholder="השם שלך">
+      <p class="err" id="e-start"></p>
+      <button class="btn" type="submit" id="b-start">הזמן חבר לשחק נגדו</button>
+    </form>
+  </section>
+
+  <!-- host: waiting for the friend -->
+  <section class="screen" id="s-room">
+    <div class="card">
+      <div class="eb">ראש בראש</div>
+      <h2>החדר שלך מוכן</h2>
+      <p class="small">הקוד של החדר</p>
+      <div class="code" id="r-code">----</div>
+      <button class="btn g" type="button" id="b-invite"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4.5 19.5l1.2-3.6A8 8 0 1 1 8.4 18.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>הזמן חבר לשחק נגדו</button>
+      <button class="btn o" type="button" id="b-copy">העתקת קישור</button>
+    </div>
+    <div class="wait"><div class="dots"><i></i><i></i><i></i></div><div>מחכים שהחבר יצטרף…</div></div>
+    <p class="small" style="color:#c9a9ae;text-align:center">החדר פתוח 30 דקות. המשחק מתחיל ברגע שהחבר נכנס.</p>
+  </section>
+
+  <!-- guest: join from the link -->
+  <section class="screen" id="s-join">
+    <form class="card" id="f-join" novalidate>
+      <div class="eb">הוזמנת לראש בראש</div>
+      <h2 id="j-title">מחכים לך</h2>
+      <p class="sub">10 שאלות על הפועל, אותן שאלות לשניכם. מי שעונה נכון ומהר יותר מנצח.</p>
+      <label for="n-join">איך קוראים לך?</label>
+      <input id="n-join" type="text" maxlength="20" autocomplete="nickname" spellcheck="false" placeholder="השם שלך">
+      <p class="err" id="e-join"></p>
+      <button class="btn" type="submit" id="b-join">אני בפנים</button>
+    </form>
+  </section>
+
+  <!-- a link that no longer works -->
+  <section class="screen" id="s-gone">
+    <div class="card">
+      <div class="eb">ראש בראש</div>
+      <h2 id="g-title">החדר כבר לא פתוח</h2>
+      <p class="sub" id="g-text">אפשר לפתוח חדר חדש ולהזמין חבר.</p>
+      <a class="btn" href="./?src=duel_gone">פתיחת חדר חדש</a>
+    </div>
+  </section>
+
+  <!-- countdown + play + waiting + result share the scoreboard -->
+  <div class="vs hidden" id="board">
+    <div class="pl me"><b id="me-name"></b><em id="me-score">0</em><span id="me-st"></span></div>
+    <div class="vsx">VS</div>
+    <div class="pl"><b id="op-name"></b><em id="op-score">0</em><span id="op-st"></span></div>
+  </div>
+
+  <section class="screen" id="s-count">
+    <div class="count" id="c-num">5</div>
+    <p id="c-text">מתחילים…</p>
+  </section>
+
+  <section class="screen" id="s-play">
+    <div class="prog"><span id="p-n">שאלה 1 מתוך 10</span><span id="p-t">10</span></div>
+    <div class="timer"><i id="p-bar"></i></div>
+    <div class="q"><p id="p-q"></p><div id="p-opts"></div></div>
+    <p class="gain" id="p-gain"></p>
+  </section>
+
+  <section class="screen" id="s-wait">
+    <div class="wait" style="margin-top:20px"><div class="dots"><i></i><i></i><i></i></div><div id="w-text">סיימת! מחכים ליריב…</div></div>
+    <div class="card hidden" id="w-gone">
+      <h2>נראה שהיריב יצא</h2>
+      <p class="sub" id="w-gone-t">הוא לא ענה כבר כמה זמן. אפשר לחכות עוד קצת, או לפתוח חדר חדש.</p>
+      <a class="btn" href="./?src=duel_left">פתיחת חדר חדש</a>
+    </div>
+  </section>
+
+  <section class="screen" id="s-end">
+    <div class="card">
+      <div class="crown" id="e-icon">🏆</div>
+      <h2 id="e-title"></h2>
+      <div class="final">
+        <div class="pl me" style="background:var(--off)"><b id="e-me"></b><em id="e-ms"></em></div>
+        <div class="pl" style="background:var(--off)"><b id="e-op"></b><em id="e-os"></em></div>
+      </div>
+      <p class="series" id="e-series"></p>
+      <p class="again-note hidden" id="e-note"></p>
+      <button class="btn" type="button" id="b-again">עוד סיבוב</button>
+      <button class="btn g" type="button" id="b-share"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4.5 19.5l1.2-3.6A8 8 0 1 1 8.4 18.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>שתפו בוואטסאפ</button>
+      <a class="btn o" href="./?src=duel_new">ראש בראש מול חבר אחר</a>
+      <a class="btn k" href="../?src=duel_end">חזרה למסך הראשי</a>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var SB_URL = 'https://sphylbpcfxfiivzajpdu.supabase.co', SB_KEY = 'sb_publishable_mPRJs91szPHamdVLkOXajw_n5Ud4f9J';
+  var QN = 10, SECS = 10, TYPES = ['first', 'titles', 'scorer', 'squad', 'europe'];
+  var $ = function (id) { return document.getElementById(id); };
+  var track = function (n, p) { try { window.yhTrack && window.yhTrack(n, p || {}); } catch (e) {} };
+  var qs = new URLSearchParams(location.search);
+  var from = (qs.get('src') || 'direct').slice(0, 20);
+
+  function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+  function player() { try { return localStorage.getItem('yhPlayer'); } catch (e) { return null; } }
+  function savedName() { try { return localStorage.getItem('derbyDayName') || ''; } catch (e) { return ''; } }
+  function keepName(n) { try { localStorage.setItem('derbyDayName', n); } catch (e) {} }
+
+  function rpc(fn, args) {
+    return fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST', headers: {apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(args)
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var d = t ? JSON.parse(t) : null;
+        if (!r.ok) { var e = new Error((d && d.message) || 'error'); e.code = d && d.code; throw e; }
+        return d;
+      });
+    });
+  }
+
+  // ---------- the questions: the room's seed picks 2 of each kind, in the same order for both ----------
+  function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function questions(seed) {
+    var r = rng(seed), out = [];
+    TYPES.forEach(function (t) {
+      var idx = window.DUEL_BANK[t].map(function (_, i) { return i; });
+      for (var k = 0; k < 2; k++) out.push(window.DUEL_BANK[t][idx.splice(Math.floor(r() * idx.length), 1)[0]]);
+    });
+    for (var i = out.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), x = out[i]; out[i] = out[j]; out[j] = x; }
+    return out;
+  }
+
+  // ---------- state ----------
+  var S = null;          // last room view from the server
+  var me = null;         // {code, token, role}
+  var round = 0, qlist = [], qi = 0, myScore = 0, answered = 0, roundStart = 0, ended = {};
+  var poller = null, ticker = null, sendChain = Promise.resolve();
+
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(function (s) { s.classList.toggle('on', s.id === id); });
+    $('board').classList.toggle('hidden', ['s-count', 's-play', 's-wait'].indexOf(id) < 0);
+  }
+  var other = function () { return me.role === 'host' ? 'guest' : 'host'; };
+  var opName = function () { return (S && S[other()]) || 'היריב'; };
+  var myName = function () { return (S && S[me.role]) || ''; };
+  var fmt = function (n) { return Number(n || 0).toLocaleString('en-US'); };
+  function link(src) { return location.origin + '/duel/?c=' + me.code + (src ? '&src=' + src : ''); }
+
+  function poll() {
+    if (!me) return;
+    rpc('duel_state', {p_code: me.code, p_token: me.token}).then(function (v) { if (v) update(v); }).catch(function () {});
+  }
+  function startPolling() { if (!poller) { poll(); poller = setInterval(poll, 1200); } }
+
+  function update(v) {
+    S = v;
+    $('me-name').textContent = myName(); $('op-name').textContent = opName();
+    $('op-score').textContent = fmt(v[other() + '_score']);
+    if (v.state === 'waiting') { if (me.role === 'host') showRoom(); return; }
+    if (v.state === 'playing' && v.round !== round) return beginRound(v);
+    if (v.state === 'playing') {
+      var oq = v[other() + '_q'];
+      var st = $('op-st');
+      if ($('s-play').classList.contains('on')) {
+        st.textContent = oq > qi ? 'כבר ענה ✓' : 'חושב…'; st.className = oq > qi ? 'ok' : '';
+      }
+      if (answered >= QN) {
+        $('w-text').textContent = 'סיימת! ' + opName() + ' בשאלה ' + Math.min(oq + 1, QN) + ' מתוך ' + QN + '…';
+        var idle = v[other() + '_idle'];
+        $('w-gone').classList.toggle('hidden', !(idle != null && idle > 45));
+        $('w-gone-t').textContent = opName() + ' לא ענה כבר כמה זמן. אפשר לחכות עוד קצת, או לפתוח חדר חדש.';
+      }
+      return;
+    }
+    if (v.state === 'done') {
+      if (round !== v.round) { round = v.round; }        // opened a finished room: just show the result
+      showEnd();
+    }
+  }
+
+  // ---------- host ----------
+  function showRoom() {
+    $('r-code').textContent = me.code;
+    show('s-room');
+  }
+  $('f-start').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = $('n-start').value.trim();
+    if (!n) { $('e-start').textContent = 'צריך שם, כדי שהחבר ידע נגד מי הוא משחק.'; $('n-start').focus(); return; }
+    keepName(n); $('e-start').textContent = ''; $('b-start').disabled = true;
+    rpc('duel_create', {p_name: n, p_player: player()}).then(function (v) {
+      me = {code: v.code, token: v.token, role: 'host'};
+      store('duel:' + v.code, me);
+      history.replaceState(null, '', './?c=' + v.code);
+      track('duel_create', {from: from});
+      update(v); startPolling();
+    }).catch(function () {
+      $('e-start').textContent = 'לא הצלחנו לפתוח חדר. נסו שוב בעוד רגע.';
+    }).then(function () { $('b-start').disabled = false; });
+  });
+
+  function flash(btn, t) { var old = btn.innerHTML; btn.textContent = t; setTimeout(function () { btn.innerHTML = old; }, 1800); }
+  var inviteText = function () { return 'בוא נראה מי האוהד הגדול יותר 🔴 הזמנתי אותך לראש בראש: 10 שאלות על הפועל, אותן שאלות לשנינו. נכנסים ישר לחדר שלי (' + me.code + '):'; };
+  $('b-invite').addEventListener('click', function () {
+    var url = link('duel_invite');
+    if (navigator.share) {
+      navigator.share({title: 'ראש בראש', text: inviteText(), url: url}).then(function () { track('duel_invite', {method: 'menu'}); }).catch(function () {});
+      return;
+    }
+    track('duel_invite', {method: 'whatsapp'});
+    window.open('https://wa.me/?text=' + encodeURIComponent(inviteText() + '\n' + url), '_blank', 'noopener');
+  });
+  $('b-copy').addEventListener('click', function () {
+    var b = this, url = link('duel_invite');
+    var ok = function () { flash(b, 'הקישור הועתק'); track('duel_invite', {method: 'copy'}); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inviteText() + '\n' + url).then(ok, function () { prompt('העתיקו את הקישור:', url); });
+    else prompt('העתיקו את הקישור:', url);
+  });
+
+  // ---------- guest ----------
+  $('f-join').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = $('n-join').value.trim();
+    if (!n) { $('e-join').textContent = 'צריך שם, כדי שהיריב ידע נגד מי הוא משחק.'; $('n-join').focus(); return; }
+    keepName(n); $('e-join').textContent = ''; $('b-join').disabled = true;
+    rpc('duel_join', {p_code: code, p_name: n, p_player: player()}).then(function (v) {
+      me = {code: v.code, token: v.token, role: 'guest'};
+      store('duel:' + v.code, me);
+      track('duel_join', {round: 1});
+      update(v); startPolling();
+    }).catch(function (err) {
+      if (/full/.test(err.message)) gone('מישהו כבר הצטרף לחדר הזה', 'בכל חדר משחקים רק שניים. אפשר לפתוח חדר חדש ולהזמין חבר.');
+      else if (/expired|no room/.test(err.message)) gone();
+      else $('e-join').textContent = 'משהו השתבש. נסו שוב.';
+    }).then(function () { $('b-join').disabled = false; });
+  });
+  function gone(t, x) { if (t) $('g-title').textContent = t; if (x) $('g-text').textContent = x; show('s-gone'); }
+
+  // ---------- a round ----------
+  function beginRound(v) {
+    round = v.round; qlist = questions(v.seed); ended[round] = false;
+    qi = answered = v[me.role + '_q'] || 0; myScore = v[me.role + '_score'] || 0;   // back after a refresh: carry on where we were
+    $('me-score').textContent = fmt(myScore); $('op-score').textContent = '0';
+    $('me-st').textContent = ''; $('op-st').textContent = '';
+    var startAt = Date.now() + Math.max(0, v.starts_in_ms || 0);
+    show('s-count');
+    $('c-text').textContent = round > 1 ? 'סיבוב ' + round + ' מתחיל…' : 'מתחילים…';
+    clearInterval(ticker);
+    var tick = function () {
+      var left = startAt - Date.now();
+      if (left <= 0) { clearInterval(ticker); roundStart = Date.now(); track('game_start', {round: round});
+        if (qi >= QN) { show('s-wait'); return poll(); }
+        return ask(); }
+      $('c-num').textContent = Math.ceil(left / 1000);
+    };
+    tick(); ticker = setInterval(tick, 100);
+  }
+
+  function ask() {
+    var q = qlist[qi], t0 = Date.now(), done = false;
+    $('p-n').textContent = 'שאלה ' + (qi + 1) + ' מתוך ' + QN;
+    $('p-q').textContent = q.q; $('p-gain').textContent = ''; $('p-gain').className = 'gain';
+    var box = $('p-opts'); box.innerHTML = '';
+    var oq = S ? S[other() + '_q'] : 0;
+    $('op-st').textContent = oq > qi ? 'כבר ענה ✓' : 'חושב…'; $('op-st').className = oq > qi ? 'ok' : '';
+    $('me-st').textContent = '';
+    var btns = q.o.map(function (o, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'opt' + (q.ltr ? ' ltr' : ''); b.textContent = o;
+      b.addEventListener('click', function () { finish(i); });
+      box.appendChild(b); return b;
+    });
+    show('s-play');
+    clearInterval(ticker);
+    var tick = function () {
+      var left = Math.max(0, SECS - (Date.now() - t0) / 1000);
+      $('p-t').textContent = Math.ceil(left);
+      $('p-bar').style.transform = 'scaleX(' + (left / SECS) + ')';
+      if (left <= 0) finish(-1);
+    };
+    tick(); ticker = setInterval(tick, 100);
+
+    function finish(pick) {
+      if (done) return; done = true; clearInterval(ticker);
+      var left = Math.max(0, SECS - (Date.now() - t0) / 1000);
+      var right = pick === q.a, pts = right ? Math.round(100 * left) : 0;
+      btns.forEach(function (b, i) { b.disabled = true; if (i === q.a) b.classList.add('right'); else if (i === pick) b.classList.add('wrong'); });
+      myScore += pts; answered = qi + 1;
+      $('me-score').textContent = fmt(myScore);
+      $('me-st').textContent = right ? '+' + pts : pick < 0 ? 'נגמר הזמן' : 'טעות';
+      $('p-gain').textContent = right ? 'נכון! +' + pts : pick < 0 ? 'נגמר הזמן' : 'לא נכון';
+      $('p-gain').className = 'gain ' + (right ? 'ok' : 'no');
+      send(qi + 1, pts);
+      setTimeout(function () {
+        qi += 1;
+        if (qi < QN) ask();
+        else { show('s-wait'); $('w-text').textContent = 'סיימת! מחכים ל' + opName() + '…'; poll(); }
+      }, 1300);
+    }
+  }
+
+  // answers go out one after another; a failed one is retried a few times
+  function send(n, pts) {
+    var r = round;
+    sendChain = sendChain.then(function () {
+      var tries = 0;
+      var go = function () {
+        return rpc('duel_answer', {p_code: me.code, p_token: me.token, p_round: r, p_q: n, p_points: pts})
+          .then(function (v) { if (v && v.state === 'done') update(v); })
+          .catch(function () { if (++tries < 4) return new Promise(function (ok) { setTimeout(ok, 800 * tries); }).then(go); });
+      };
+      return go();
+    });
+  }
+
+  // ---------- result ----------
+  function showEnd() {
+    var ms = S[me.role + '_score'], os = S[other() + '_score'];
+    var mw = S[me.role + '_wins'], ow = S[other() + '_wins'];
+    var res = ms > os ? 'win' : ms < os ? 'lose' : 'draw';
+    $('e-icon').textContent = res === 'win' ? '🏆' : res === 'lose' ? '😤' : '🤝';
+    $('e-title').textContent = res === 'win' ? 'ניצחת את ' + opName() + '!' : res === 'lose' ? opName() + ' ניצח הפעם' : 'תיקו!';
+    $('e-me').textContent = myName(); $('e-ms').textContent = fmt(ms);
+    $('e-op').textContent = opName(); $('e-os').textContent = fmt(os);
+    var rounds = mw + ow + S.draws;
+    $('e-series').textContent = rounds > 1 ? 'בסדרה: ' + myName() + ' ' + mw + ' · ' + opName() + ' ' + ow + (S.draws ? ' · תיקו ' + S.draws : '') : '';
+    var iAsked = S[me.role + '_again'], heAsked = S[other() + '_again'];
+    var note = $('e-note'), b = $('b-again');
+    if (iAsked) { b.disabled = true; b.textContent = 'מחכים ש' + opName() + ' יסכים…'; }
+    else { b.disabled = false; b.textContent = heAsked ? 'יאללה, עוד סיבוב!' : 'עוד סיבוב'; }
+    note.classList.toggle('hidden', !heAsked || iAsked);
+    note.textContent = opName() + ' רוצה עוד סיבוב';
+    show('s-end');
+    if (!ended[round] && answered >= QN) {
+      ended[round] = true;
+      track('game_end', {duration_s: Math.round((Date.now() - roundStart) / 1000), won: res === 'win', score: ms});
+    }
+  }
+  $('b-again').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    track('duel_again', {round: round + 1});
+    rpc('duel_again', {p_code: me.code, p_token: me.token}).then(update).catch(function () { b.disabled = false; });
+  });
+  $('b-share').addEventListener('click', function () {
+    var ms = S[me.role + '_score'], os = S[other() + '_score'];
+    var txt = ms > os ? 'ניצחתי את ' + opName() + ' ' + fmt(ms) + ' מול ' + fmt(os) + ' בראש בראש של אחרייך הפועל. מי הבא?'
+      : 'שיחקתי ראש בראש מול ' + opName() + ' באחרייך הפועל. מי מעז לשחק נגדי?';
+    var url = location.origin + '/duel/?src=duel_share';
+    if (navigator.share) { navigator.share({title: 'ראש בראש', text: txt, url: url}).then(function () { track('duel_invite', {method: 'result_share'}); }).catch(function () {}); return; }
+    track('duel_invite', {method: 'result_share'});
+    window.open('https://wa.me/?text=' + encodeURIComponent(txt + '\n' + url), '_blank', 'noopener');
+  });
+
+  // ---------- open ----------
+  var code = (qs.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+  $('n-start').value = $('n-join').value = savedName();
+  if (!code) { show('s-start'); return; }
+  var mine = store('duel:' + code);
+  if (mine && mine.token) { me = mine; startPolling(); return; }
+  rpc('duel_state', {p_code: code}).then(function (v) {
+    if (!v || v.expired) return gone();
+    if (v.guest) return gone('מישהו כבר הצטרף לחדר הזה', 'בכל חדר משחקים רק שניים. אפשר לפתוח חדר חדש ולהזמין חבר.');
+    $('j-title').textContent = v.host + ' מחכה לך';
+    show('s-join');
+  }).catch(function () { gone('לא הצלחנו לפתוח את החדר', 'בדקו את החיבור ונסו שוב, או פתחו חדר חדש.'); });
+
+  window.__duel = {questions: questions, get S() { return S; }, get me() { return me; }};
+})();
+</script>
+</body>
+</html>

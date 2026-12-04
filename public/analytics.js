@@ -16,11 +16,12 @@
 //   owner_logo                                       the club logo that opens בעל הבית (game 'home')
 //   owner_fake     a fake error on the good option   stage: number (game 'owner')
 //   owner_suggest  a suggestion sent from בעל הבית's end screen
+//   duel_create (from), duel_invite (method), duel_join, duel_again   ראש בראש at /duel/ (game 'duel')
 (function () {
   var GA_ID = 'G-ZB0ECHPJ5P';
   var SB_URL = 'https://sphylbpcfxfiivzajpdu.supabase.co', SB_KEY = 'sb_publishable_mPRJs91szPHamdVLkOXajw_n5Ud4f9J';
   var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  var page = /\/derby-day\//.test(location.pathname) ? 'derby' : /\/corner\//.test(location.pathname) ? 'corner' : /\/owner\//.test(location.pathname) ? 'owner' : /\/wheel\//.test(location.pathname) ? 'wheel' : 'home';
+  var page = /\/derby-day\//.test(location.pathname) ? 'derby' : /\/corner\//.test(location.pathname) ? 'corner' : /\/owner\//.test(location.pathname) ? 'owner' : /\/wheel\//.test(location.pathname) ? 'wheel' : /\/duel\//.test(location.pathname) ? 'duel' : 'home';
 
   function uuid() { try { return crypto.randomUUID(); } catch (e) { return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return (Math.random() * 16 | 0).toString(16); }); } }
   function stored(store, key) { try { var v = store.getItem(key); if (!v) { v = uuid(); store.setItem(key, v); } return v; } catch (e) { return uuid(); } }
@@ -92,6 +93,9 @@
     else if (name === 'wheel_hint' || name === 'wheel_bone' || name === 'wheel_swap') log(name, 'wheel', params.stage);
     else if (name === 'wheel_double') log('wheel_double', 'wheel', params.stage, params.result);
     else if (name === 'wheel_suggest') log('wheel_suggest', 'wheel');
+    else if (name === 'duel_create') log('duel_create', 'duel', null, params.from);
+    else if (name === 'duel_invite') log('duel_invite', 'duel', null, params.method);
+    else if (name === 'duel_join' || name === 'duel_again') log(name, 'duel', params.round);
     else if (name === 'owner_news_shown') log('owner_news_shown', 'owner');
     else if (name === 'owner_news_close') log('owner_news_close', 'owner', null, params.how);
   };

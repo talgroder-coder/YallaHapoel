@@ -120,6 +120,7 @@ td small{color:var(--mute);font-weight:500}
     <section class="card"><h2>Derby Day <span>the hidden game</span></h2><table id="gD"></table></section>
     <section class="card"><h2>זריקת קרן <span>the hidden water-cup game</span></h2><table id="gC"></table></section>
     <section class="card"><h2>גלגל המזל נאחס <span>the hidden wheel game</span></h2><table id="gW"></table></section>
+    <section class="card"><h2>ראש בראש <span>1-on-1 against a friend (/duel/)</span></h2><table id="gV"></table></section>
     <section class="card"><h2>גלגל המזל נאחס · stage by stage <span>stage reached · solved or lost</span></h2><div class="bars" id="stW"></div></section>
     <section class="card"><h2>זריקת קרן · cup by cup <span>stage reached · how each cup ended</span></h2><div class="bars" id="stC"></div></section>
     <section class="card"><h2>בעל הבית <span>the owner game, opened from the club logo</span></h2><table id="gO"></table></section>
@@ -166,14 +167,14 @@ td small{color:var(--mute);font-weight:500}
   var MISSION = {1: '1 · enter', 2: '2 · finger', 3: '3 · selfie', 4: '4 · smoke', 5: '5 · run', 6: '6 · escape'};
 
   function render(d) {
-    var A = d.games.acharaich || {}, D = d.games.derby || {}, C = d.games.corner || {}, O = d.games.owner || {}, W = d.games.wheel || {}, OW = d.owner || {}, L = d.live || {};
-    var starts = (A.starts || 0) + (D.starts || 0) + (C.starts || 0) + (O.starts || 0) + (W.starts || 0), ends = (A.finishes || 0) + (D.finishes || 0) + (C.finishes || 0) + (O.finishes || 0) + (W.finishes || 0), again = (A.play_again || 0) + (D.play_again || 0) + (C.play_again || 0) + (O.play_again || 0) + (W.play_again || 0);
+    var A = d.games.acharaich || {}, D = d.games.derby || {}, C = d.games.corner || {}, O = d.games.owner || {}, W = d.games.wheel || {}, V = d.games.duel || {}, DV = d.duel || {}, OW = d.owner || {}, L = d.live || {};
+    var starts = (A.starts || 0) + (D.starts || 0) + (C.starts || 0) + (O.starts || 0) + (W.starts || 0) + (V.starts || 0), ends = (A.finishes || 0) + (D.finishes || 0) + (C.finishes || 0) + (O.finishes || 0) + (W.finishes || 0) + (V.finishes || 0), again = (A.play_again || 0) + (D.play_again || 0) + (C.play_again || 0) + (O.play_again || 0) + (W.play_again || 0) + (V.play_again || 0);
     var sup = d.support || {}, supTotal = (sup.ultras || 0) + (sup.wiki || 0) + (sup.amuta || 0);
     var car = d.car || {}, ccar = d.corner_car || {};
     var period = days === 1 ? 'today' : 'last ' + days + ' days';
     var homeVisits = d.visits || 0;
     var PG = L.playing_by_game || {}, BG = L.by_game_5m || {};
-    var LG = [['acharaich', 'אחרייך הפועל'], ['owner', 'בעל הבית'], ['derby', 'Derby Day'], ['corner', 'זריקת קרן'], ['wheel', 'גלגל המזל נאחס']];
+    var LG = [['acharaich', 'אחרייך הפועל'], ['owner', 'בעל הבית'], ['derby', 'Derby Day'], ['corner', 'זריקת קרן'], ['wheel', 'גלגל המזל נאחס'], ['duel', 'ראש בראש']];
     var playingNow = LG.reduce(function (a, g) { return a + (PG[g[0]] || 0); }, 0);
     $('liveSub').textContent = n(playingNow) + ' playing now · ' + n(L.visits_5m) + ' on the site in the last 5 min';
     $('live').innerHTML = LG.map(function (g) {
@@ -189,6 +190,7 @@ td small{color:var(--mute);font-weight:500}
       kpi('Hidden car found', pct(car.caught, homeVisits), n(car.caught) + ' caught · ' + n(car.hints) + ' saw the hint'),
       kpi('Black car found', pct(ccar.caught, homeVisits), n(ccar.caught) + ' opened זריקת קרן · ' + n(ccar.hints) + ' saw the hint'),
       kpi('Club logo opened', pct(OW.logo, homeVisits), n(OW.logo) + ' opened בעל הבית from the logo'),
+      kpi('ראש בראש invites', n(DV.invites), n(DV.joined) + ' friends joined · ' + n(DV.rounds) + ' duels played'),
       kpi('Cause clicks', pct(supTotal, homeVisits), n(supTotal) + ' clicks on donate / join')
     ].join('');
     function gameRows(G, won) {
@@ -215,6 +217,19 @@ td small{color:var(--mute);font-weight:500}
       ['"כפול או כלום": hit / miss', n(WH.double_hit) + ' / ' + n(WH.double_miss)],
       ['Saved to the leaderboard', n(WH.board)],
       ['Suggestions sent', n(WH.suggest)]
+    ]);
+    var FROM = {home: 'home page', end: 'end of אחרייך הפועל', duel_new: 'after a duel', duel_gone: 'closed-room link', duel_share: 'shared result', duel_left: 'friend left', direct: 'direct link'};
+    var objTxt = function (o, names) { var k = Object.keys(o || {}); return k.length ? k.map(function (x) { return ((names && names[x]) || x) + ' ' + n(o[x]); }).join(' · ') : ''; };
+    $('gV').innerHTML = rows([
+      ['Rooms opened', n(DV.rooms), objTxt(DV.rooms_from, FROM)],
+      ['Invitations sent ("הזמן חבר לשחק נגדו")', n(DV.invites), n(DV.inviters) + ' people · ' + objTxt(DV.invite_by, {menu: 'share menu', whatsapp: 'WhatsApp', copy: 'copied link', result_share: 'result shared'})],
+      ['Invitation links opened', n(DV.link_opens)],
+      ['Friends who joined (1-on-1 games)', n(DV.joined), pct(DV.joined, DV.rooms) + ' of rooms']
+    ]) + rows([
+      ['Duels played to the end', n(DV.rounds), n(DV.players) + ' players'],
+      ['Rematches ("עוד סיבוב")', n(DV.rematches)],
+      ['Left in the middle', n(V.abandons), pct(V.abandons, V.starts) + ' of starts'],
+      ['Average duel', secs(V.avg_secs), 'median ' + secs(V.median_secs)]
     ]);
     $('stW').innerHTML = bars(W.stages, function (k) { return 'stage ' + k; }, true) + (Object.keys(W.results || {}).length ? '<div class="legend" style="margin-top:8px">How stages ended:</div>' + bars(W.results, function (k) { return k === 'solved' ? 'solved' : k === 'lost' ? '3 mistakes' : k; }) : '') + (Object.keys(W.left_at || {}).length ? '<div class="legend" style="margin-top:8px">Left the page at stage:</div>' + bars(W.left_at, function (k) { return 'stage ' + k; }) : '');
     $('gC').innerHTML = gameRows(C, false) + rows([['3+ hits (counted as a win)', n(C.wins), pct(C.wins, C.finishes)]]);
@@ -254,7 +269,7 @@ td small{color:var(--mute);font-weight:500}
     ]);
     var dev = d.devices || {};
     $('src').innerHTML = bars(d.sources) + '<div class="legend" style="margin-top:8px">Phone ' + pct(dev.mobile, (dev.mobile || 0) + (dev.desktop || 0)) + ' · Computer ' + pct(dev.desktop, (dev.mobile || 0) + (dev.desktop || 0)) + '</div>';
-    var GN = {home: 'home', acharaich: 'אחרייך', derby: 'Derby', corner: 'קרן', owner: 'בעל הבית', wheel: 'גלגל המזל נאחס'};
+    var GN = {home: 'home', acharaich: 'אחרייך', derby: 'Derby', corner: 'קרן', owner: 'בעל הבית', wheel: 'גלגל המזל נאחס', duel: 'ראש בראש'};
     $('feed').innerHTML = (d.recent || []).map(function (e) {
       var t = new Date(e.t).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Jerusalem'});
       var what = e.n + (e.v != null ? ' · ' + e.v : '') + (e.l ? ' · ' + e.l : '');
