@@ -1,3 +1,5 @@
+/* keep the designed text sizes even when the phone boosts text */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* אחרייך הפועל – brand: Hapoel red, white and black. Based on matchdaywalk.com – brand: light orange, black and white */
 :root {
   color-scheme: only light; /* no forced dark mode: it turns Street View into a negative */
