@@ -20,11 +20,14 @@ create table if not exists public.wheel_scores (
   created_at  timestamptz not null default now(),
   player_id   uuid,
   name        text not null check (char_length(btrim(name)) between 1 and 16),
-  score       integer not null check (score between 0 and 150000),
+  score       integer not null check (score between 0 and 5000000),
   solved      integer not null check (solved between 0 and 5),
   time_s      integer not null check (time_s between 0 and 7200),
   check (name !~* '(מכבי|maccabi)')
 );
+-- "כפול או כלום" can double the score once a stage (from stage 2): allow up to 16x
+alter table public.wheel_scores drop constraint if exists wheel_scores_score_check;
+alter table public.wheel_scores add constraint wheel_scores_score_check check (score between 0 and 5000000);
 create index if not exists wheel_scores_score_idx on public.wheel_scores (score desc, created_at asc);
 alter table public.wheel_scores enable row level security;
 drop policy if exists "read wheel scores" on public.wheel_scores;
@@ -66,8 +69,9 @@ begin
   -- 5 stages with at least one spin each: never under 20 seconds
   if p_time is null or p_time < 20 or p_time > elapsed + 5 then raise exception 'time' using errcode = '22023'; end if;
   if p_solved is null or p_solved < 0 or p_solved > 5 then raise exception 'solved' using errcode = '22023'; end if;
-  -- a solved stage is worth at most ~30,000 (every letter at 1,000 plus the solve bonus); an unsolved one 0
-  if p_score is null or p_score < 0 or p_score > p_solved * 30000 then raise exception 'score' using errcode = '22023'; end if;
+  -- a solved stage is worth at most ~30,000 (every letter at 1,000 plus the solve bonus); an unsolved one 0;
+  -- "כפול או כלום" may double the total up to 4 times (stages 2-5)
+  if p_score is null or p_score < 0 or p_score > p_solved * 30000 * 16 then raise exception 'score' using errcode = '22023'; end if;
   if lower(nm) ~ '(מכבי|מכב״י|מכב"י|maccabi|makabi|maccabbi|mtfc|mhfc)' then
     raise exception 'name' using errcode = '22023';
   end if;
