@@ -96,6 +96,7 @@
     else if (name === 'duel_create') log('duel_create', 'duel', null, params.from);
     else if (name === 'duel_invite') log('duel_invite', 'duel', null, params.method);
     else if (name === 'duel_join' || name === 'duel_again') log(name, 'duel', params.round);
+    else if (name === 'promo_click') log('promo_click', page, null, params.where);
     else if (name === 'owner_news_shown') log('owner_news_shown', 'owner');
     else if (name === 'owner_news_close') log('owner_news_close', 'owner', null, params.how);
   };

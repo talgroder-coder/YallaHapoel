@@ -121,6 +121,7 @@ td small{color:var(--mute);font-weight:500}
     <section class="card"><h2>זריקת קרן <span>the hidden water-cup game</span></h2><table id="gC"></table></section>
     <section class="card"><h2>גלגל המזל נאחס <span>the hidden wheel game</span></h2><table id="gW"></table></section>
     <section class="card"><h2>גלגל הנאחס · שחק מול חבר <span>1-on-1 live duel in the wheel game</span></h2><table id="gV"></table></section>
+    <section class="card"><h2>באנרים לגלגל המזל <span>"משחק חדש" banners: clicks → arrived → played</span></h2><table id="gP"></table></section>
     <section class="card"><h2>גלגל המזל נאחס · stage by stage <span>stage reached · solved or lost</span></h2><div class="bars" id="stW"></div></section>
     <section class="card"><h2>זריקת קרן · cup by cup <span>stage reached · how each cup ended</span></h2><div class="bars" id="stC"></div></section>
     <section class="card"><h2>בעל הבית <span>the owner game, opened from the club logo</span></h2><table id="gO"></table></section>
@@ -231,6 +232,12 @@ td small{color:var(--mute);font-weight:500}
       ['Left in the middle', n(V.abandons), pct(V.abandons, V.starts) + ' of starts'],
       ['Average duel', secs(V.avg_secs), 'median ' + secs(V.median_secs)]
     ]);
+    var PR = d.promo || {}, PC = PR.clicks || {}, PA = PR.arrived || {}, PP = PR.played || {};
+    var PLACES = [['owner_end', 'בעל הבית · מסך הסיום'], ['acharaich_s2', 'אחרייך הפועל · לפני שלב 2'], ['acharaich_s4', 'אחרייך הפועל · לפני שלב 4']];
+    var sum = function (o) { return Object.keys(o).reduce(function (a, k) { return a + (o[k] || 0); }, 0); };
+    $('gP').innerHTML = rows([['All banners', n(sum(PC)) + ' clicks', n(sum(PA)) + ' arrived · ' + n(sum(PP)) + ' played']].concat(PLACES.map(function (x) {
+      return [x[1], n(PC[x[0]] || 0) + ' clicks', n(PA[x[0]] || 0) + ' arrived · ' + n(PP[x[0]] || 0) + ' played (' + pct(PP[x[0]] || 0, PC[x[0]] || 0) + ')'];
+    })));
     $('stW').innerHTML = bars(W.stages, function (k) { return 'stage ' + k; }, true) + (Object.keys(W.results || {}).length ? '<div class="legend" style="margin-top:8px">How stages ended:</div>' + bars(W.results, function (k) { return k === 'solved' ? 'solved' : k === 'lost' ? '3 mistakes' : k; }) : '') + (Object.keys(W.left_at || {}).length ? '<div class="legend" style="margin-top:8px">Left the page at stage:</div>' + bars(W.left_at, function (k) { return 'stage ' + k; }) : '');
     $('gC').innerHTML = gameRows(C, false) + rows([['3+ hits (counted as a win)', n(C.wins), pct(C.wins, C.finishes)]]);
     $('gO').innerHTML = rows([

@@ -1121,6 +1121,12 @@ function showGuide(next) {
   $('#guide-points').innerHTML = intro.concat(g.points).map((x) => `<li>${x}</li>`).join('');
   show($('#result'), false);
   show($('#loading'), false);
+  // stages 2 and 4: a banner for גלגל המזל נאחס under the button (opens in a new tab, the game here goes on)
+  const promo = $('#guide-promo');
+  if (promo) {
+    promo.classList.toggle('hidden', n !== 2 && n !== 4);
+    promo.dataset.promo = `acharaich_s${n}`; promo.href = `wheel/?src=promo_acharaich_s${n}`;
+  }
   show($('#tier2'), true);
   $('#tier2-go').focus();
 }

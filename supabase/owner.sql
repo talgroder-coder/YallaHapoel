@@ -16,7 +16,7 @@ begin
                     'corner_car_hint', 'corner_car_caught', 'owner_logo', 'owner_fake', 'owner_suggest',
                     'owner_news_shown', 'owner_news_close',
                     'wheel_hint', 'wheel_bone', 'wheel_swap', 'wheel_double', 'wheel_suggest',
-                    'duel_create', 'duel_invite', 'duel_join', 'duel_again') then
+                    'duel_create', 'duel_invite', 'duel_join', 'duel_again', 'promo_click') then
     raise exception 'name' using errcode = '22023';
   end if;
   if p_game not in ('home', 'acharaich', 'derby', 'corner', 'owner', 'wheel', 'duel') then raise exception 'game' using errcode = '22023'; end if;
@@ -188,6 +188,17 @@ begin
       'rematches', (select coalesce(sum(greatest(round - 1, 0)), 0) from public.duel_rooms where coalesce(joined_at, created_at) >= since),
       'players',   (select count(distinct p) from (select host_player p from public.duel_rooms where joined_at >= since
                                                     union select guest_player from public.duel_rooms where joined_at >= since) x where p is not null)
+    ),
+    -- banners for גלגל המזל נאחס: clicks by place (owner_end, acharaich_s2, acharaich_s4), arrivals on the wheel
+    -- with ?src=promo_<place>, and how many of those visits then started a wheel game (alone or against a friend)
+    'promo', jsonb_build_object(
+      'clicks',   (select coalesce(jsonb_object_agg(k, n), '{}'::jsonb) from (select coalesce(label, '?') k, count(*) n from ev where name = 'promo_click' group by 1) y),
+      'arrived',  (select coalesce(jsonb_object_agg(k, n), '{}'::jsonb) from (select substr(source, 7) k, count(distinct session) n from ev where name = 'visit' and game = 'wheel' and source like 'promo_%' group by 1) y),
+      'played',   (select coalesce(jsonb_object_agg(k, n), '{}'::jsonb) from (
+                     select substr(v.source, 7) k, count(distinct v.session) n from ev v
+                     where v.name = 'visit' and v.game = 'wheel' and v.source like 'promo_%'
+                       and exists (select 1 from ev g where g.session = v.session and g.name = 'game_start' and g.game in ('wheel', 'duel'))
+                     group by 1) y)
     ),
     'support', (select coalesce(jsonb_object_agg(k, n), '{}'::jsonb) from (select coalesce(label, 'other') k, count(*) n from ev where name = 'support_click' group by 1) x),
     'shares', (select count(*) from ev where name = 'share_click'),
