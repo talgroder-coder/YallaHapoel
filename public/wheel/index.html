@@ -333,7 +333,7 @@ button:disabled{cursor:default}
       <div class="dvs"><div class="me"><b id="dmMe"></b><em id="dmMs"></em><span class="ln" id="dmMl"></span></div><div><b id="dmOp"></b><em id="dmOs"></em><span class="ln" id="dmOl"></span></div></div>
       <p class="nextIn" id="dmNext"></p>
     </div>
-    <button type="button" class="ghost dNudge" id="dNudge1">⏰ תזרז אותו</button>
+    <button type="button" class="ghost dNudge" id="dNudge1">תזרז אותו</button>
     <div id="dmLeft" hidden><p class="small" style="margin:10px 0 6px">נראה שהחבר יצא מהמשחק.</p><button type="button" class="big" id="dForfeit1">לסיים בניצחון טכני</button></div>
   </div>
   <div data-v="wait">
@@ -342,11 +342,10 @@ button:disabled{cursor:default}
     <div class="dvs"><div class="me"><b id="dwMe"></b><em id="dwMs"></em></div><div><b id="dwOp"></b><em id="dwOs"></em></div></div>
     <div class="dots"><i></i><i></i><i></i></div>
     <p id="dWaitP">מחכים ליריב…</p>
-    <button type="button" class="ghost dNudge" id="dNudge2">⏰ תזרז אותו</button>
+    <button type="button" class="ghost dNudge" id="dNudge2">תזרז אותו</button>
     <div id="dLeft" hidden><p class="small" style="margin:10px 0 6px">נראה שהחבר יצא מהמשחק.</p><button type="button" class="big" id="dForfeit2">לסיים בניצחון טכני</button><button type="button" class="ghost" id="dNew2">פתיחת חדר חדש</button></div>
   </div>
   <div data-v="end">
-    <div class="crown" id="deIcon">🏆</div>
     <h2 id="deT"></h2>
     <div class="dvs"><div class="me" id="deMeBox"><b id="deMe"></b><em id="deMs"></em></div><div id="deOpBox"><b id="deOp"></b><em id="deOs"></em></div></div>
     <div class="series" id="deSeries"></div>
@@ -876,8 +875,8 @@ const DUEL = (() => {
   }
   // something that happened to me, for a pop-up on the friend's screen
   function event(t) { evN += 1; myEv = { t, n: evN }; live(true); }
-  const EV = { bankrupt: (n) => `${n} הלך לפירוק! 😂`, nachas: (n) => `איזה נאחס ל${n}! 😂`, solved: (n) => `${n} פתר את השם! 🔥`, failed: (n) => `${n} נפל בשלב 😅`,
-    dbl_hit: (n) => `${n} פגע בכפול או כלום! 😱`, dbl_miss: (n) => `${n} פספס בכפול או כלום 😂`, bone: (n) => `${n} לקח עצם 🦴` };
+  const EV = { bankrupt: (n) => `${n} הלך לפירוק!`, nachas: (n) => `איזה נאחס ל${n}!`, solved: (n) => `${n} פתר את השם!`, failed: (n) => `${n} נפל בשלב`,
+    dbl_hit: (n) => `${n} פגע בכפול או כלום!`, dbl_miss: (n) => `${n} פספס בכפול או כלום`, bone: (n) => `${n} לקח עצם` };
   let toastT = null;
   function toast(t, buzz) {
     const x = $('dToast'); x.textContent = t; x.hidden = false; x.style.animation = 'none'; void x.offsetWidth; x.style.animation = '';
@@ -888,7 +887,7 @@ const DUEL = (() => {
     const L = S && S[other() + '_live']; if (!L) return;
     const k = round;
     if (L.e && L.e.n) { if (seenEv[k] != null && L.e.n > seenEv[k] && EV[L.e.t]) toast(EV[L.e.t](opName())); seenEv[k] = L.e.n; } else if (seenEv[k] == null) seenEv[k] = 0;
-    if (typeof L.z === 'number') { if (seenZ[k] != null && L.z > seenZ[k]) toast(`${opName()} אומר: תזרז! ⏰`, true); seenZ[k] = L.z; } else if (seenZ[k] == null) seenZ[k] = 0;
+    if (typeof L.z === 'number') { if (seenZ[k] != null && L.z > seenZ[k]) toast(`${opName()} אומר: תזרז!`, true); seenZ[k] = L.z; } else if (seenZ[k] == null) seenZ[k] = 0;
   }
   function boardHtml(b) {
     return b ? b.split(' ').map((w) => {
@@ -935,7 +934,7 @@ const DUEL = (() => {
   function nudge(btn) {
     if (Date.now() - nudgeAt < 15000) { toast('שלחת כבר. עוד רגע אפשר שוב'); return; }
     nudgeAt = Date.now(); nudges += 1; live(true);
-    btn.textContent = '⏰ נשלח!'; setTimeout(() => { btn.textContent = '⏰ תזרז אותו'; }, 2000);
+    btn.textContent = 'נשלח!'; setTimeout(() => { btn.textContent = 'תזרז אותו'; }, 2000);
   }
   function forfeit() {
     rpc('duel_forfeit', { p_code: me.code, p_token: me.token }).then((v) => {
@@ -997,7 +996,6 @@ const DUEL = (() => {
     const res = S.forfeit ? (S.forfeit === other() ? 'win' : 'lose') : ms > os ? 'win' : ms < os ? 'lose' : 'draw';
     lastRes = res;
     $('opp').hidden = true;
-    $('deIcon').textContent = res === 'win' ? '🏆' : res === 'lose' ? '😤' : '🤝';
     $('deT').textContent = S.forfeit === other() ? `ניצחון טכני! ${opName()} יצא מהמשחק` : S.forfeit === me.role ? 'יצאת באמצע, אז זה הפסד טכני'
       : res === 'win' ? `ניצחת את ${opName()}!` : res === 'lose' ? `${opName()} ניצח הפעם` : 'תיקו!';
     $('deMe').textContent = myName(); $('deMs').textContent = fmt(ms); $('deOp').textContent = opName(); $('deOs').textContent = fmt(os);
@@ -1009,8 +1007,8 @@ const DUEL = (() => {
     const mine = S[me.role + '_again'], his = S[other() + '_again'];
     $('dAgain').disabled = !!mine;
     // the loser gets "נקמה!"
-    $('dAgain').textContent = mine ? `מחכים ש${opName()} יסכים…` : res === 'lose' ? (his ? 'יאללה, נקמה! 🔥' : 'נקמה! 🔥') : his ? 'יאללה, עוד סיבוב!' : 'עוד סיבוב';
-    $('deNote').hidden = !his || !!mine; $('deNote').textContent = res === 'win' ? `${opName()} רוצה נקמה! 😤` : `${opName()} רוצה עוד סיבוב`;
+    $('dAgain').textContent = mine ? `מחכים ש${opName()} יסכים…` : res === 'lose' ? (his ? 'יאללה, סיבוב נקמה!' : 'נקמה! עוד סיבוב') : his ? 'יאללה, עוד סיבוב!' : 'עוד סיבוב';
+    $('deNote').hidden = !his || !!mine; $('deNote').textContent = res === 'win' ? `${opName()} רוצה סיבוב נקמה` : `${opName()} רוצה עוד סיבוב`;
     ['endOv', 'resOv', 'stageCard'].forEach((id) => { $(id).hidden = true; });
     view('end');
     if (endedRound !== round && doneRound === round) {
@@ -1074,15 +1072,23 @@ const DUEL = (() => {
     const x = c.getContext('2d'); x.direction = 'rtl'; x.textAlign = 'center';
     const g = x.createRadialGradient(W / 2, 0, 40, W / 2, 200, 1000); g.addColorStop(0, '#5a0c18'); g.addColorStop(.6, '#1d070c'); g.addColorStop(1, '#07070a');
     x.fillStyle = g; x.fillRect(0, 0, W, H);
-    // a little wheel
+    // the wheel and the club logo side by side at the top
+    const WX = W / 2 + 100, LX = W / 2 - 100;
     const cols = ['#E2001A', '#fff', '#111', '#B80015', '#000', '#fff', '#E2001A', '#111', '#fff', '#6b7280', '#B80015', '#fff'];
-    cols.forEach((col, i) => { x.beginPath(); x.moveTo(W / 2, 150); x.arc(W / 2, 150, 80, (i * 30 - 90) * Math.PI / 180, ((i + 1) * 30 - 90) * Math.PI / 180); x.closePath(); x.fillStyle = col; x.fill(); });
-    x.beginPath(); x.arc(W / 2, 150, 80, 0, 7); x.lineWidth = 6; x.strokeStyle = '#E2001A'; x.stroke();
-    x.beginPath(); x.arc(W / 2, 150, 20, 0, 7); x.fillStyle = '#fff'; x.fill();
+    cols.forEach((col, i) => { x.beginPath(); x.moveTo(WX, 150); x.arc(WX, 150, 80, (i * 30 - 90) * Math.PI / 180, ((i + 1) * 30 - 90) * Math.PI / 180); x.closePath(); x.fillStyle = col; x.fill(); });
+    x.beginPath(); x.arc(WX, 150, 80, 0, 7); x.lineWidth = 6; x.strokeStyle = '#E2001A'; x.stroke();
+    x.beginPath(); x.arc(WX, 150, 20, 0, 7); x.fillStyle = '#fff'; x.fill();
+    x.beginPath(); x.arc(LX, 150, 84, 0, 7); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 6; x.strokeStyle = '#E2001A'; x.stroke();
+    try {
+      const logo = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = '../hapoel.png'; });
+      const r = Math.min(124 / logo.width, 124 / logo.height); x.drawImage(logo, LX - logo.width * r / 2, 150 - logo.height * r / 2, logo.width * r, logo.height * r);
+    } catch (e) { /* no logo */ }
     x.fillStyle = '#ff8a94'; x.font = '800 40px Heebo, sans-serif'; x.fillText('ראש בראש · גלגל המזל נאחס', W / 2, 300);
     const ms = S[me.role + '_score'], os = S[other() + '_score'];
-    const win = lastRes === 'win' ? myName() : lastRes === 'lose' ? opName() : '';
-    x.fillStyle = '#fff'; x.font = '900 88px Heebo, sans-serif'; x.fillText(win ? `${win} ניצח!` : 'תיקו!', W / 2, 420);
+    const head = lastRes === 'win' ? `ניצחתי את ${opName()}!` : lastRes === 'lose' ? `הפסדתי ל${opName()}...` : `תיקו מול ${opName()}!`;
+    let fs = 80; x.fillStyle = '#fff'; x.font = `900 ${fs}px Heebo, sans-serif`;
+    while (x.measureText(head).width > W - 100 && fs > 50) { fs -= 4; x.font = `900 ${fs}px Heebo, sans-serif`; }
+    x.fillText(head, W / 2, 420);
     const box = (bx, name, score, hi) => {
       x.fillStyle = 'rgba(255,255,255,.08)'; x.strokeStyle = hi ? '#E2001A' : 'rgba(255,255,255,.25)'; x.lineWidth = hi ? 8 : 3;
       x.beginPath(); x.roundRect(bx, 480, 420, 300, 36); x.fill(); x.stroke();
