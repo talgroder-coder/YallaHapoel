@@ -182,7 +182,7 @@ begin
       'invites',   (select count(*) from ev where name = 'duel_invite'),
       'invite_by', (select coalesce(jsonb_object_agg(k, n), '{}'::jsonb) from (select coalesce(label, '?') k, count(*) n from ev where name = 'duel_invite' group by 1) y),
       'inviters',  (select count(distinct player) from ev where name = 'duel_invite'),
-      'link_opens', (select count(distinct session) from ev where name = 'visit' and game = 'duel' and source = 'duel_invite'),
+      'link_opens', (select count(distinct session) from ev where name = 'visit' and source = 'duel_invite'),
       'joined',    (select count(*) from public.duel_rooms where joined_at >= since),
       'rounds',    (select coalesce(sum(rounds_done), 0) from public.duel_rooms where coalesce(joined_at, created_at) >= since),
       'rematches', (select coalesce(sum(greatest(round - 1, 0)), 0) from public.duel_rooms where coalesce(joined_at, created_at) >= since),

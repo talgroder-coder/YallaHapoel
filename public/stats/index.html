@@ -120,7 +120,7 @@ td small{color:var(--mute);font-weight:500}
     <section class="card"><h2>Derby Day <span>the hidden game</span></h2><table id="gD"></table></section>
     <section class="card"><h2>זריקת קרן <span>the hidden water-cup game</span></h2><table id="gC"></table></section>
     <section class="card"><h2>גלגל המזל נאחס <span>the hidden wheel game</span></h2><table id="gW"></table></section>
-    <section class="card"><h2>ראש בראש <span>1-on-1 against a friend (/duel/)</span></h2><table id="gV"></table></section>
+    <section class="card"><h2>גלגל הנאחס · שחק מול חבר <span>1-on-1 live duel in the wheel game</span></h2><table id="gV"></table></section>
     <section class="card"><h2>גלגל המזל נאחס · stage by stage <span>stage reached · solved or lost</span></h2><div class="bars" id="stW"></div></section>
     <section class="card"><h2>זריקת קרן · cup by cup <span>stage reached · how each cup ended</span></h2><div class="bars" id="stC"></div></section>
     <section class="card"><h2>בעל הבית <span>the owner game, opened from the club logo</span></h2><table id="gO"></table></section>
@@ -218,11 +218,11 @@ td small{color:var(--mute);font-weight:500}
       ['Saved to the leaderboard', n(WH.board)],
       ['Suggestions sent', n(WH.suggest)]
     ]);
-    var FROM = {home: 'home page', end: 'end of אחרייך הפועל', duel_new: 'after a duel', duel_gone: 'closed-room link', duel_share: 'shared result', duel_left: 'friend left', direct: 'direct link'};
+    var FROM = {wheel_intro: 'wheel first screen', duel_new: 'after a duel', duel_gone: 'closed-room link', duel_left: 'friend left'};
     var objTxt = function (o, names) { var k = Object.keys(o || {}); return k.length ? k.map(function (x) { return ((names && names[x]) || x) + ' ' + n(o[x]); }).join(' · ') : ''; };
     $('gV').innerHTML = rows([
       ['Rooms opened', n(DV.rooms), objTxt(DV.rooms_from, FROM)],
-      ['Invitations sent ("הזמן חבר לשחק נגדו")', n(DV.invites), n(DV.inviters) + ' people · ' + objTxt(DV.invite_by, {menu: 'share menu', whatsapp: 'WhatsApp', copy: 'copied link', result_share: 'result shared'})],
+      ['Invitations sent ("הזמן חבר לשחק נגדו")', n(DV.invites), n(DV.inviters) + ' people · ' + objTxt(DV.invite_by, {invite_menu: 'share menu', invite_wa: 'WhatsApp', copy: 'copied link', result_menu: 'result shared', result_wa: 'result shared'})],
       ['Invitation links opened', n(DV.link_opens)],
       ['Friends who joined (1-on-1 games)', n(DV.joined), pct(DV.joined, DV.rooms) + ' of rooms']
     ]) + rows([
