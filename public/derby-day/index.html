@@ -28,6 +28,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#07101c;color:var(--ink);font:16px/1.45 'Rubik',system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
 canvas{display:block;position:fixed;inset:0}
+#gl{width:100vw;height:100vh;height:100dvh}#cv{pointer-events:none}
 .panel{position:fixed;background:var(--glass);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 14px;backdrop-filter:blur(6px)}
 #top{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:min(620px,calc(100vw - 20px));display:flex;align-items:center;gap:8px;background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:7px 10px 9px;overflow:hidden}
 #mNum{flex:none;background:var(--red);color:#fff;font-weight:900;font-size:13px;border-radius:999px;padding:2px 9px}
@@ -93,10 +94,22 @@ kbd{background:rgba(255,255,255,.12);border-radius:6px;padding:1px 7px;font-fami
 #bAct.idle{opacity:.45}
 #brief{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(7,12,22,.55);z-index:5}
 #brief[hidden]{display:none}
+#selfie{position:fixed;inset:0;z-index:26;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;background:rgba(7,10,20,.78);backdrop-filter:blur(4px);cursor:pointer}
+#selfie[hidden]{display:none}
+#selfie .snap{margin:0;width:min(92vw,760px,calc((100vh - 150px) * 1.5));background:#fff;padding:10px 10px 0;border-radius:6px;box-shadow:0 30px 70px rgba(0,0,0,.6);transform:rotate(-2.5deg);animation:snapIn .55s cubic-bezier(.2,1.3,.4,1) both}
+#selfie img{display:block;width:100%;height:auto;border-radius:2px}
+#selfie figcaption{color:#111;font:900 clamp(18px,3.4vw,28px)/1 'Rubik',sans-serif;text-align:center;padding:12px 0 14px}
+#selfie .flash{position:fixed;inset:0;background:#fff;pointer-events:none;animation:flash .7s ease-out forwards}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+@keyframes snapIn{from{transform:rotate(-12deg) scale(.6);opacity:0}to{transform:rotate(-2.5deg) scale(1);opacity:1}}
 #intro{position:fixed;inset:0;z-index:30;background:#1a0f2e;cursor:pointer;transition:opacity .6s}
 #intro[hidden]{display:none}
 #intro.out{opacity:0;pointer-events:none}
-#introCv{position:absolute;inset:0;display:block}
+#introCv{position:absolute;inset:0;display:block;visibility:hidden}
+#intro .art{position:absolute;inset:0;background:#1a0f2e url(img/key_art.jpg) center 28%/cover no-repeat;animation:kb 9s ease-out forwards}
+#intro .art::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,15,46,.75) 0%,rgba(26,15,46,0) 38%,rgba(26,15,46,0) 70%,rgba(26,15,46,.85) 100%)}
+@keyframes kb{from{transform:scale(1.18)}to{transform:scale(1)}}
+@media (min-aspect-ratio:1/1){#intro .art{background-size:contain;background-position:center}#intro{background:#120a20}}
 #intro .ttl{position:absolute;left:0;right:0;top:max(5vh,22px);text-align:center;pointer-events:none;padding:0 16px}
 #intro .k{display:inline-block;color:#fff;background:#e30613;font-weight:900;font-size:clamp(14px,3.6vw,20px);padding:4px 14px;border-radius:999px;opacity:0;animation:inK .5s .9s forwards}
 #intro h2{margin:10px 0 0;color:#fff;font:900 clamp(44px,min(15vw,19vh),140px)/.95 'Rubik',sans-serif;letter-spacing:-.03em;text-shadow:0 6px 0 #e30613,0 14px 30px rgba(0,0,0,.6);opacity:0;transform:scale(2.4);animation:slam .45s 2s cubic-bezier(.2,1.4,.4,1) forwards;direction:ltr}
@@ -123,6 +136,7 @@ kbd{background:rgba(255,255,255,.12);border-radius:6px;padding:1px 7px;font-fami
 </style>
 </head>
 <body>
+<canvas id="gl"></canvas>
 <canvas id="cv"></canvas>
 
 <div id="hud" hidden>
@@ -138,6 +152,12 @@ kbd{background:rgba(255,255,255,.12);border-radius:6px;padding:1px 7px;font-fami
   <div id="hint"></div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="selfie" hidden role="dialog" aria-modal="true" aria-label="הסלפי עם אלטמן">
+  <figure class="snap"><img src="img/selfie.jpg" alt="סלפי של האוהד עם מספר 51 על הדשא, סדרנים רצים מאחור והיציע האדום בטירוף"><figcaption>הסלפי של העונה</figcaption></figure>
+  <button class="btn" id="sGo" type="button">יאללה, ממשיכים</button>
+  <i class="flash"></i>
+</div>
+
 <div id="brief" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="bTitle">
     <p class="ok" id="bOk"></p>
@@ -149,6 +169,7 @@ kbd{background:rgba(255,255,255,.12);border-radius:6px;padding:1px 7px;font-fami
 </div>
 
 <div id="intro" role="button" tabindex="0" aria-label="פתיח: צעדת אוהדי הפועל למשחק. לחיצה ממשיכה">
+  <div class="art"></div>
   <canvas id="introCv"></canvas>
   <button id="introSkip" type="button">דלג ›</button>
   <div class="ttl"><span class="k">״המופרעים של הפועל בכל מקום״</span><h2>Derby Day</h2></div>
@@ -203,7 +224,8 @@ kbd{background:rgba(255,255,255,.12);border-radius:6px;padding:1px 7px;font-fami
   <button class="tbtn" id="bAct" type="button">קפיצה</button>
 </div>
 
-<script>
+<script type="module">
+import {createWorld} from './world3d.js?v=1';
 {
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const $ = id => document.getElementById(id);
@@ -219,7 +241,8 @@ const B = {L: 8, R: 1432, T: 32, Bt: 792};
 const RUN_TOTAL = 300, SIGN_T = 1.2, MAX_STEWARDS = 10;
 // 4-4-2, x as a share of the pitch from the team's own goal, y as a share of its height
 const FORMATION = [[0.035, 0.5], [0.16, 0.17], [0.16, 0.39], [0.16, 0.61], [0.16, 0.83], [0.31, 0.14], [0.31, 0.38], [0.31, 0.62], [0.31, 0.86], [0.44, 0.36], [0.44, 0.64]];
-const NUMS = [1, 2, 4, 5, 3, 7, 6, 8, 11, 10, 9];
+// Hapoel: the most used XI of 2026/27 (GK Tzur; Leidner, Chico, Mayembo, Coco; Owusu, Kraev, Falcão, Alkukin; Altman, Boateng)
+const NUMS = [22, 16, 4, 5, 97, 35, 6, 98, 15, 51, 9], AWAY_NUMS = [1, 2, 4, 5, 3, 7, 6, 8, 11, 10, 9];
 // difficulty grows mission by mission: how many stewards are after you, and how fast (you jog at 235)
 const DIFF = {count: [0, 2, 2, 2, 3, 3], speed: [205, 164, 167, 170, 174, 178]};
 const GATE_NAMES = ['שער 2', 'שער 7', 'שער 5', 'שער 13', 'כורסא'];
@@ -246,7 +269,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hyp = Math.hypot, TAU = Math.PI * 2;
 const isTouch = matchMedia('(pointer:coarse)').matches;
 
-let dpr = 1, scale = 1, vw = 0, vh = 0, now = 0, ROT = false;
+let dpr = 1, scale = 1, vw = 0, vh = 0, now = 0, ROT = false, W3 = null;
 function resize() {
   dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
@@ -255,6 +278,7 @@ function resize() {
   scale = ROT ? clamp(Math.min(innerWidth / 470, innerHeight / 900), 0.55, 1.2) : clamp(Math.min(innerWidth / 820, innerHeight / 600), 0.42, 1.25);
   vw = (ROT ? innerHeight : innerWidth) / scale;   // world units visible along x
   vh = (ROT ? innerWidth : innerHeight) / scale;   // and along y
+  if (W3) W3.resize(innerWidth, innerHeight, dpr);
 }
 addEventListener('resize', resize); resize();
 
@@ -268,6 +292,8 @@ addCrowd(6, 6, STANDS_X - 4, WH - 6, 1100, homePal, false);
 addCrowd(240, 4, 1440, 26, 260, ['#e30613', '#ffffff', '#3a4254', '#e30613'], false);
 addCrowd(240, 800, 1440, WH - 4, 260, ['#e30613', '#ffffff', '#3a4254', '#e30613'], false);
 addCrowd(RS.x + 6, RS.y, WW - 6, RS.y + RS.h, 700, ['#ffd400', '#ffd400', '#ffd400', '#1e3a8a', '#ffffff'], true);
+W3 = createWorld({WW, WH, P, STANDS_X, FENCE_X, FENCE_W, GATES, RS, NET_X, NET_H, POLICE_X, B, SPONSORS, HOME, AWAY, crowd, logo: 'logo_white.png'});
+W3.resize(innerWidth, innerHeight, dpr);
 
 // ---------- sound ----------
 let AC = null, muted = false;
@@ -430,7 +456,7 @@ function buildTeams() {
   FORMATION.forEach((f, i) => {
     const hy = P.y + f[1] * P.h, hx = P.x + f[0] * P.w, ax = P.x + P.w - f[0] * P.w;
     G.home.push({x: hx, y: hy, hx, hy, gk: i === 0, num: i === 9 ? 51 : NUMS[i], dir: 0, jx: 0, jy: 0, jt: 0});
-    G.away.push({x: ax, y: hy, hx: ax, hy, gk: i === 0, num: NUMS[i], dir: Math.PI, jx: 0, jy: 0, jt: 0});
+    G.away.push({x: ax, y: hy, hx: ax, hy, gk: i === 0, num: AWAY_NUMS[i], dir: Math.PI, jx: 0, jy: 0, jt: 0});
   });
   G.star = G.home.find(p => p.num === 51);
   G.ball = {x: P.x + P.w / 2, y: P.y + P.h / 2, holder: G.home[9], to: null, t: 1.5};
@@ -483,7 +509,6 @@ function staffPitch() {
 }
 function missionTitle() {
   const M = MISSIONS[G.m]; if (!M) return '';
-  if (M.key === 'smoke') return `${M.title} (${G.grenades})`;
   if (M.key === 'run') return `להגיע ל-${G.runGoal} מטר ריצה`;
   return M.title;
 }
@@ -497,13 +522,14 @@ function showMission(quiet) {
 function advance(status) {
   G.mStatus[G.m] = status;
   track('stage', {game: 'derby', stage: G.m + 1, mission: MISSIONS[G.m].key, result: status, time_s: Math.round(G.t)});
+  const wasSelfie = MISSIONS[G.m].key === 'selfie';
   G.m++;
   if (status === 'done') sfx.ding();
   if (mission() === 'run') G.runGoal = Math.max(RUN_TOTAL, Math.ceil(G.dist) + 50);
   staffPitch();
   showMission(true);
   G.paused = true;                                   // freeze play, let the moment land, then explain the next mission
-  const g = G; setTimeout(() => { if (G === g && G.state !== 'over') openBrief(status); }, status === 'done' ? 1500 : 1100);
+  const g = G; setTimeout(() => { if (G === g && G.state !== 'over') (wasSelfie && status === 'done' ? showSelfie : openBrief)(status); }, status === 'done' ? 1500 : 1100);
 }
 function openBrief(status) {
   const M = MISSIONS[G.m]; if (!M) return;
@@ -519,7 +545,21 @@ function openBrief(status) {
   $('brief').hidden = false;
   touchVec = {x: 0, y: 0};
 }
+// after the selfie mission: the photo itself, then the next mission
+function showSelfie(status) {
+  G.paused = true; G.selfieStatus = status;
+  $('toast').classList.remove('show');
+  const box = $('selfie'), f = box.querySelector('.flash');
+  f.style.animation = 'none'; void f.offsetWidth; f.style.animation = '';
+  box.hidden = false; touchVec = {x: 0, y: 0};
+}
+function closeSelfie() {
+  if (!G || $('selfie').hidden) return false;
+  $('selfie').hidden = true; openBrief(G.selfieStatus); return true;
+}
+$('selfie').addEventListener('click', closeSelfie);
 function closeBrief() {
+  if (closeSelfie()) return;
   if (!G || !G.paused || $('brief').hidden) return;
   G.paused = false; $('brief').hidden = true;
   actLatch = false; prevAct = true; touchAct = false;
@@ -1200,28 +1240,55 @@ function drawMinimap() {
   dot(G.player, '#ffffff', 4); dot(G.player, HOME.c1, 2.5);
 }
 let lastDt = 0.016;
+// labels and rings stay flat on screen, over the 3D picture
+function label2(text, q, color = '#ffffff') {
+  if (!q.ok) return;
+  ctx.font = '800 15px Rubik,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.65)';
+  ctx.strokeText(text, q.x, q.y); ctx.fillStyle = color; ctx.fillText(text, q.x, q.y);
+}
+function ring2(q, frac, color, rad = 26) {
+  if (!q.ok) return;
+  ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(q.x, q.y, rad, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = color; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(q.x, q.y, rad, -Math.PI / 2, -Math.PI / 2 + TAU * frac); ctx.stroke();
+}
+function drawOverlay(mk) {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const S = W3.toScreen, p = G.player;
+  for (const s of G.stewards) {
+    if (s.alert && s.delay <= 0 && (s.active || G.state === 'stage1')) label2(s.plantT > 0 ? 'עצור!' : '!', S(s.x, s.y, 78), '#ff4d4d');
+  }
+  if (mk === 'selfie' && G.star) label2('סלפי', S(G.star.x, G.star.y, 84));
+  if (mk === 'sign') { const o = nearest(G.away); if (o) label2('תתקרב אליו', S(o.x, o.y, 84)); }
+  const me = S(p.x, p.y, 34);
+  if (G.sign > 0) ring2(me, G.sign / SIGN_T, '#ffffff');
+  if (G.charge) {
+    const pw = chargePower(G.charge.t);
+    ring2(me, pw, `rgb(255,${Math.round(255 - pw * 220)},${Math.round(255 - pw * 230)})`, 30);
+    const a = S(p.x, p.y, 2), b = S(p.x + Math.cos(p.dir) * 90, p.y + Math.sin(p.dir) * 90, 2);
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 3; ctx.setLineDash([6, 7]);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]);
+  }
+}
 function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#07101c'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.clearRect(0, 0, cv.width, cv.height);
   let fx, fy;
   if (G) {
     const f = G.paused && G.focus ? G.focus : G.player;
     if (!G.paused) G.focus = null;
     if (!G.cam) G.cam = {x: f.x, y: f.y};
-    const k = 1 - Math.exp(-(G.paused ? 3 : 14) * lastDt);
+    const k = 1 - Math.exp(-(G.paused ? 3 : 8) * lastDt);
     G.cam.x += (f.x - G.cam.x) * k; G.cam.y += (f.y - G.cam.y) * k;
     fx = G.cam.x; fy = G.cam.y;
   }
-  else { fx = WW / 2 + Math.sin(now * 0.15) * 500; fy = WH / 2 + Math.cos(now * 0.11) * 200; }
-  const cx = vw >= WW ? WW / 2 : clamp(fx, vw / 2, WW - vw / 2);
-  const cy = vh >= WH ? WH / 2 : clamp(fy, vh / 2, WH - vh / 2);
+  else { fx = WW / 2 + Math.sin(now * 0.15) * 300; fy = WH / 2; }
   let shx = 0, shy = 0;
   if (G && G.shake > 0) { shx = rnd(-6, 6) * G.shake; shy = rnd(-6, 6) * G.shake; }
-  const s = dpr * scale;
-  ctx.translate(cv.width / 2, cv.height / 2); ctx.scale(s, s);
-  if (ROT) ctx.rotate(-Math.PI / 2);
-  ctx.translate(-cx + shx, -cy + shy);
-  drawWorld(lastDt);
+  const mk = G ? mission() : null;
+  let target = null;
+  if (G && G.state !== 'over') { const p = G.player; target = G.state === 'stage1' ? (p.x < FENCE_MID ? {x: FENCE_X, y: p.y} : {x: P.x + 40, y: p.y}) : objective(); }
+  W3.render({G, fx, fy, shx, shy, rot: ROT, dt: lastDt, now, mission: mk, star: G && G.star, target, chargePow: G && G.charge ? chargePower(G.charge.t) : 0});
+  if (G && G.state !== 'over') drawOverlay(mk);
 }
 
 // ---------- loop ----------
