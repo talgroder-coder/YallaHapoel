@@ -49,6 +49,21 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 #quitYes{width:100%;background:var(--red);color:#fff;border:0;border-radius:999px;font-weight:900;font-size:18px;padding:13px;min-height:50px}
 #quitNo{position:absolute;top:12px;left:12px;width:36px;height:36px;border-radius:50%;border:0;background:#f1ede6;color:#15171c;display:grid;place-items:center;padding:0}
 #quitNo svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#news{position:absolute;inset:0;z-index:32;background:rgba(0,0,0,.66);display:flex;align-items:center;justify-content:center;padding:20px}
+#news[hidden]{display:none}
+#news .nc{position:relative;width:100%;max-width:350px;background:#fff;color:#15171c;border-radius:22px;border-top:8px solid var(--red);padding:30px 18px 18px;text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.45);animation:qIn .35s cubic-bezier(.2,1.3,.4,1)}
+#news .nk{font-size:13px;font-weight:800;color:var(--red)}
+#news h2{margin:2px 0 8px;font-size:28px;font-weight:900}
+#news p{margin:0 0 12px;font-size:15.5px;line-height:1.45;color:#333}
+#news .nq{font-weight:800;color:#15171c}
+#news .nba{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+#news figure{margin:0;position:relative}
+#news img{width:100%;height:auto;display:block;border-radius:12px}
+#news figcaption{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px}
+#news figure:last-child figcaption{background:var(--red)}
+#news .nm{font-size:13px;color:#666;margin:0}
+#newsX{position:absolute;top:12px;left:12px;width:36px;height:36px;border-radius:50%;border:0;background:#f1ede6;color:#15171c;display:grid;place-items:center;padding:0}
+#newsX svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 @keyframes qIn{from{opacity:0;transform:translateY(14px) scale(.94)}}
 .meters{display:flex;gap:8px}
 .meter{flex:1;background:rgba(8,10,16,.85);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -249,6 +264,14 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 <body>
 <div id="app">
   <button type="button" id="quit" aria-label="יציאה מהמשחק וחזרה למסך הראשי"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+  <div id="news" hidden role="dialog" aria-modal="true" aria-labelledby="newsH"><div class="nc">
+    <button type="button" id="newsX" aria-label="סגירה"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+    <div class="nk">שיפרנו את המשחק בזכותכם</div>
+    <h2 id="newsH">שמענו אתכם</h2>
+    <p>בתיבת ההצעות מישהו כתב: <b class="nq">״חלאס עם הצהוב בכדור בתחילת המשחק״</b>. צודק. החלפנו.</p>
+    <div class="nba"><figure><img src="news-before.jpg" alt="לפני: כדור צהוב בבריכה" width="200" height="150"><figcaption>לפני</figcaption></figure><figure><img src="news-after.jpg" alt="אחרי: כדור אדום בבריכה" width="200" height="150"><figcaption>אחרי</figcaption></figure></div>
+    <p class="nm">יש לכם עוד רעיון? תיבת ההצעות מחכה בסוף המשחק.</p>
+  </div></div>
   <div id="quitAsk" hidden role="dialog" aria-modal="true" aria-labelledby="quitQ"><div class="qc">
     <button type="button" id="quitNo" aria-label="חזרה למשחק"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
     <p id="quitQ">לחזור למסך הראשי?</p>
@@ -803,7 +826,20 @@ function opening() {
 async function intro() {
   await opening();
   $('title').hidden = false;
+  showNews();
 }
+/* one-time note: a change made thanks to a suggestion (shown once per browser, closed with the X) */
+const NEWS_KEY = 'owner_news_ball';
+const NEWS_UNTIL = Date.parse('2026-12-06T00:00:00+02:00'); // stop showing it after Saturday night, Israel time
+function showNews() {
+  if (Date.now() >= NEWS_UNTIL) return;
+  try { if (localStorage.getItem(NEWS_KEY)) return; localStorage.setItem(NEWS_KEY, '1'); } catch (e) { /* private mode: still show */ }
+  $('news').hidden = false; $('newsX').focus();
+}
+const newsClose = () => { $('news').hidden = true; };
+$('newsX').addEventListener('click', newsClose);
+$('news').addEventListener('click', (e) => { e.stopPropagation(); if (e.target === $('news')) newsClose(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('news').hidden) newsClose(); });
 $('go').onclick = async () => {
   $('title').hidden = true;
   await film('contract', 'ברוך הבא ליום הראשון שלך כבעל הבית', 3000);
