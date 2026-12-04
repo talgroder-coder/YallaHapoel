@@ -275,6 +275,14 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 #share{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:360px;min-height:52px;border:0;border-radius:999px;background:#1FAF54;color:#fff;font:900 18px Heebo,sans-serif;box-shadow:0 10px 26px rgba(31,175,84,.3)}
 #share svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #share.done{background:#1f7a3a}
+#derbyHint{width:100%;max-width:360px;background:#1b2130;border:1px dashed rgba(255,255,255,.28);border-radius:18px;padding:14px 14px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+#derbyHint .dcar{width:64px;height:32px;animation:dcar 2.6s ease-in-out infinite}
+@keyframes dcar{0%,100%{transform:translateX(0)}50%{transform:translateX(-10px)}}
+#derbyHint b{font-size:16px}
+#derbyHint p{margin:0;font-size:14.5px;color:#c9d1dc;line-height:1.45}
+#dhGo{margin-top:6px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid rgba(255,255,255,.35);color:#fff;text-decoration:none;font-weight:900;font-size:15px}
+#dhGo:focus-visible{outline:3px solid var(--red2);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){#derbyHint .dcar{animation:none}}
 #rate .rmsg{font-size:13px;color:#7fe0a0;font-weight:700;min-height:18px}
 </style>
 </head>
@@ -402,6 +410,12 @@ button{font-family:inherit;cursor:pointer;color:inherit}
       <div class="rmsg" id="rMsg" aria-live="polite"></div>
     </section>
     <button type="button" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12 M7 8l5-5 5 5 M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>שתפו את המשחק</span></button>
+    <section id="derbyHint" aria-labelledby="dhT">
+      <svg class="dcar" viewBox="0 0 64 32" aria-hidden="true"><path d="M6 22 L9 13 Q11 9 16 9 L42 9 Q47 9 50 13 L55 18 Q60 19 60 23 L60 25 L4 25 L4 24 Q4 22 6 22 Z" fill="#d7263d"/><path d="M17 12 L27 12 L27 18 L13 18 Z M30 12 L41 12 Q44 12 46 15 L48 18 L30 18 Z" fill="#cfe3f2"/><circle cx="17" cy="25" r="5" fill="#15171c"/><circle cx="17" cy="25" r="2" fill="#aab4c2"/><circle cx="47" cy="25" r="5" fill="#15171c"/><circle cx="47" cy="25" r="2" fill="#aab4c2"/></svg>
+      <b id="dhT">רוצה עוד משחק?</b>
+      <p>במסך הראשי יש מכונית אדומה מיוחדת. מי שלוחץ עליה, מגיע לדרבי.</p>
+      <a id="dhGo" href="../?src=owner_derby">למסך הראשי</a>
+    </section>
     <form id="sugg">
       <b>יש לך הצעה למשחק?</b>
       <label for="suggText" style="font-size:13px;color:#aab4c2">רעיון, טעות שמצאת, החלטה שחסרה. אנחנו קוראים הכל.</label>
