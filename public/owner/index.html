@@ -22,7 +22,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
-<script src="../analytics.js?v=14"></script>
+<script src="../analytics.js?v=15"></script>
+<script src="../wheel-promo.js?v=1" defer></script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* בעל הבית. You took the city's red water-polo club over from the fans' trust. Every
@@ -117,6 +118,14 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 .opt.shake{animation:shake .35s}
 .yes{font-size:16px;font-weight:900;color:#fff;background:#15171c;border:0;border-radius:14px;min-height:48px;animation:pop .25s ease both;transition:transform .12s}
 .yes.pressed{transform:scale(.96);background:#9b1526}
+/* the first "כן" (the CEO's welcome): the button stays as it is; a pulsing ring around it and a bouncing "לחצו כאן" above it */
+.yes.cta{position:relative;overflow:visible;margin-top:30px}
+.yes.cta::before{content:"";position:absolute;inset:-5px;border-radius:18px;border:3px solid #E2001A;pointer-events:none;animation:ctaRing 1.3s ease-out .4s infinite}
+.yes.cta::after{content:"לחצו כאן ↓";position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);background:#E2001A;color:#fff;font-size:13px;font-weight:900;padding:3px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;animation:ctaHop 1.3s ease-in-out .4s infinite}
+.yes.cta.pressed::before,.yes.cta.pressed::after{display:none}
+@keyframes ctaRing{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}
+@keyframes ctaHop{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
+@media (prefers-reduced-motion:reduce){.yes.cta::before,.yes.cta::after{animation:none}}
 .homebar{height:16px;display:flex;justify-content:center;align-items:center}
 .homebar i{width:90px;height:4px;border-radius:2px;background:#15171c}
 #err{position:absolute;inset:0;z-index:4;background:rgba(10,12,18,.55);display:flex;align-items:center;justify-content:center;padding:14px}
@@ -410,6 +419,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
       <div class="rmsg" id="rMsg" aria-live="polite"></div>
     </section>
     <button type="button" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12 M7 8l5-5 5 5 M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>שתפו את המשחק</span></button>
+    <a class="wpromo" data-promo="owner_end" href="../wheel/?src=promo_owner_end"></a>
     <section id="derbyHint" aria-labelledby="dhT">
       <svg class="dcar" viewBox="0 0 64 32" aria-hidden="true"><path d="M6 22 L9 13 Q11 9 16 9 L42 9 Q47 9 50 13 L55 18 Q60 19 60 23 L60 25 L4 25 L4 24 Q4 22 6 22 Z" fill="#d7263d"/><path d="M17 12 L27 12 L27 18 L13 18 Z M30 12 L41 12 Q44 12 46 15 L48 18 L30 18 Z" fill="#cfe3f2"/><circle cx="17" cy="25" r="5" fill="#15171c"/><circle cx="17" cy="25" r="2" fill="#aab4c2"/><circle cx="47" cy="25" r="5" fill="#15171c"/><circle cx="47" cy="25" r="2" fill="#aab4c2"/></svg>
       <b id="dhT">רוצה עוד משחק?</b>
@@ -894,7 +904,7 @@ $('start').onclick = async () => {
   add('in', 'ברוך הבא, בעל הבית.\nשנתחיל לנהל את הקבוצה?');
   await sleep(300);
   const y = document.createElement('button');
-  y.type = 'button'; y.className = 'yes'; y.textContent = 'כן';
+  y.type = 'button'; y.className = 'yes cta'; y.textContent = 'כן';
   y.onclick = async () => { if (busy) return; busy = true; await press(y); add('out', 'כן'); await sleep(500); busy = false; decision(0); };
   acts.appendChild(y);
 };
