@@ -206,7 +206,16 @@ td small{color:var(--mute);font-weight:500}
     }
     $('gA').innerHTML = gameRows(A, false);
     $('gD').innerHTML = gameRows(D, true);
-    $('gW').innerHTML = gameRows(W, false);
+    var WH = d.wheel || {};
+    $('gW').innerHTML = gameRows(W, false) + rows([
+      ['Opened from the black car (home page)', n(WH.car)],
+      ['Hints shown (after 2 mistakes)', n(WH.hint)],
+      ['"זרוק עצם" used', n(WH.bone)],
+      ['"להחליף" used', n(WH.swap)],
+      ['"כפול או כלום": hit / miss', n(WH.double_hit) + ' / ' + n(WH.double_miss)],
+      ['Saved to the leaderboard', n(WH.board)],
+      ['Suggestions sent', n(WH.suggest)]
+    ]);
     $('stW').innerHTML = bars(W.stages, function (k) { return 'stage ' + k; }, true) + (Object.keys(W.results || {}).length ? '<div class="legend" style="margin-top:8px">How stages ended:</div>' + bars(W.results, function (k) { return k === 'solved' ? 'solved' : k === 'lost' ? '3 mistakes' : k; }) : '') + (Object.keys(W.left_at || {}).length ? '<div class="legend" style="margin-top:8px">Left the page at stage:</div>' + bars(W.left_at, function (k) { return 'stage ' + k; }) : '');
     $('gC').innerHTML = gameRows(C, false) + rows([['3+ hits (counted as a win)', n(C.wins), pct(C.wins, C.finishes)]]);
     $('gO').innerHTML = rows([

@@ -14,7 +14,8 @@ begin
   if p_name not in ('visit', 'game_start', 'game_end', 'play_again', 'stage', 'game_abandon', 'score_saved',
                     'board_open', 'howto_open', 'car_hint', 'car_caught', 'support_click', 'share_click',
                     'corner_car_hint', 'corner_car_caught', 'owner_logo', 'owner_fake', 'owner_suggest',
-                    'owner_news_shown', 'owner_news_close') then
+                    'owner_news_shown', 'owner_news_close',
+                    'wheel_hint', 'wheel_bone', 'wheel_swap', 'wheel_double', 'wheel_suggest') then
     raise exception 'name' using errcode = '22023';
   end if;
   if p_game not in ('home', 'acharaich', 'derby', 'corner', 'owner', 'wheel') then raise exception 'game' using errcode = '22023'; end if;
@@ -161,6 +162,17 @@ begin
       'news_close', (select coalesce(jsonb_object_agg(k, n), '{}'::jsonb) from (select coalesce(label, '?') k, count(*) n from ev where name = 'owner_news_close' group by 1) y),
       'rating',   public.owner_rating_summary(),
       'rated_in_period', (select count(*) from public.owner_ratings where created_at >= since)
+    ),
+    -- גלגל המזל נאחס: the help buttons and "כפול או כלום"
+    'wheel', jsonb_build_object(
+      'hint',   (select count(*) from ev where name = 'wheel_hint'),
+      'bone',   (select count(*) from ev where name = 'wheel_bone'),
+      'swap',   (select count(*) from ev where name = 'wheel_swap'),
+      'double_hit',  (select count(*) from ev where name = 'wheel_double' and label = 'hit'),
+      'double_miss', (select count(*) from ev where name = 'wheel_double' and label = 'miss'),
+      'suggest', (select count(*) from ev where name = 'wheel_suggest'),
+      'car',    (select count(distinct session) from ev where name = 'visit' and game = 'wheel' and source = 'home_car'),
+      'board',  (select count(*) from public.wheel_scores where created_at >= since)
     ),
     'support', (select coalesce(jsonb_object_agg(k, n), '{}'::jsonb) from (select coalesce(label, 'other') k, count(*) n from ev where name = 'support_click' group by 1) x),
     'shares', (select count(*) from ev where name = 'share_click'),

@@ -88,6 +88,10 @@
     else if (name === 'owner_fake') log('owner_fake', 'owner', params.stage);
     else if (name === 'owner_suggest') log('owner_suggest', 'owner');
     else if (name === 'owner_share') log('share_click', 'owner', null, params.method);
+    else if (name === 'wheel_share') log('share_click', 'wheel', null, params.method);
+    else if (name === 'wheel_hint' || name === 'wheel_bone' || name === 'wheel_swap') log(name, 'wheel', params.stage);
+    else if (name === 'wheel_double') log('wheel_double', 'wheel', params.stage, params.result);
+    else if (name === 'wheel_suggest') log('wheel_suggest', 'wheel');
     else if (name === 'owner_news_shown') log('owner_news_shown', 'owner');
     else if (name === 'owner_news_close') log('owner_news_close', 'owner', null, params.how);
   };

@@ -28,6 +28,10 @@ create table if not exists public.wheel_scores (
 -- "כפול או כלום" can double the score once a stage (from stage 2): allow up to 16x
 alter table public.wheel_scores drop constraint if exists wheel_scores_score_check;
 alter table public.wheel_scores add constraint wheel_scores_score_check check (score between 0 and 5000000);
+-- the gate the player sits in, as in Derby Day
+alter table public.wheel_scores add column if not exists gate text;
+alter table public.wheel_scores drop constraint if exists wheel_scores_gate_check;
+alter table public.wheel_scores add constraint wheel_scores_gate_check check (gate is null or gate in ('שער 2', 'שער 7', 'שער 5', 'שער 13', 'כורסא'));
 create index if not exists wheel_scores_score_idx on public.wheel_scores (score desc, created_at asc);
 alter table public.wheel_scores enable row level security;
 drop policy if exists "read wheel scores" on public.wheel_scores;
@@ -54,7 +58,8 @@ begin
 end;
 $$;
 
-create or replace function public.submit_wheel_score(p_game uuid, p_name text, p_score integer, p_solved integer, p_time integer)
+drop function if exists public.submit_wheel_score(uuid, text, integer, integer, integer);
+create or replace function public.submit_wheel_score(p_game uuid, p_name text, p_gate text, p_score integer, p_solved integer, p_time integer)
 returns void
 language plpgsql security definer set search_path = public
 as $$
@@ -72,6 +77,7 @@ begin
   -- a solved stage is worth at most ~30,000 (every letter at 1,000 plus the solve bonus); an unsolved one 0;
   -- "כפול או כלום" may double the total up to 4 times (stages 2-5)
   if p_score is null or p_score < 0 or p_score > p_solved * 30000 * 16 then raise exception 'score' using errcode = '22023'; end if;
+  if p_gate is null or p_gate not in ('שער 2', 'שער 7', 'שער 5', 'שער 13', 'כורסא') then raise exception 'gate' using errcode = '22023'; end if;
   if lower(nm) ~ '(מכבי|מכב״י|מכב"י|maccabi|makabi|maccabbi|mtfc|mhfc)' then
     raise exception 'name' using errcode = '22023';
   end if;
@@ -82,10 +88,10 @@ begin
     raise exception 'busy' using errcode = '22023';
   end if;
   update wheel_games set used_at = now() where id = g.id;
-  insert into wheel_scores (player_id, name, score, solved, time_s) values (g.player_id, nm, p_score, p_solved, p_time);
+  insert into wheel_scores (player_id, name, gate, score, solved, time_s) values (g.player_id, nm, p_gate, p_score, p_solved, p_time);
 end;
 $$;
 revoke all on function public.start_wheel_game(uuid) from public;
-revoke all on function public.submit_wheel_score(uuid, text, integer, integer, integer) from public;
+revoke all on function public.submit_wheel_score(uuid, text, text, integer, integer, integer) from public;
 grant execute on function public.start_wheel_game(uuid) to anon, authenticated;
-grant execute on function public.submit_wheel_score(uuid, text, integer, integer, integer) to anon, authenticated;
+grant execute on function public.submit_wheel_score(uuid, text, text, integer, integer, integer) to anon, authenticated;
