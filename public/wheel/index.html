@@ -130,7 +130,7 @@ button:disabled{cursor:default}
   <ul class="rules">
     <li>מסובבים את הגלגל ובוחרים אות. כל הופעה שלה שווה את הסכום בגלגל.</li>
     <li>את <b>א, ה, ו, י</b> קונים ב־250 נקודות.</li>
-    <li><b>פשיטת רגל</b> מאפסת את נקודות השלב. <b>שער עצמי</b> ואות שלא בלוח הן טעות.</li>
+    <li><b>הולכים לפירוק</b> מאפס את נקודות השלב. <b>איזה נאחס</b> ואות שלא בלוח הן טעות.</li>
     <li>יודעים את התשובה? לוחצים <b>לפתור</b> ומקלידים את האותיות החסרות. תשובה לא נכונה היא טעות.</li>
     <li>3 טעויות והשלב נגמר בלי נקודות. מי שפותר מוקדם מקבל בונוס על כל אות שעוד מוסתרת.</li>
   </ul>
@@ -194,9 +194,9 @@ const VOWEL_COST = 250, SOLVE_BONUS = 100, STRIKES = 3;
 /* ---------- the wheel: 12 slices, no yellow ---------- */
 const SL = [
   { v: 500, bg: '#E2001A', fg: '#fff' }, { v: 200, bg: '#fff', fg: '#111' }, { v: 800, bg: '#111', fg: '#fff' },
-  { v: 300, bg: '#B80015', fg: '#fff' }, { v: 'bank', t: 'פשיטת רגל', bg: '#000', fg: '#fff' }, { v: 600, bg: '#fff', fg: '#111' },
+  { v: 300, bg: '#B80015', fg: '#fff' }, { v: 'bank', t: 'הולכים לפירוק', bg: '#000', fg: '#fff' }, { v: 600, bg: '#fff', fg: '#111' },
   { v: 400, bg: '#E2001A', fg: '#fff' }, { v: 1000, bg: '#111', fg: '#fff' }, { v: 250, bg: '#fff', fg: '#111' },
-  { v: 'own', t: 'שער עצמי', bg: '#6b7280', fg: '#fff' }, { v: 700, bg: '#B80015', fg: '#fff' }, { v: 150, bg: '#fff', fg: '#111' },
+  { v: 'own', t: 'איזה נאחס', bg: '#6b7280', fg: '#fff' }, { v: 700, bg: '#B80015', fg: '#fff' }, { v: 150, bg: '#fff', fg: '#111' },
 ];
 const N = SL.length, A = 360 / N;
 (function drawWheel() {
@@ -207,7 +207,7 @@ const N = SL.length, A = 360 / N;
     const label = x.t || x.v.toLocaleString('en-US'), small = !!x.t;
     // numbers sit across the slice; Hebrew words run along it (from the rim toward the hub), so they stay inside
     s += small
-      ? `<text transform="rotate(${i * A - 90}) translate(60 0)${Math.cos((i * A - 90) * Math.PI / 180) < 0 ? ' rotate(180)' : ''}" text-anchor="middle" dominant-baseline="middle" direction="rtl" font-family="Heebo,sans-serif" font-weight="900" font-size="10" fill="${x.fg}">${label}</text>`
+      ? `<text transform="rotate(${i * A - 90}) translate(60 0)${Math.cos((i * A - 90) * Math.PI / 180) < 0 ? ' rotate(180)' : ''}" text-anchor="middle" dominant-baseline="middle" direction="rtl" font-family="Heebo,sans-serif" font-weight="900" font-size="${label.length > 10 ? 8.6 : 10}" fill="${x.fg}">${label}</text>`
       : `<text transform="rotate(${i * A - 90}) translate(67 0) rotate(90)" text-anchor="middle" dominant-baseline="middle" font-family="Heebo,sans-serif" font-weight="900" font-size="12.5" fill="${x.fg}">${label}</text>`;
   });
   s += '<circle r="98" fill="none" stroke="#fff" stroke-width="3"/>';
@@ -317,9 +317,9 @@ $('spin').onclick = () => {
 function landed(s) {
   G.spinning = false;
   if (s.v === 'bank') {
-    G.stageScore = 0; render(); say('פשיטת רגל! נקודות השלב התאפסו', 'bad'); return;
+    G.stageScore = 0; render(); say('הולכים לפירוק! נקודות השלב התאפסו', 'bad'); return;
   }
-  if (s.v === 'own') { strike('שער עצמי! זו טעות'); return; }
+  if (s.v === 'own') { strike('איזה נאחס! זו טעות'); return; }
   G.spinVal = s.v; render(); say(`${fmt(s.v)} לכל הופעה. בחרו אות`);
 }
 function strike(text) {
