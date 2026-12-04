@@ -90,11 +90,19 @@ td small{color:var(--mute);font-weight:500}
 .hero .hv{font-size:84px;font-weight:900;line-height:1;margin:4px 0 2px;font-variant-numeric:tabular-nums}
 .hero .hs{color:var(--soft);font-size:13.5px}
 .lg{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+/* desktop: the big number on one side, the games list next to it at phone width (names close to their numbers) */
+@media(min-width:760px){
+  .hero{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,460px);column-gap:40px;align-items:center}
+  .hero .hl,.hero .hv,.hero .hs{grid-column:1}
+  .hero .lg{grid-column:2;grid-row:1 / span 3;margin-top:0}
+  .lg .r{grid-template-columns:170px minmax(0,1fr) 34px}
+}
 .lg .r{display:grid;grid-template-columns:120px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:13.5px}
 .lg .r i{display:block;height:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
 .lg .r i b{display:block;height:100%;background:var(--red2);border-radius:6px}
 .lg .r em{font-style:normal;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
 .lg .r.off{color:var(--mute)}
+.lg .r span{text-align:right;unicode-bidi:plaintext;line-height:1.25}
 .ov4{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}
 @media(min-width:760px){.ov4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .gt th{color:var(--mute);font-weight:600;font-size:11.5px;text-align:right;padding:0 0 6px}
