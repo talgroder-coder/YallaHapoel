@@ -3,14 +3,15 @@
 export const START_DISTANCE = 1000; // metres from the stadium
 export const START_TOLERANCE = 200; // accept starts 0.8–1.2 km out
 export const ARRIVED_DISTANCE = 150; // closer than this = you reached the ground
-// Yalla Hapoel: 10 stages, mixed so no two of a kind come in a row.
+// Yalla Hapoel: 10 stages, mixed so no two of a kind come in a row; each worth up to 1,000.
 //  walk  – Street View, 1 km from a Ligat HaAl ground (up to 1,000, less as you get closer)
 //  sky   – a European ground from above, pick 1 of 6 in 20 s (50 per second left)
 //  quiz  – a wiki question, 4 options (2 for "which came first") in 10 s (100 per second left)
 //  speed – 3 true/false wiki facts in 15 s (300 each, +100 for all three)
 export const STAGES = [
-  { pool: 'il', mode: 'walk', distance: 1000, guide: 'walk1' },
+  // a quick, easy 2-option question first (many players left during the long walk when it came first)
   { mode: 'quiz', q: 'first', distance: 0, guide: 'first' },
+  { pool: 'il', mode: 'walk', distance: 1000, guide: 'walk1' },
   { pool: 'eu', mode: 'sky', distance: 0, guide: 'sky1' },
   { mode: 'quiz', q: 'tifo', distance: 0, guide: 'tifo' },
   { mode: 'quiz', q: 'titles', distance: 0, guide: 'titles' },

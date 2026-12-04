@@ -1116,7 +1116,9 @@ function showGuide(next) {
   $('#tier2-badge').textContent = g.badge;
   $('#tier2-title').textContent = g.title;
   $('#guide-steps').textContent = g.text;
-  $('#guide-points').innerHTML = g.points.map((x) => `<li>${x}</li>`).join('');
+  // before the first stage: how the whole game scores
+  const intro = n === 1 ? [`<b>${ROUNDS} שלבים</b>, בכל אחד עד <b>1,000</b> נקודות. ככל שעונים מהר יותר, מקבלים יותר.`] : [];
+  $('#guide-points').innerHTML = intro.concat(g.points).map((x) => `<li>${x}</li>`).join('');
   show($('#result'), false);
   show($('#loading'), false);
   show($('#tier2'), true);

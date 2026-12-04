@@ -87,6 +87,7 @@
     else if (name === 'owner_logo') log('owner_logo', 'home');
     else if (name === 'owner_fake') log('owner_fake', 'owner', params.stage);
     else if (name === 'owner_suggest') log('owner_suggest', 'owner');
+    else if (name === 'owner_share') log('share_click', 'owner', null, params.method);
     else if (name === 'owner_news_shown') log('owner_news_shown', 'owner');
     else if (name === 'owner_news_close') log('owner_news_close', 'owner', null, params.how);
   };
