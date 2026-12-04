@@ -262,7 +262,7 @@ td small{color:var(--mute);font-weight:500}
       var dt = new Date(x.t), tm = dt.toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem'});
       if (days > 1) tm = dt.toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', timeZone: 'Asia/Jerusalem'}) + ' ' + tm;
       var meta = [x.n ? esc(x.n) : '', x.s ? 'after stage ' + esc(x.s) : ''].filter(Boolean).join(' · ');
-      return '<div><time>' + tm + '</time><span class="g' + (x.g === 'owner' ? ' o' : '') + '">' + (x.g === 'owner' ? 'בעל הבית' : 'אחרייך הפועל') + '</span><p dir="auto">' + esc(x.m) + (meta ? '<small dir="auto">' + meta + '</small>' : '') + '</p></div>';
+      return '<div><time>' + tm + '</time><span class="g' + (x.g === 'owner' ? ' o' : '') + '">' + (x.g === 'owner' ? 'בעל הבית' : x.g === 'wheel' ? 'גלגל המזל' : 'אחרייך הפועל') + '</span><p dir="auto">' + esc(x.m) + (meta ? '<small dir="auto">' + meta + '</small>' : '') + '</p></div>';
     }).join('') || '<div class="empty" style="display:block;border:0">No suggestions in this period yet</div>';
     $('upd').textContent = 'Updates every 15 seconds · last update ' + new Date().toLocaleTimeString('en-GB', {timeZone: 'Asia/Jerusalem'}) + ' (Israel time)';
   }

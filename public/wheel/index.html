@@ -75,7 +75,8 @@ button:disabled{cursor:default}
 .acts button.p{background:#fff;color:#111}
 .acts button:disabled{opacity:.35}
 /* overlays */
-.ov{position:fixed;inset:0;z-index:15;background:rgba(5,3,6,.78);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.ov{position:fixed;inset:0;z-index:15;background:rgba(5,3,6,.78);display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow:auto}
+.ov>.card{margin:auto}
 .ov[hidden]{display:none}
 .card{width:100%;max-width:380px;background:linear-gradient(180deg,#231017,#13090d);border:1px solid rgba(255,255,255,.14);border-top:6px solid var(--red);border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.6);animation:cin .35s cubic-bezier(.2,1.3,.4,1)}
 @keyframes cin{from{opacity:0;transform:translateY(14px) scale(.95)}}
@@ -103,6 +104,14 @@ button:disabled{cursor:default}
 #board2 li.me{background:rgba(226,0,26,.25)}
 #board2 b{font-variant-numeric:tabular-nums}
 .small{font-size:13px;color:var(--mute)}
+.share{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;border:0;border-radius:999px;background:#1FAF54;color:#fff;font-weight:900;font-size:17px;min-height:52px;box-shadow:0 10px 26px rgba(31,175,84,.3)}
+.share svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.share.done{background:#1f7a3a}
+.sugg{margin-top:14px;text-align:right;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.sugg b{font-size:15px}
+.sugg textarea{width:100%;min-height:76px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:#0f0a0c;color:#fff;font:16px Heebo,sans-serif;padding:10px;resize:vertical}
+.sugg button{align-self:flex-start;border:0;border-radius:999px;background:#fff;color:#111;font-weight:900;font-size:15px;padding:9px 20px;min-height:42px}
+.sugg button:disabled{opacity:.5}
 @media (max-height:700px){.wheelbox{width:min(200px,52vw)}.k{height:38px}}
 @media (prefers-reduced-motion:reduce){#wheel{transition-duration:.6s}.t.flip,.card{animation:none}}
 </style>
@@ -166,7 +175,16 @@ button:disabled{cursor:default}
   </form>
   <div class="small" id="saveMsg" aria-live="polite"></div>
   <ol id="board2"></ol>
-  <button type="button" class="ghost" id="again">עוד משחק</button>
+  <button type="button" class="share" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.2-3.6A8 8 0 1 1 8.4 18.4z"/></svg><span>שתפו בוואטסאפ</span></button>
+  <form class="sugg" id="suggF">
+    <b>תציעו קטגוריות ושאלות חדשות</b>
+    <label class="small" for="suggText">קטגוריה שחסרה, שם שצריך להיכנס, טעות שמצאתם. אנחנו קוראים הכל.</label>
+    <textarea id="suggText" maxlength="1000"></textarea>
+    <button type="submit" id="suggSend">שליחה</button>
+    <span class="small" id="suggMsg" aria-live="polite"></span>
+  </form>
+  <button type="button" class="big" id="again" style="margin-top:14px">עוד משחק</button>
+  <button type="button" class="ghost" id="home">חזרה למסך הראשי</button>
 </div></div>
 
 <script>
@@ -434,6 +452,36 @@ $('saveF').addEventListener('submit', async (e) => {
   showBoard(entry);
 });
 $('again').onclick = () => { track('play_again'); $('endOv').hidden = true; newGame(); };
+$('home').onclick = () => { location.href = new URL('../', location.href).href; };
+
+/* share: the phone's share menu (the button looks like WhatsApp), or copy the message with the link */
+$('share').onclick = () => {
+  const url = new URL('./?src=wheel_share', location.href).href;
+  const msg = 'ראית את הדבר הזה כבר? גאוני.';
+  const lab = $('share').querySelector('span');
+  track('share', { method: navigator.share ? 'menu' : 'copy' });
+  if (navigator.share) { navigator.share({ title: 'גלגל המזל של הפועל', text: msg, url }).catch(() => {}); return; }
+  const done = () => { const old = lab.textContent; lab.textContent = 'הקישור הועתק'; $('share').classList.add('done'); setTimeout(() => { lab.textContent = old; $('share').classList.remove('done'); }, 1800); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg + '\n' + url).then(done, () => prompt('העתיקו את הקישור:', url));
+  else prompt('העתיקו את הקישור:', url);
+};
+
+/* suggestion box: the same table as the other games (insert only), tagged "wheel" */
+$('suggF').onsubmit = async (e) => {
+  e.preventDefault();
+  const sb = window.YALLA_CONFIG;
+  const text = $('suggText').value.replace(/\s+/g, ' ').trim().slice(0, 1000);
+  if (text.length < 2) { $('suggMsg').textContent = 'כתבו כמה מילים קודם'; return; }
+  $('suggSend').disabled = true; $('suggMsg').textContent = 'שולח…';
+  let name = ''; try { name = localStorage.getItem('derbyDayName') || ''; } catch (err) { /* ignore */ }
+  try {
+    const r = await fetch(sb.supabaseUrl + '/rest/v1/hapoel_suggestions', { method: 'POST', headers: { apikey: sb.supabaseKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ message: text, stage: null, lang: 'he', countries: 'wheel', name: name || null }) });
+    if (!r.ok) throw new Error(String(r.status));
+    $('suggMsg').textContent = 'תודה! אנחנו קוראים כל הצעה.'; $('suggText').value = ''; track('suggest');
+  } catch (err) { $('suggMsg').textContent = 'לא הצלחנו לשלוח. נסו שוב.'; }
+  $('suggSend').disabled = false;
+};
 
 const LB = (() => {
   const sb = window.YALLA_CONFIG && window.YALLA_CONFIG.supabaseUrl ? window.YALLA_CONFIG : null;
