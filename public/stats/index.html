@@ -174,7 +174,7 @@ td small{color:var(--mute);font-weight:500}
     var period = days === 1 ? 'today' : 'last ' + days + ' days';
     var homeVisits = d.visits || 0;
     var PG = L.playing_by_game || {}, BG = L.by_game_5m || {};
-    var LG = [['acharaich', 'אחרייך הפועל'], ['owner', 'בעל הבית'], ['derby', 'Derby Day'], ['corner', 'זריקת קרן'], ['wheel', 'גלגל המזל נאחס'], ['duel', 'ראש בראש']];
+    var LG = [['acharaich', 'אחרייך הפועל'], ['owner', 'בעל הבית'], ['derby', 'Derby Day'], ['corner', 'זריקת קרן'], ['wheel', 'גלגל המזל נאחס'], ['duel', 'גלגל הנאחס · מול חבר']];
     var playingNow = LG.reduce(function (a, g) { return a + (PG[g[0]] || 0); }, 0);
     $('liveSub').textContent = n(playingNow) + ' playing now · ' + n(L.visits_5m) + ' on the site in the last 5 min';
     $('live').innerHTML = LG.map(function (g) {
@@ -190,7 +190,7 @@ td small{color:var(--mute);font-weight:500}
       kpi('Hidden car found', pct(car.caught, homeVisits), n(car.caught) + ' caught · ' + n(car.hints) + ' saw the hint'),
       kpi('Black car found', pct(ccar.caught, homeVisits), n(ccar.caught) + ' opened זריקת קרן · ' + n(ccar.hints) + ' saw the hint'),
       kpi('Club logo opened', pct(OW.logo, homeVisits), n(OW.logo) + ' opened בעל הבית from the logo'),
-      kpi('ראש בראש invites', n(DV.invites), n(DV.joined) + ' friends joined · ' + n(DV.rounds) + ' duels played'),
+      kpi('Wheel duel invites', n(DV.invites), n(DV.joined) + ' friends joined · ' + n(DV.rounds) + ' duels played'),
       kpi('Cause clicks', pct(supTotal, homeVisits), n(supTotal) + ' clicks on donate / join')
     ].join('');
     function gameRows(G, won) {
@@ -269,7 +269,7 @@ td small{color:var(--mute);font-weight:500}
     ]);
     var dev = d.devices || {};
     $('src').innerHTML = bars(d.sources) + '<div class="legend" style="margin-top:8px">Phone ' + pct(dev.mobile, (dev.mobile || 0) + (dev.desktop || 0)) + ' · Computer ' + pct(dev.desktop, (dev.mobile || 0) + (dev.desktop || 0)) + '</div>';
-    var GN = {home: 'home', acharaich: 'אחרייך', derby: 'Derby', corner: 'קרן', owner: 'בעל הבית', wheel: 'גלגל המזל נאחס', duel: 'ראש בראש'};
+    var GN = {home: 'home', acharaich: 'אחרייך', derby: 'Derby', corner: 'קרן', owner: 'בעל הבית', wheel: 'גלגל המזל נאחס', duel: 'גלגל הנאחס · מול חבר'};
     $('feed').innerHTML = (d.recent || []).map(function (e) {
       var t = new Date(e.t).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Jerusalem'});
       var what = e.n + (e.v != null ? ' · ' + e.v : '') + (e.l ? ' · ' + e.l : '');

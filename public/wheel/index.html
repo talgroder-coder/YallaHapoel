@@ -841,7 +841,8 @@ const DUEL = (() => {
       }
       return;
     }
-    if (v.state === 'done') { if (!round) round = v.round; showEnd(); }
+    // the result waits until this player has seen their own last stage ("לתוצאה")
+    if (v.state === 'done') { if (!round) { round = v.round; doneRound = round; } if (doneRound === round) showEnd(); }
   }
   function begin(v) {
     round = v.round;

@@ -1,4 +1,4 @@
--- ראש בראש: a live 1-on-1 duel inside גלגל המזל נאחס (/wheel/?c=CODE). Both players get the same 3 phrases;
+-- ראש בראש ("שחק מול חבר"): a live 1-on-1 duel inside גלגל המזל נאחס (/wheel/?c=CODE).
 -- Same categories, different names for each player; each spins their own wheel and sees the friend's board live
 -- (duel_live, a small snapshot after every move). After every stage each reports their running total. More points wins.
 -- One row per room. Nobody reads or writes the table directly: the page goes through the functions
