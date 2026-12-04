@@ -424,7 +424,6 @@ button{font-family:inherit;cursor:pointer;color:inherit}
       <span id="suggMsg" aria-live="polite"></span>
     </form>
     <button class="big" id="again" type="button">עוד עונה</button>
-    <div id="log"></div>
   </div>
 </div>
 
@@ -905,7 +904,6 @@ function end() {
   $('hud').hidden = true; stage.hidden = true;
   $('endFans').textContent = fmt(G.fans); $('endRep').textContent = Math.round(G.rep);
   $('tries').textContent = G.tries ? `ניסית ${G.tries} ${G.tries === 1 ? 'פעם' : 'פעמים'} לבחור אחרת. אבל לא הצלחת.` : 'לא ניסית אפילו פעם אחת לבחור אחרת.';
-  $('log').innerHTML = G.log.map((x, i) => `<div><b>${i + 1}. ${esc(x.text)}</b><span dir="ltr">−${fmt(x.lost)}</span></div>`).join('');
   $('suggText').value = ''; $('suggMsg').textContent = ''; $('suggSend').disabled = false;
   rateInit();
   $('end').hidden = false; $('end').scrollTop = 0;
