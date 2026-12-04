@@ -213,13 +213,9 @@ button:disabled{cursor:default}
   <h1>גלגל המזל<br>נאחס</h1>
   <p id="introLead">5 שלבים, גלגל אחד, ושמות שכל אוהד הפועל מכיר.</p>
   <ul class="rules">
-    <li>מסובבים את הגלגל ובוחרים אות. כל הופעה שלה שווה את הסכום בגלגל.</li>
-    <li>את <b>א, ה, ו, י</b> קונים ב־250 נקודות.</li>
-    <li><b>הולכים לפירוק</b> מאפס את נקודות השלב. <b>איזה נאחס</b> ואות שלא בלוח הן טעות.</li>
-    <li>יודעים את התשובה? לוחצים <b>לפתור</b> ומקלידים את האותיות החסרות. תשובה לא נכונה היא טעות.</li>
-    <li>5 טעויות והשלב נגמר בלי נקודות. אחרי 2 טעויות מקבלים רמז. מי שפותר מוקדם מקבל בונוס על כל אות שעוד מוסתרת.</li>
-    <li>פעם אחת במשחק: <b>זרוק עצם</b> (2–3 אותיות חינם, 500 נקודות) ו<b>להחליף</b> צירוף (300 נקודות). הנקודות יורדות מהניקוד הכולל.</li>
-    <li>מהשלב השני, לפני שמסובבים: <b>כפול או כלום</b>. מנחשים ישר. פגעת? הניקוד מוכפל. טעית? יורד חצי.</li>
+    <li>מסובבים את הגלגל ובוחרים אות.</li>
+    <li>יודעים את השם? לוחצים <b>לפתור</b>.</li>
+    <li>5 טעויות והשלב נגמר.</li>
   </ul>
   <button type="button" class="big" id="go">יאללה, מסובבים</button>
   <button type="button" class="big w" id="duelGo">שחק מול חבר</button>
@@ -283,7 +279,7 @@ button:disabled{cursor:default}
   <form data-v="create" id="dCreate" novalidate>
     <div class="kick">גלגל המזל נאחס</div>
     <h2>שחק מול חבר</h2>
-    <p>3 שלבים באותן קטגוריות. כל אחד מקבל שם אחר, מסובב את הגלגל שלו ורואה את הלוח של החבר בלייב. מי שצובר יותר נקודות מנצח.</p>
+    <p>3 שלבים. רואים את החבר משחק בלייב. מי שצובר יותר נקודות מנצח.</p>
     <label class="fl" for="dName1" style="text-align:right">איך קוראים לך?</label>
     <input class="dIn" id="dName1" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="השם שלך">
     <p class="dErr" id="dErr1"></p>
@@ -969,7 +965,7 @@ const DUEL = (() => {
       if (v.guest) return gone('מישהו כבר הצטרף לחדר הזה', 'בכל חדר משחקים רק שניים. אפשר לפתוח חדר חדש ולהזמין חבר.');
       // the invitation sits on the game's own first screen
       $('introKick').textContent = 'הוזמנת לשחק מול חבר';
-      $('introLead').textContent = `${v.host} מזמין אותך לשחק מולו: 3 שלבים, כל אחד מסובב את הגלגל שלו ורואה את הלוח של השני בלייב. מי שצובר יותר נקודות מנצח.`;
+      $('introLead').textContent = `${v.host} מזמין אותך לשחק מולו. מי שצובר יותר נקודות מנצח.`;
       $('go').hidden = true; $('duelGo').hidden = true; $('introJoin').hidden = false;
       $('dName2').value = savedName(); $('intro').hidden = false;
     }).catch(() => gone('לא הצלחנו לפתוח את החדר', 'בדקו את החיבור ונסו שוב, או פתחו חדר חדש.'));
