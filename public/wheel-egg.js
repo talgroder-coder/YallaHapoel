@@ -1,4 +1,4 @@
-/* גלגל המזל של הפועל: a hidden game on YallaHapoel.
+/* גלגל המזל נאחס: a hidden game on YallaHapoel.
    The black car in the left lane of the opening scene opens it.
    No ring and no label: this one stays secret. Only a pointer cursor over the car on a computer.
    Loaded from index.html with <script src="./wheel-egg.js" defer></script> */

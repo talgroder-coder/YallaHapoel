@@ -119,8 +119,8 @@ td small{color:var(--mute);font-weight:500}
     <section class="card"><h2>אחרייך הפועל <span>the main game</span></h2><table id="gA"></table></section>
     <section class="card"><h2>Derby Day <span>the hidden game</span></h2><table id="gD"></table></section>
     <section class="card"><h2>זריקת קרן <span>the hidden water-cup game</span></h2><table id="gC"></table></section>
-    <section class="card"><h2>גלגל המזל <span>the hidden wheel game</span></h2><table id="gW"></table></section>
-    <section class="card"><h2>גלגל המזל · stage by stage <span>stage reached · solved or lost</span></h2><div class="bars" id="stW"></div></section>
+    <section class="card"><h2>גלגל המזל נאחס <span>the hidden wheel game</span></h2><table id="gW"></table></section>
+    <section class="card"><h2>גלגל המזל נאחס · stage by stage <span>stage reached · solved or lost</span></h2><div class="bars" id="stW"></div></section>
     <section class="card"><h2>זריקת קרן · cup by cup <span>stage reached · how each cup ended</span></h2><div class="bars" id="stC"></div></section>
     <section class="card"><h2>בעל הבית <span>the owner game, opened from the club logo</span></h2><table id="gO"></table></section>
     <section class="card"><h2>בעל הבית · decision by decision <span>decisions reached · how players chose · fake errors</span></h2><div class="bars" id="stO"></div></section>
@@ -173,7 +173,7 @@ td small{color:var(--mute);font-weight:500}
     var period = days === 1 ? 'today' : 'last ' + days + ' days';
     var homeVisits = d.visits || 0;
     var PG = L.playing_by_game || {}, BG = L.by_game_5m || {};
-    var LG = [['acharaich', 'אחרייך הפועל'], ['owner', 'בעל הבית'], ['derby', 'Derby Day'], ['corner', 'זריקת קרן'], ['wheel', 'גלגל המזל']];
+    var LG = [['acharaich', 'אחרייך הפועל'], ['owner', 'בעל הבית'], ['derby', 'Derby Day'], ['corner', 'זריקת קרן'], ['wheel', 'גלגל המזל נאחס']];
     var playingNow = LG.reduce(function (a, g) { return a + (PG[g[0]] || 0); }, 0);
     $('liveSub').textContent = n(playingNow) + ' playing now · ' + n(L.visits_5m) + ' on the site in the last 5 min';
     $('live').innerHTML = LG.map(function (g) {
@@ -245,7 +245,7 @@ td small{color:var(--mute);font-weight:500}
     ]);
     var dev = d.devices || {};
     $('src').innerHTML = bars(d.sources) + '<div class="legend" style="margin-top:8px">Phone ' + pct(dev.mobile, (dev.mobile || 0) + (dev.desktop || 0)) + ' · Computer ' + pct(dev.desktop, (dev.mobile || 0) + (dev.desktop || 0)) + '</div>';
-    var GN = {home: 'home', acharaich: 'אחרייך', derby: 'Derby', corner: 'קרן', owner: 'בעל הבית', wheel: 'גלגל המזל'};
+    var GN = {home: 'home', acharaich: 'אחרייך', derby: 'Derby', corner: 'קרן', owner: 'בעל הבית', wheel: 'גלגל המזל נאחס'};
     $('feed').innerHTML = (d.recent || []).map(function (e) {
       var t = new Date(e.t).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Jerusalem'});
       var what = e.n + (e.v != null ? ' · ' + e.v : '') + (e.l ? ' · ' + e.l : '');
@@ -262,7 +262,7 @@ td small{color:var(--mute);font-weight:500}
       var dt = new Date(x.t), tm = dt.toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem'});
       if (days > 1) tm = dt.toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', timeZone: 'Asia/Jerusalem'}) + ' ' + tm;
       var meta = [x.n ? esc(x.n) : '', x.s ? 'after stage ' + esc(x.s) : ''].filter(Boolean).join(' · ');
-      return '<div><time>' + tm + '</time><span class="g' + (x.g === 'owner' ? ' o' : '') + '">' + (x.g === 'owner' ? 'בעל הבית' : x.g === 'wheel' ? 'גלגל המזל' : 'אחרייך הפועל') + '</span><p dir="auto">' + esc(x.m) + (meta ? '<small dir="auto">' + meta + '</small>' : '') + '</p></div>';
+      return '<div><time>' + tm + '</time><span class="g' + (x.g === 'owner' ? ' o' : '') + '">' + (x.g === 'owner' ? 'בעל הבית' : x.g === 'wheel' ? 'גלגל המזל נאחס' : 'אחרייך הפועל') + '</span><p dir="auto">' + esc(x.m) + (meta ? '<small dir="auto">' + meta + '</small>' : '') + '</p></div>';
     }).join('') || '<div class="empty" style="display:block;border:0">No suggestions in this period yet</div>';
     $('upd').textContent = 'Updates every 15 seconds · last update ' + new Date().toLocaleTimeString('en-GB', {timeZone: 'Asia/Jerusalem'}) + ' (Israel time)';
   }

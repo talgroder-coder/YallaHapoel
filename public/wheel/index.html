@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>גלגל המזל של הפועל</title>
+<title>גלגל המזל נאחס</title>
 <meta name="robots" content="noindex">
-<meta property="og:title" content="גלגל המזל של הפועל">
-<meta property="og:description" content="5 שלבים, גלגל אחד, ושמות שכל אוהד אדום מכיר.">
+<meta property="og:title" content="גלגל המזל נאחס">
+<meta property="og:description" content="5 שלבים, גלגל אחד, ושמות שכל אוהד הפועל מכיר.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yallahapoel.com/wheel/">
 <meta property="og:site_name" content="אחרייך הפועל">
-<meta property="og:image" content="https://yallahapoel.com/wheel/og.jpg?v=1">
-<meta property="og:image:secure_url" content="https://yallahapoel.com/wheel/og.jpg?v=1">
+<meta property="og:image" content="https://yallahapoel.com/wheel/og.jpg?v=2">
+<meta property="og:image:secure_url" content="https://yallahapoel.com/wheel/og.jpg?v=2">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="גלגל המזל של הפועל – לוח אותיות וגלגל באולפן">
+<meta property="og:image:alt" content="גלגל המזל נאחס – לוח אותיות וגלגל באולפן">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#14070b">
 <link rel="icon" type="image/png" href="../hapoel.png">
@@ -26,7 +26,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-/* גלגל המזל של הפועל: a hidden game on YallaHapoel.com.
+/* גלגל המזל נאחס: a hidden game on YallaHapoel.com.
    Design "A": a TV studio – dark stage, spotlights, a big wheel in the middle, a white letter board.
    5 stages, one phrase each from another category; spin, pick letters, buy א/ה/ו/י, solve.
    No yellow anywhere: red, white, black and grey only. No sound. */
@@ -153,8 +153,8 @@ button:disabled{cursor:default}
 <!-- intro -->
 <div class="ov" id="intro"><div class="card">
   <div class="kick">מצאת משחק סודי</div>
-  <h1>גלגל המזל<br>של הפועל</h1>
-  <p>5 שלבים, גלגל אחד, ושמות שכל אוהד אדום מכיר.</p>
+  <h1>גלגל המזל<br>נאחס</h1>
+  <p>5 שלבים, גלגל אחד, ושמות שכל אוהד הפועל מכיר.</p>
   <ul class="rules">
     <li>מסובבים את הגלגל ובוחרים אות. כל הופעה שלה שווה את הסכום בגלגל.</li>
     <li>את <b>א, ה, ו, י</b> קונים ב־250 נקודות.</li>
@@ -521,7 +521,7 @@ $('share').onclick = () => {
   const msg = 'ראית את הדבר הזה כבר? גאוני.';
   const lab = $('share').querySelector('span');
   track('share', { method: navigator.share ? 'menu' : 'copy' });
-  if (navigator.share) { navigator.share({ title: 'גלגל המזל של הפועל', text: msg, url }).catch(() => {}); return; }
+  if (navigator.share) { navigator.share({ title: 'גלגל המזל נאחס', text: msg, url }).catch(() => {}); return; }
   const done = () => { const old = lab.textContent; lab.textContent = 'הקישור הועתק'; $('share').classList.add('done'); setTimeout(() => { lab.textContent = old; $('share').classList.remove('done'); }, 1800); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg + '\n' + url).then(done, () => prompt('העתיקו את הקישור:', url));
   else prompt('העתיקו את הקישור:', url);
