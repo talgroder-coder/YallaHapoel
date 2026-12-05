@@ -170,6 +170,8 @@ details.more>summary::after{content:" ▾"}details.more[open]>summary::after{con
     <section class="card"><h2>Derby Day <span>the hidden game</span></h2><table id="gD"></table></section>
     <section class="card"><h2>זריקת קרן <span>the hidden water-cup game</span></h2><table id="gC"></table></section>
     <section class="card"><h2>גלגל המזל נאחס <span>the hidden wheel game</span></h2><table id="gW"></table></section>
+    <section class="card"><h2>להביא לך משהו? <span>the kiosk game · 3 levels</span></h2><table id="gTF"></table></section>
+    <section class="card"><h2>להביא לך משהו? · level by level <span>level reached · where players left</span></h2><div class="bars" id="stTF"></div></section>
     <section class="card"><h2>גלגל המזל נאחס · מול חבר <span>1-on-1 live duel in the wheel game</span></h2><table id="gV"></table></section>
     <section class="card"><h2>גלגל המזל נאחס · banners <span>"new game" banners: clicks → arrived → played</span></h2><table id="gP"></table></section>
     <section class="card"><h2>גלגל המזל נאחס · stage by stage <span>stage reached · solved or lost</span></h2><div class="bars" id="stW"></div></section>
@@ -220,9 +222,9 @@ details.more>summary::after{content:" ▾"}details.more[open]>summary::after{con
 
   var mmss = function (s) { if (s == null) return '–'; s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   var DUELN = 'גלגל המזל נאחס · מול חבר';
-  var GAMES = [['acharaich', 'אחרייך הפועל'], ['owner', 'בעל הבית'], ['derby', 'Derby Day'], ['corner', 'זריקת קרן'], ['wheel', 'גלגל המזל נאחס'], ['duel', 'גלגל המזל נאחס · מול חבר'], ['true_friend', 'להביא לך משהו? (True Friend)']];
+  var GAMES = [['acharaich', 'אחרייך הפועל'], ['owner', 'בעל הבית'], ['derby', 'Derby Day'], ['corner', 'זריקת קרן'], ['wheel', 'גלגל המזל נאחס'], ['duel', 'גלגל המזל נאחס · מול חבר'], ['true_friend', 'להביא לך משהו?']];
   var SRC = {facebook: 'Facebook', share: 'Shared link (site)', whatsapp: 'WhatsApp', google: 'Google', x: 'X / Twitter', instagram: 'Instagram', tiktok: 'TikTok',
-             duel_invite: 'Friend invite link', redirect_owner: 'בעל הבית link → home', redirect_derby: 'Derby Day link → home', redirect_corner: 'זריקת קרן link → home', redirect_wheel: 'גלגל המזל נאחס link → home', 'redirect_true-friend': 'True Friend link → home', duel_share: 'Duel result shared', wheel_share: 'גלגל המזל נאחס shared', owner_share: 'בעל הבית shared'};
+             duel_invite: 'Friend invite link', redirect_owner: 'בעל הבית link → home', redirect_derby: 'Derby Day link → home', redirect_corner: 'זריקת קרן link → home', redirect_wheel: 'גלגל המזל נאחס link → home', 'redirect_true-friend': 'להביא לך משהו? link → home', duel_share: 'Duel result shared', wheel_share: 'גלגל המזל נאחס shared', owner_share: 'בעל הבית shared', true_friend_share: 'להביא לך משהו? shared', derby_share: 'Derby Day shared'};
   function overview(d) {
     var L = d.live || {}, PG = L.playing_by_game || {}, BG = L.by_game_5m || {};
     var when = days === 1 ? 'today' : 'last ' + days + ' days';
@@ -280,14 +282,14 @@ details.more>summary::after{content:" ▾"}details.more[open]>summary::after{con
   }
   function render(d) {
     overview(d);
-    var A = d.games.acharaich || {}, D = d.games.derby || {}, C = d.games.corner || {}, O = d.games.owner || {}, W = d.games.wheel || {}, V = d.games.duel || {}, DV = d.duel || {}, OW = d.owner || {}, L = d.live || {};
-    var starts = (A.starts || 0) + (D.starts || 0) + (C.starts || 0) + (O.starts || 0) + (W.starts || 0) + (V.starts || 0), ends = (A.finishes || 0) + (D.finishes || 0) + (C.finishes || 0) + (O.finishes || 0) + (W.finishes || 0) + (V.finishes || 0), again = (A.play_again || 0) + (D.play_again || 0) + (C.play_again || 0) + (O.play_again || 0) + (W.play_again || 0) + (V.play_again || 0);
+    var A = d.games.acharaich || {}, D = d.games.derby || {}, C = d.games.corner || {}, O = d.games.owner || {}, W = d.games.wheel || {}, V = d.games.duel || {}, TF = d.games.true_friend || {}, DV = d.duel || {}, OW = d.owner || {}, L = d.live || {};
+    var starts = (A.starts || 0) + (D.starts || 0) + (C.starts || 0) + (O.starts || 0) + (W.starts || 0) + (V.starts || 0) + (TF.starts || 0), ends = (A.finishes || 0) + (D.finishes || 0) + (C.finishes || 0) + (O.finishes || 0) + (W.finishes || 0) + (V.finishes || 0) + (TF.finishes || 0), again = (A.play_again || 0) + (D.play_again || 0) + (C.play_again || 0) + (O.play_again || 0) + (W.play_again || 0) + (V.play_again || 0) + (TF.play_again || 0);
     var sup = d.support || {}, supTotal = (sup.ultras || 0) + (sup.wiki || 0) + (sup.amuta || 0);
     var car = d.car || {}, ccar = d.corner_car || {};
     var period = days === 1 ? 'today' : 'last ' + days + ' days';
     var homeVisits = d.visits || 0;
     var PG = L.playing_by_game || {}, BG = L.by_game_5m || {};
-    var LG = [['acharaich', 'אחרייך הפועל'], ['owner', 'בעל הבית'], ['derby', 'Derby Day'], ['corner', 'זריקת קרן'], ['wheel', 'גלגל המזל נאחס'], ['duel', 'גלגל המזל נאחס · מול חבר']];
+    var LG = [['acharaich', 'אחרייך הפועל'], ['owner', 'בעל הבית'], ['derby', 'Derby Day'], ['corner', 'זריקת קרן'], ['wheel', 'גלגל המזל נאחס'], ['duel', 'גלגל המזל נאחס · מול חבר'], ['true_friend', 'להביא לך משהו?']];
     var playingNow = LG.reduce(function (a, g) { return a + (PG[g[0]] || 0); }, 0);
     $('liveSub').textContent = n(playingNow) + ' playing now · ' + n(L.visits_5m) + ' on the site in the last 5 min';
     $('live').innerHTML = LG.map(function (g) {
@@ -351,6 +353,8 @@ details.more>summary::after{content:" ▾"}details.more[open]>summary::after{con
       return [x[1], n(PC[x[0]] || 0) + ' clicks', n(PA[x[0]] || 0) + ' arrived · ' + n(PP[x[0]] || 0) + ' played (' + pct(PP[x[0]] || 0, PC[x[0]] || 0) + ')'];
     })));
     $('stW').innerHTML = bars(W.stages, function (k) { return 'stage ' + k; }, true) + (Object.keys(W.results || {}).length ? '<div class="legend" style="margin-top:8px">How stages ended:</div>' + bars(W.results, function (k) { return k === 'solved' ? 'solved' : k === 'lost' ? '3 mistakes' : k; }) : '') + (Object.keys(W.left_at || {}).length ? '<div class="legend" style="margin-top:8px">Left the page at stage:</div>' + bars(W.left_at, function (k) { return 'stage ' + k; }) : '');
+    $('gTF').innerHTML = gameRows(TF, false).replace(/<tr><td>Scores saved.*?<\/tr>/, '') + rows([['Overall 7+ out of 10 (counted as a win)', n(TF.wins), pct(TF.wins, TF.finishes)]]);
+    $('stTF').innerHTML = bars(TF.stages, function (k) { return 'level ' + k; }, true) + (Object.keys(TF.left_at || {}).length ? '<div class="legend" style="margin-top:8px">Left the page during level:</div>' + bars(TF.left_at, function (k) { return 'level ' + k; }) : '');
     $('gC').innerHTML = gameRows(C, false) + rows([['3+ hits (counted as a win)', n(C.wins), pct(C.wins, C.finishes)]]);
     $('gO').innerHTML = rows([
       ['Games started', n(O.starts), n(O.players) + ' players'],
@@ -388,7 +392,7 @@ details.more>summary::after{content:" ▾"}details.more[open]>summary::after{con
     ]);
     var dev = d.devices || {};
     $('src').innerHTML = bars(d.sources) + '<div class="legend" style="margin-top:8px">Phone ' + pct(dev.mobile, (dev.mobile || 0) + (dev.desktop || 0)) + ' · Computer ' + pct(dev.desktop, (dev.mobile || 0) + (dev.desktop || 0)) + '</div>';
-    var GN = {home: 'home', acharaich: 'אחרייך הפועל', derby: 'Derby Day', corner: 'זריקת קרן', owner: 'בעל הבית', wheel: 'גלגל המזל נאחס', duel: 'גלגל המזל נאחס · מול חבר'};
+    var GN = {home: 'home', acharaich: 'אחרייך הפועל', derby: 'Derby Day', corner: 'זריקת קרן', owner: 'בעל הבית', wheel: 'גלגל המזל נאחס', duel: 'גלגל המזל נאחס · מול חבר', true_friend: 'להביא לך משהו?'};
     $('feed').innerHTML = (d.recent || []).map(function (e) {
       var t = new Date(e.t).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Jerusalem'});
       var what = e.n + (e.v != null ? ' · ' + e.v : '') + (e.l ? ' · ' + e.l : '');

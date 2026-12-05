@@ -243,7 +243,7 @@ function newGame(){
   <button class="cta" id="go">אני הולך</button></div>`;
 }
 function startLevel(){
-  try{window.yhTrack&&window.yhTrack(G.level===1?'game_start':'stage',{game:'true_friend',stage:G.level});}catch(e){}
+  try{if(G.level===1)G.t0=Date.now();window.yhTrack&&window.yhTrack(G.level===1?'game_start':'stage',{game:'true_friend',stage:G.level});}catch(e){}
   stop3D();clearTimeout(IT);if(G.tmr)clearInterval(G.tmr);
   const C=conf(),POOL=['hd','hd','cola','water','pop','ice'];
   const friends=SEATS.map((s,i)=>s&&Object.assign({},s,{seat:i})).filter(Boolean);
@@ -757,7 +757,7 @@ function results(){
   const rank=v=>v>=9?'חבר אמיתי':v>=7?'אפשר לסמוך עליך':v>=5?'בפעם הבאה ילך מישהו אחר':'אף אחד כבר לא ישלח אותך שוב';
   G.scores[G.level-1]=avg;const last=G.level===3,overall=G.scores.reduce((a,b)=>a+b,0)/G.scores.length;
   const title=last?rank(overall):rank(avg);
-  if(last){try{window.yhTrack&&window.yhTrack('game_end',{game:'true_friend',score:+overall.toFixed(1),won:overall>=7});}catch(e){}}
+  if(last){try{window.yhTrack&&window.yhTrack('game_end',{game:'true_friend',score:+overall.toFixed(1),won:overall>=7,duration_s:G.t0?Math.round((Date.now()-G.t0)/1000):null});}catch(e){}}
   let stats=`בדרך עיצבנת ${G.annoyed===0?'אף אחד':G.annoyed===1?'אוהד אחד':G.annoyed+' אוהדים'}.`;
   if(G.skipped)stats+=' דילגת על החיפוש, אז כל הניקוד הלך.';
   else if(G.timeout)stats+=' לא מצאת את החבר׳ה בזמן, והדרך חזרה הייתה ארוכה יותר.';
@@ -793,10 +793,11 @@ view.addEventListener('click',e=>{
   else if(b.id==='hint')hint();
   else if(b.id==='skip'){if(!R3||R3.found)return;G.skipped=true;found('דילגת. הנה הם, אבל הניקוד הלך');}
   else if(b.id==='tutskip'){if(R3&&R3.W){R3.W.tut=3;tutNext();}}
-  else if(b.id==='share'){try{window.yhTrack&&window.yhTrack('share_click',{game:'true_friend',method:'copy'});}catch(_){}const t=b.dataset.t;try{navigator.clipboard.writeText(t).then(()=>toast('הועתק. שלח לחבר'),()=>toast('לא הצלחתי להעתיק'));}catch(_){toast('לא הצלחתי להעתיק');}}
+  else if(b.id==='share'){try{window.yhTrack&&window.yhTrack('true_friend_share',{game:'true_friend',method:'copy'});}catch(_){}const t=b.dataset.t;try{navigator.clipboard.writeText(t).then(()=>toast('הועתק. שלח לחבר'),()=>toast('לא הצלחתי להעתיק'));}catch(_){toast('לא הצלחתי להעתיק');}}
   else if(b.id==='finish')newGame();
-  else if(b.id==='again')newGame();
+  else if(b.id==='again'){try{window.yhTrack&&window.yhTrack('play_again',{game:'true_friend'});}catch(_){}newGame();}
 });
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a.cta.share')){try{window.yhTrack&&window.yhTrack('true_friend_share',{game:'true_friend',method:'whatsapp'});}catch(_){}}});
 newGame();
 }
 </script>
