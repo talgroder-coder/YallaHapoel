@@ -92,6 +92,39 @@ kbd{background:rgba(255,255,255,.12);border-radius:6px;padding:1px 7px;font-fami
 #stick{opacity:.85!important;background:rgba(7,12,22,.45) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 130' fill='white' fill-opacity='.9'%3E%3Cpath d='M65 8l13 15H52z'/%3E%3Cpath d='M65 122l13-15H52z'/%3E%3Cpath d='M8 65l15-13v26z'/%3E%3Cpath d='M122 65l-15-13v26z'/%3E%3C/svg%3E") center/100% no-repeat;border-color:rgba(255,255,255,.45)}
 #stick.on{opacity:1!important}
 #bAct.idle{opacity:.45}
+#duelOv{z-index:8}
+#duelOv .card{text-align:center}
+#duelOv h2{margin:4px 0 10px;font-size:clamp(24px,5.5vw,32px);line-height:1.15}
+#duelOv .fl{display:block;text-align:start;margin:6px 0 6px;font-weight:700}
+.dIn{width:100%;height:50px;border-radius:12px;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--ink);font:600 16px 'Rubik',sans-serif;padding:0 14px;box-sizing:border-box}
+.dIn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#duelOv .err{color:#ff8a8f;font-weight:700;min-height:1.4em;margin:6px 0}
+#duelOv .actions{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+#duelOv .code{display:flex;flex-direction:column;gap:2px;margin:8px 0 14px}
+#duelOv .code strong{font-size:44px;letter-spacing:8px;font-weight:900;color:#fff;direction:ltr}
+.btn.wa{background:#1FAF54}
+#duelOv .score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 12px}
+#duelOv .score div{background:rgba(255,255,255,.06);border-radius:14px;padding:10px;display:flex;flex-direction:column}
+#duelOv .score span{color:#c9d2e3;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#duelOv .score strong{font-size:30px;font-weight:900}
+#duelOv .score p{grid-column:1/-1;margin:0;font-weight:800;color:#fff}
+#duelOv .nm{display:inline-block;background:var(--red);color:#fff;font-weight:900;font-size:14px;border-radius:999px;padding:3px 14px;margin:2px 0 8px}
+#duelOv .how{color:#c9d2e3;font-size:16px}
+#duelOv .go{font-weight:900;font-size:18px;color:#fff;margin:4px 0 0}
+.rounds{width:100%;border-collapse:collapse;margin:4px 0 8px;font-size:15px}
+.rounds th,.rounds td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.1);text-align:start}
+.rounds td{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rounds td.ok{color:#7ee2a0}.rounds td.no{color:#ff8a8f}
+#duelBar{position:fixed;top:62px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px 14px;font-size:14px;z-index:3;white-space:nowrap}
+#duelBar strong{font-weight:900;font-variant-numeric:tabular-nums}
+#duelBar i{font-style:normal;color:#c9d2e3;font-size:12px}
+#duelBar[hidden],#watchBar[hidden],#wLeft[hidden],#duelBtn[hidden]{display:none}
+#watchBar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(7,12,22,.9);border:2px solid var(--red);border-radius:999px;padding:6px 8px 6px 14px;z-index:3;white-space:nowrap}
+#watchBar .live{display:flex;align-items:center;gap:6px;font-weight:900;color:#ff8a8f}
+#watchBar .live i{width:10px;height:10px;border-radius:50%;background:var(--red2);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+#watchBar button{min-height:40px;border:0;border-radius:999px;background:var(--red);color:#fff;font:800 14px 'Rubik',sans-serif;padding:0 14px;cursor:pointer}
+#watchBar #wLeft{background:rgba(255,255,255,.15)}
 #brief{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(7,12,22,.55);z-index:5}
 #brief[hidden]{display:none}
 #selfie{position:fixed;inset:0;z-index:26;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;background:rgba(7,10,20,.78);backdrop-filter:blur(4px);cursor:pointer}
@@ -152,6 +185,59 @@ kbd{background:rgba(255,255,255,.12);border-radius:6px;padding:1px 7px;font-fami
   <div id="hint"></div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="duelBar" hidden><span><b id="dbOpN">החבר</b> <strong id="dbOp">0</strong></span><i>נגד</i><span>אתה <strong id="dbMe">0</strong></span></div>
+<div id="watchBar" hidden><span class="live"><i></i>בלייב</span><b id="wName">משחק</b><button type="button" id="wNudge">תזרז אותו</button><button type="button" id="wLeft" hidden>הוא נעלם? ניצחון טכני</button></div>
+
+<div id="duelOv" class="screen" hidden>
+  <div class="card" data-v="create" hidden role="dialog" aria-labelledby="dcT">
+    <p class="kicker">ראש בראש</p>
+    <h2 id="dcT">שחק מול חבר</h2>
+    <p>3 משחקונים. כל פעם אחד משחק והשני צופה בו בלייב, ואז מתחלפים. מי שצובר יותר נקודות לוקח.</p>
+    <label class="fl" for="dName1">איך קוראים לך?</label>
+    <input class="dIn" id="dName1" maxlength="16" placeholder="השם שלך ביציע" autocomplete="off">
+    <p class="err" id="dErr1" role="alert"></p>
+    <div class="actions"><button class="btn" id="dGo1" type="button">פתיחת חדר</button><button class="btn ghost" type="button" data-dclose>ביטול</button></div>
+  </div>
+  <div class="card" data-v="join" hidden role="dialog" aria-labelledby="dJoinT">
+    <p class="kicker">ראש בראש · Derby Day</p>
+    <h2 id="dJoinT">הוזמנת לראש בראש</h2>
+    <p>3 משחקונים. כל פעם אחד משחק והשני צופה בו בלייב, ואז מתחלפים.</p>
+    <label class="fl" for="dName2">איך קוראים לך?</label>
+    <input class="dIn" id="dName2" maxlength="16" placeholder="השם שלך ביציע" autocomplete="off">
+    <p class="err" id="dErr2" role="alert"></p>
+    <div class="actions"><button class="btn" id="dGo2" type="button">אני בפנים</button></div>
+  </div>
+  <div class="card" data-v="room" hidden role="dialog" aria-labelledby="drT">
+    <p class="kicker">ראש בראש</p>
+    <h2 id="drT">החדר שלך מוכן</h2>
+    <p class="code"><span>הקוד של החדר</span><strong id="dCode">----</strong></p>
+    <div class="actions"><button class="btn wa" id="dInvite" type="button">הזמנת חבר בוואטסאפ</button><button class="btn ghost" id="dCopy" type="button">העתקת קישור</button></div>
+    <p class="small">מחכים שהחבר יצטרף… החדר פתוח 30 דקות.</p>
+  </div>
+  <div class="card" data-v="turn" hidden role="dialog" aria-labelledby="dtT" aria-live="polite">
+    <p class="kicker" id="dtK">ראש בראש</p>
+    <div class="score" id="dtSum">
+      <div><span id="dtMe">אתה</span><strong id="dtMs">0</strong></div>
+      <div><span id="dtOp">החבר</span><strong id="dtOs">0</strong></div>
+      <p id="dtLead"></p>
+    </div>
+    <h2 id="dtT">תורך!</h2>
+    <span class="nm" id="dtM"></span>
+    <p class="how" id="dtHow"></p>
+    <p class="go" id="dtGo"></p>
+  </div>
+  <div class="card" data-v="final" hidden role="dialog" aria-labelledby="dfT">
+    <p class="kicker" id="dfK">סוף ראש בראש</p>
+    <h2 id="dfT"></h2>
+    <div class="score">
+      <div><span id="dfMe">אתה</span><strong id="dfMs">0</strong></div>
+      <div><span id="dfOp">החבר</span><strong id="dfOs">0</strong></div>
+    </div>
+    <table class="rounds"><thead><tr><th scope="col">משחקון</th><th scope="col">אתה</th><th scope="col">הוא</th></tr></thead><tbody id="dfRows"></tbody></table>
+    <p class="small" id="dfWins"></p>
+    <div class="actions"><button class="btn wa" id="dfShare" type="button">שיתוף בוואטסאפ</button><button class="btn" id="dfAgain" type="button">עוד משחק</button><button class="btn ghost" id="dfHome" type="button">לתפריט</button></div>
+  </div>
+</div>
 <div id="selfie" hidden role="dialog" aria-modal="true" aria-label="הסלפי עם אלטמן">
   <figure class="snap"><img src="img/selfie.jpg" alt="סלפי של האוהד עם מספר 51 על הדשא, סדרנים רצים מאחור והיציע האדום בטירוף"><figcaption>הסלפי של העונה</figcaption></figure>
   <button class="btn" id="sGo" type="button">יאללה, ממשיכים</button>
@@ -185,6 +271,7 @@ kbd{background:rgba(255,255,255,.12);border-radius:6px;padding:1px 7px;font-fami
     <p class="keys" id="keysDesk"><kbd>חצים</kbd> או <kbd>WASD</kbd> תנועה · <kbd>Shift</kbd> ספרינט · <kbd>רווח</kbd> קפיצה, אצבע משולשת, סלפי ורימון</p>
     <p class="keys" id="keysTouch" hidden>ג'ויסטיק משמאל לתנועה · מימין: ספרינט והכפתור הגדול, שעליו כתובה הפעולה שהוא עושה</p>
     <button class="btn" id="playBtn" type="button">יאללה הפועל!</button>
+    <button class="btn ghost" id="duelBtn" type="button" hidden>שחק מול חבר · ראש בראש</button>
     <a class="btn ghost" href="../" style="text-decoration:none">חזרה לאחרייך הפועל</a>
     <p class="small" id="bestLine"></p>
   </div>
@@ -264,7 +351,10 @@ const MISSIONS = [
 ];
 const HOW = M => { const t = isTouch && M.howT ? M.howT : M.how; return M.key === 'run' && G ? t.replace('300', G.runGoal) : t; };
 const track = (name, params) => { try { if (window.yhTrack) window.yhTrack(name, params || {}); } catch (e) { /* never break the game */ } };
-const rnd = (a, b) => a + Math.random() * (b - a);
+// in a duel every mini-game draws from the room's seed, so both players get the same start
+let RNG = Math.random;
+const mulberry = seed => { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+const rnd = (a, b) => a + RNG() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hyp = Math.hypot, TAU = Math.PI * 2;
 const isTouch = matchMedia('(pointer:coarse)').matches;
@@ -423,6 +513,7 @@ holdBtn($('bAct'), v => { touchAct = v; if (v) actLatch = true; });
 let toastTimer = 0, lastToast = '';
 function toast(msg, ms = 2300, bad = false) {
   lastToast = msg;
+  if (G && G.duel && !G.watch) DUEL.say(msg, bad);
   const t = $('toast'); t.textContent = msg; t.classList.toggle('bad', bad); t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
 }
@@ -431,14 +522,15 @@ function toast(msg, ms = 2300, bad = false) {
 let G = null;
 const mission = () => MISSIONS[G.m] ? MISSIONS[G.m].key : null;
 function mkSteward(x, y, role, slot) {
-  return {x, y, vx: 0, vy: 0, r: 14, role, face: Math.PI, sweepPh: Math.random() * TAU, sweepSp: rnd(1.05, 1.5),
+  return {x, y, vx: 0, vy: 0, r: 14, role, face: Math.PI, sweepPh: RNG() * TAU, sweepSp: rnd(1.05, 1.5),
     alert: false, delay: 0, plantT: 0, lungeT: 0, cool: 0, max: 215, steward: true, slot};
 }
-function newGame() {
+function newGame(mini) {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   unlockAudio(); startAmbience();
-  LB.startGame();
-  track('game_start', {game: 'derby'});
+  RNG = mini ? mulberry(mini.seed) : Math.random;
+  if (!mini) LB.startGame();
+  track('game_start', {game: 'derby', mode: mini ? 'duel' : 'solo'});
   G = {state: 'stage1', t: 0, t2: 0, spawnT: 0, cheer: 0, shake: 0, boostT: 0, m: 0, mStatus: [], runGoal: RUN_TOTAL,
     player: {x: rnd(40, 170), y: rnd(110, 730), vx: 0, vy: 0, r: 12, dir: 0, stam: 100, air: 0, airDir: 0, jumpCd: 0},
     stewards: [], police: [], home: [], away: [], star: null, ball: null, ref: null, extra: 0, nade: null, smokes: [], fx: [],
@@ -450,7 +542,33 @@ function newGame() {
   $('menu').hidden = true; $('over').hidden = true; $('hud').hidden = false;
   $('touch').hidden = !isTouch;
   lastHud = ''; lastCtx = '-';
+  if (mini) setupMini(mini);
   showMission();
+}
+// the duel's mini-games: the mission alone, a time limit, and its own score
+const MINI_LIMIT = 75;
+function setupMini(mini) {
+  G.duel = mini; G.m = MISSIONS.findIndex(M => M.key === mini.key); G.limit = MINI_LIMIT; G.mdist = 0; G.slips = 0; G.runGoal = RUN_TOTAL;
+  if (mini.key === 'enter') return;
+  G.state = 'stage2'; G.spawnT = 7;
+  G.stewards.forEach(s => { s.active = false; s.alert = false; });
+  const p = G.player; p.x = mini.key === 'escape' ? 980 : FENCE_X + FENCE_W + 60; p.y = rnd(300, 540); p.dir = 0;
+  staffPitch();
+}
+function miniScore(done) {
+  if (!done) return Math.min(600, Math.floor(G.mdist));
+  const speed = Math.max(0, 500 - Math.round(G.t * 8));
+  const clean = Math.max(0, 300 - (G.lives < 1 ? 150 : 0) - G.slips * 100);
+  return 1000 + speed + clean;
+}
+function miniEnd(done, reason) {
+  if (G.state === 'over') return;
+  G.state = 'over'; G.charge = null; G.sign = 0;
+  if (done) { G.mStatus[G.m] = 'done'; G.cheer = 3; sfx.cheer(); } else { sfx.whistle(); G.shake = 0.6; }
+  const score = miniScore(done);
+  track('duel_mini', {game: 'derby', mission: MISSIONS[G.m].key, done, score, time_s: Math.round(G.t)});
+  toast(done ? `הצלחת! +${score.toLocaleString('he-IL')}` : `${reason || 'נתפסת!'} +${score.toLocaleString('he-IL')} על המרחק`, 2600, !done);
+  DUEL.finished({score, done, time: Math.round(G.t), dist: Math.floor(G.mdist)});
 }
 function buildTeams() {
   FORMATION.forEach((f, i) => {
@@ -471,7 +589,7 @@ function updateMatch(dt) {
     if (b.t <= 0) {
       const opts = all.filter(q => q !== b.holder && !q.gk && hyp(q.x - b.x, q.y - b.y) < 360);
       if (b.holder.gk) opts.push(...all.filter(q => !q.gk && Math.abs(q.x - b.x) < 420));
-      b.to = opts.length ? opts[(Math.random() * opts.length) | 0] : null; b.holder = b.to ? null : b.holder; b.t = 1;
+      b.to = opts.length ? opts[(RNG() * opts.length) | 0] : null; b.holder = b.to ? null : b.holder; b.t = 1;
     }
   } else if (b.to) {
     const dx = b.to.x - b.x, dy = b.to.y - b.y, m = hyp(dx, dy);
@@ -501,8 +619,8 @@ function staffPitch() {
   let active = G.stewards.filter(s => s.active);
   for (const s of G.stewards) { if (active.length >= want) break; if (!s.active) { s.active = true; s.alert = true; s.delay = 0.8; active.push(s); } }
   while (active.length < want) {
-    const g = GATES[(Math.random() * 3) | 0];
-    const s = Math.random() < 0.5 ? mkSteward(FENCE_X + FENCE_W + 22, (g[0] + g[1]) / 2, 'chaser', 0) : mkSteward(rnd(420, 1300), Math.random() < 0.5 ? 46 : 780, 'chaser', 0);
+    const g = GATES[(RNG() * 3) | 0];
+    const s = RNG() < 0.5 ? mkSteward(FENCE_X + FENCE_W + 22, (g[0] + g[1]) / 2, 'chaser', 0) : mkSteward(rnd(420, 1300), RNG() < 0.5 ? 46 : 780, 'chaser', 0);
     s.active = true; s.alert = true; s.delay = 0.6; G.stewards.push(s); active.push(s);
   }
   active.forEach((s, i) => { s.slot = i; s.role = G.m >= 3 && i % 3 === 2 ? 'blocker' : 'chaser'; });
@@ -514,12 +632,13 @@ function missionTitle() {
 }
 function showMission(quiet) {
   const M = MISSIONS[G.m]; if (!M) return;
-  $('mNum').textContent = `${G.m + 1}/${MISSIONS.length}`;
+  $('mNum').textContent = G.duel ? `${G.duel.idx + 1}/3` : `${G.m + 1}/${MISSIONS.length}`;
   $('mTitle').textContent = missionTitle(); lastHud = '';
   const el = $('top'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
   if (!quiet) toast(HOW(M), 3600);
 }
 function advance(status) {
+  if (G.duel) return miniEnd(status === 'done', status === 'done' ? null : 'המשימה לא הצליחה.');
   G.mStatus[G.m] = status;
   track('stage', {game: 'derby', stage: G.m + 1, mission: MISSIONS[G.m].key, result: status, time_s: Math.round(G.t)});
   const wasSelfie = MISSIONS[G.m].key === 'selfie';
@@ -713,7 +832,7 @@ function takePhoto() {
   const p = G.player;
   sfx.shutter();
   G.fx.push({x: G.star.x, y: G.star.y, t: 0.55});
-  if (hyp(p.vx, p.vy) > 245) { toast('התמונה יצאה מטושטשת! בלי ספרינט, ותצלם שוב', 2200, true); return; }
+  if (hyp(p.vx, p.vy) > 245) { G.slips = (G.slips || 0) + 1; toast('התמונה יצאה מטושטשת! בלי ספרינט, ותצלם שוב', 2200, true); return; }
   G.cheer = 3; setTimeout(() => sfx.cheer(), 250);
   toast('סלפי עם אלטמן! התמונה של העונה');
   advance('done');
@@ -749,7 +868,7 @@ function updateNade(dt) {
   const out = lx > WW || lx < 0 || ly < 0 || ly > WH;
   const why = n.netHit ? 'נתקע ברשת שמול היציע. צריך לזרוק מרחוק יותר' : out ? 'חזק מדי! עף מחוץ לאצטדיון' : 'קצר מדי! נפל לפני היציע';
   if (!out) { sfx.boom(); G.smokes.push({x: clamp(lx, 20, 1430), y: clamp(ly, 40, WH - 40), r: 20, max: 120, t: 0}); G.emit.push({x: clamp(lx, 20, 1430), y: clamp(ly, 40, WH - 40), t: 0, big: false}); }
-  G.boostT = 6; G.shake = 0.5; sfx.whistle();
+  G.boostT = 6; G.shake = 0.5; sfx.whistle(); G.slips = (G.slips || 0) + 1;
   G.extra++; staffPitch();
   if (G.grenades <= 0) { toast(`${why}. נגמרו הרימונים. ממשיכים!`, 3200, true); advance('fail'); }
   else toast(`${why}. הסדרנים ראו אותך! נשארו ${G.grenades}`, 3000, true);
@@ -767,7 +886,7 @@ function seen(s) {
 }
 function alertSteward(s) {
   if (s.alert) return;
-  s.alert = true; toast('סדרן ראה אותך! רוץ לדשא!', 2000, true); G.shake = 0.4; sfx.whistle();
+  s.alert = true; G.slips = (G.slips || 0) + 1; toast('סדרן ראה אותך! רוץ לדשא!', 2000, true); G.shake = 0.4; sfx.whistle();
   for (const o of G.stewards) if (!o.alert && hyp(o.x - s.x, o.y - s.y) < 340) { o.alert = true; o.delay = 0.7; }
 }
 function updateStage1(dt) {
@@ -792,11 +911,11 @@ function enterPitch() {
 function spawnSteward(nearPlayer) {
   const n = G.stewards.length, role = n % 3 === 2 ? 'blocker' : 'chaser';
   let s;
-  if (nearPlayer || Math.random() < 0.5) {
-    let g = GATES[(Math.random() * 3) | 0];
+  if (nearPlayer || RNG() < 0.5) {
+    let g = GATES[(RNG() * 3) | 0];
     if (nearPlayer) g = GATES.slice().sort((a, b) => Math.abs((a[0] + a[1]) / 2 - G.player.y) - Math.abs((b[0] + b[1]) / 2 - G.player.y))[0];
     s = mkSteward(FENCE_X + FENCE_W + 22, (g[0] + g[1]) / 2, role, n);
-  } else s = mkSteward(rnd(420, 1300), Math.random() < 0.5 ? 46 : 780, role, n);
+  } else s = mkSteward(rnd(420, 1300), RNG() < 0.5 ? 46 : 780, role, n);
   s.alert = true; s.delay = 0.4;
   G.stewards.push(s);
   if (!nearPlayer) toast(role === 'blocker' ? 'עלה סדרן חוסם! הוא ינסה לעמוד לך בדרך' : 'עוד סדרן עלה למגרש', 1700);
@@ -988,6 +1107,7 @@ const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2,
 function bestGet() { try { return parseFloat(localStorage.getItem('derbyDayBest')) || 0; } catch (e) { return 0; } }
 function bestSet(v) { try { localStorage.setItem('derbyDayBest', String(v)); } catch (e) { /* storage may be blocked */ } }
 function endGame(won, reason) {
+  if (G.duel) return miniEnd(won, won ? null : reason);
   if (won) G.mStatus[G.m] = 'done';
   G.state = 'over'; G.charge = null;
   const done = G.mStatus.filter(s => s === 'done').length, perfect = done === MISSIONS.length;
@@ -1018,7 +1138,7 @@ let lastHud = '', lastCtx = '-';
 function updateHud() {
   const t = missionTitle();
   if (t !== lastHud) { $('mTitle').textContent = t; lastHud = t; }
-  $('timeV').textContent = fmt(G.t);
+  $('timeV').textContent = fmt(G.duel ? Math.max(0, G.limit - G.t) : G.t);
   $('distV').textContent = mission() === 'run' ? `${Math.floor(G.dist)}/${G.runGoal} מ׳` : `${Math.floor(G.dist)} מ׳`;
   $('lifeV').style.opacity = G.lives > 0 ? 1 : 0.2;
   $('stamBar').style.transform = `scaleX(${(G.player.stam / 100).toFixed(3)})`;
@@ -1291,11 +1411,335 @@ function draw() {
   if (G && G.state !== 'over') drawOverlay(mk);
 }
 
+// ---------- ראש בראש: a turn-based duel against a friend (supabase/derby_duel.sql) ----------
+// 3 mini-games, the same for both. In each one player plays and the other watches live, then they swap.
+const DUEL = (() => {
+  const cfg = window.YALLA_CONFIG || {};
+  const on = !!(cfg.supabaseUrl && cfg.supabaseKey);
+  const INVITE = 'בוא לשחק מולי ראש בראש ב-Derby Day של אוהדי הפועל';
+  const DELAY = 1400;                                  // ms the watcher stays behind the player, so the picture runs smooth
+  const KEYS = MISSIONS.map(M => M.key);
+  const rpc = (fn, args) => fetch(cfg.supabaseUrl + '/rest/v1/rpc/' + fn, {method: 'POST',
+    headers: Object.assign({apikey: cfg.supabaseKey, 'Content-Type': 'application/json'}, /^eyJ/.test(cfg.supabaseKey) ? {Authorization: 'Bearer ' + cfg.supabaseKey} : {}),
+    body: JSON.stringify(args)})
+    .then(r => r.text().then(t => { const d = t ? JSON.parse(t) : null; if (!r.ok) throw new Error((d && d.message) || 'error'); return d; }));
+  const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+  const savedName = () => { try { return localStorage.getItem('derbyDayName') || ''; } catch (e) { return ''; } };
+  const keepName = n => { try { localStorage.setItem('derbyDayName', n); } catch (e) { /* ignore */ } };
+  const playerId = () => { try { return localStorage.getItem('yhPlayer'); } catch (e) { return null; } };
+  const nf = n => Math.round(n || 0).toLocaleString('he-IL');
+
+  let me = null, S = null, poller = null, turn = -1, playing = false, watching = false, waitT = null;
+  let seq = 0, out = [], sendT = 0, capT = 0, t0 = 0, nudgeSeen = 0, nudgeAt = 0, lastSent = -1;
+  let buf = [], seen = -1, pt = null, evDone = 0, ghostTurn = -1;
+  const other = () => (me.role === 'host' ? 'guest' : 'host');
+  const nameOf = r => (S && S[r]) || (r === me.role ? 'אתה' : 'החבר');
+  const opName = () => nameOf(other());
+  const res = r => (S && S[r + '_res']) || [];
+  const total = r => res(r).reduce((a, x) => a + (x.s || 0), 0);
+  // the room's 3 mini-games, from its seed
+  function picks(seed) {
+    const r = mulberry(seed), k = KEYS.slice(), o = [];
+    for (let i = 0; i < 3; i++) o.push(k.splice(Math.floor(r() * k.length), 1)[0]);
+    return o;
+  }
+  const gameOf = t => Math.floor(t / 2);
+  const link = src => location.origin + location.pathname + '?c=' + me.code + '&src=' + src;
+  function view(v) { $('duelOv').querySelectorAll('[data-v]').forEach(x => { x.hidden = x.dataset.v !== v; }); $('duelOv').hidden = false; }
+  const close = () => { $('duelOv').hidden = true; };
+  function err(el, e) {
+    const m = String(e && e.message || e);
+    $(el).textContent = /no room/.test(m) ? 'אין חדר עם הקוד הזה' : /full/.test(m) ? 'החדר כבר מלא' : /expired/.test(m) ? 'החדר כבר לא פתוח'
+      : /name/.test(m) ? 'צריך שם' : /function|schema|404/.test(m) ? 'ראש בראש עוד לא מוכן באתר' : 'משהו השתבש. אפשר לנסות שוב';
+  }
+
+  // ---- open a room / join one ----
+  function open() { $('dName1').value = savedName(); $('dErr1').textContent = ''; view('create'); $('dName1').focus(); }
+  async function create() {
+    const n = $('dName1').value.trim(); if (!n) { $('dErr1').textContent = 'צריך שם'; return; }
+    keepName(n); $('dGo1').disabled = true;
+    try { const v = await rpc('dd_create', {p_name: n, p_player: playerId()}); enter(v); track('duel_create', {game: 'derby'}); }
+    catch (e) { err('dErr1', e); } finally { $('dGo1').disabled = false; }
+  }
+  async function join() {
+    const n = $('dName2').value.trim(); if (!n) { $('dErr2').textContent = 'צריך שם'; return; }
+    keepName(n); $('dGo2').disabled = true;
+    try { const v = await rpc('dd_join', {p_code: me.code, p_name: n, p_player: playerId()}); enter(v); track('duel_join', {game: 'derby'}); }
+    catch (e) { err('dErr2', e); } finally { $('dGo2').disabled = false; }
+  }
+  function enter(v) {
+    me = {code: v.code, token: v.token, role: v.role};
+    ls('derbyDuel:' + v.code, me);
+    history.replaceState(null, '', location.pathname + '?c=' + v.code);
+    $('menu').hidden = true;
+    update(v); startPolling();
+  }
+  function startPolling() { if (!poller) { poll(); poller = setInterval(poll, 600); } }
+  function poll() { if (me) rpc('dd_state', {p_code: me.code, p_token: me.token}).then(v => { if (v) update(v); }).catch(() => {}); }
+
+  // ---- the room's state, every poll ----
+  function update(v) {
+    S = v;
+    if (v.state === 'waiting') { if (me.role === 'host') { $('dCode').textContent = me.code; view('room'); } return; }
+    if (v.state === 'done') { stopPlay(); final(); return; }
+    // nudges from the watcher while I play
+    if (playing && v.nudge > nudgeSeen) { nudgeSeen = v.nudge; toast(`${opName()} אומר: תזרז!`, 1800, true); if (navigator.vibrate) try { navigator.vibrate(200); } catch (e) { /* ignore */ } }
+    nudgeSeen = Math.max(nudgeSeen, v.nudge || 0);
+    if (v.turn !== turn) newTurn(v);
+    if (watching) feed(v.live || []);
+    if (watching) $('wLeft').hidden = !(v[other() + '_idle'] > 60);
+    if (!playing && !watching && !$('duelOv').hidden) betweenText();
+  }
+
+  // ---- between turns: who's next, the score so far, a countdown ----
+  function newTurn(v) {
+    turn = v.turn; stopPlay(); clearTimeout(waitT);
+    const g = gameOf(turn), key = picks(v.seed)[g], M = MISSIONS.find(x => x.key === key);
+    const mine = v.active === me.role;
+    $('dtK').textContent = turn % 2 === 0 && turn > 0 ? `אחרי משחקון ${g} מתוך 3` : turn === 0 ? 'מתחילים!' : `משחקון ${g + 1} מתוך 3 · החצי השני`;
+    $('dtSum').hidden = turn === 0;
+    $('dtT').textContent = mine ? 'תורך!' : `${opName()} משחק עכשיו`;
+    $('dtM').textContent = `משחקון ${g + 1}: ${M.key === 'run' ? `להגיע ל-${RUN_TOTAL} מטר ריצה` : M.title}`;
+    $('dtHow').textContent = mine ? HOW(M) : 'צופים בו בלייב. אפשר להציק לו עם "תזרז אותו".';
+    betweenText(); view('turn');
+    const go = () => {
+      const left = S && S.turn === turn && S.turn_in_ms != null ? S.turn_in_ms - (Date.now() - S._at) : 0;
+      if (left > 0) { $('dtGo').textContent = `${mine ? 'מתחילים' : 'השידור מתחיל'} בעוד ${Math.ceil(left / 1000)}…`; waitT = setTimeout(go, 250); return; }
+      close();
+      if (mine) play(key, g); else watch(key, g);
+    };
+    S._at = Date.now(); go();
+  }
+  function betweenText() {
+    if (!S || !me) return;
+    const a = total(me.role), b = total(other()), d = a - b;
+    $('dtMe').textContent = nameOf(me.role); $('dtMs').textContent = nf(a);
+    $('dtOp').textContent = opName(); $('dtOs').textContent = nf(b);
+    $('dtLead').textContent = d > 0 ? `אתה מוביל ב-${nf(d)}` : d < 0 ? `${opName()} מוביל ב-${nf(-d)}` : 'שוויון!';
+  }
+
+  // ---- my turn: play the mini-game and stream it ----
+  function play(key, g) {
+    playing = true; watching = false; seq = 0; out = []; t0 = performance.now(); sendT = t0; capT = 0; lastSent = -1;
+    $('watchBar').hidden = true;
+    newGame({key, seed: (S.seed + g * 7919) >>> 0, idx: g});
+    $('duelBar').hidden = false; barText();
+  }
+  function barText() {
+    if (!S || !me) return;
+    $('dbMe').textContent = nf(total(me.role)); $('dbOp').textContent = nf(total(other())); $('dbOpN').textContent = opName();
+  }
+  // a frame of what's on my screen, rounded small
+  const R = v => Math.round(v), R2 = v => Math.round(v * 100);
+  function capture() {
+    const p = G.player, e = [];
+    for (const k of ['smokes', 'emit', 'fx']) for (const o of G[k]) if (!o._s) { o._s = 1; e.push([k, R(o.x), R(o.y), o.big ? 1 : 0, o.max || 0]); }
+    const f = {t: R(performance.now() - t0), s: G.state === 'stage1' ? 1 : G.state === 'stage2' ? 2 : 3, m: G.m,
+      p: [R(p.x), R(p.y), R2(p.dir), p.air > 0 ? R(p.air * 1000) : 0, R2(G.sign), G.charge ? R2(G.charge.t) : -1, G.safeT > 0 ? 1 : 0, R(G.mdist), R(Math.max(0, G.limit - G.t) * 10), G.lives, G.grenades],
+      c: R2(G.cheer), st: G.stewards.map(s => [R(s.x), R(s.y), R2(s.face), (s.alert ? 1 : 0) | (s.plantT > 0 ? 2 : 0) | (s.active ? 4 : 0) | (s.delay > 0 ? 8 : 0)]),
+      h: G.home.flatMap(q => [R(q.x), R(q.y), R2(q.dir)]), a: G.away.flatMap(q => [R(q.x), R(q.y), R2(q.dir)]),
+      r: [R(G.ref.x), R(G.ref.y), R2(G.ref.dir)], b: [R(G.ball.x), R(G.ball.y)],
+      n: G.nade ? [R(G.nade.x0), R(G.nade.y0), R(G.nade.x1), R(G.nade.y1), R(G.nade.t * 1000), R(G.nade.H)] : 0};
+    if (e.length) f.e = e;
+    if (say.q.length) { f.y = say.q.slice(); say.q.length = 0; }
+    out.push(f);
+  }
+  function say(msg, bad) { if (playing) say.q.push([msg.slice(0, 80), bad ? 1 : 0]); }
+  say.q = [];
+  function flush() {
+    if (!out.length || !me) return;
+    const frames = out; out = []; seq += 1;
+    rpc('dd_live', {p_code: me.code, p_token: me.token, p_turn: turn, p_seq: seq, p_frames: frames}).catch(() => {});
+  }
+  // the mini-game is over: report it (after the last frames went out)
+  function finished(r) {
+    if (!playing || !me) return;
+    capture(); flush();
+    const t = turn;
+    setTimeout(() => {
+      const send = n => rpc('dd_finish', {p_code: me.code, p_token: me.token, p_turn: t, p_score: r.score, p_done: r.done, p_time: r.time, p_dist: r.dist})
+        .then(v => { if (v) update(v); }).catch(() => { if (n < 4) setTimeout(() => send(n + 1), 1500); });
+      send(0);
+    }, 1800);
+  }
+
+  // ---- his turn: replay his frames a little behind him ----
+  function ghost() {
+    const mk = (x, y) => ({x, y, dir: 0});
+    const g = {watch: true, state: 'stage2', t: 0, m: 0, paused: false, cheer: 0, shake: 0, sign: 0, charge: null, safeT: 0, lives: 1, grenades: 3,
+      player: {x: 100, y: 400, vx: 0, vy: 0, r: 12, dir: 0, air: 0, stam: 100}, stewards: [], police: [], home: [], away: [], ref: mk(800, 400), ball: mk(800, 420),
+      nade: null, smokes: [], emit: [], fx: [], mdist: 0, limit: MINI_LIMIT, mStatus: [], runGoal: RUN_TOTAL};
+    for (let y = 110; y <= 730; y += 104) g.police.push({x: POLICE_X + 16, y, r: 14});
+    FORMATION.forEach((f, i) => { g.home.push({x: 0, y: 0, dir: 0, gk: i === 0, num: i === 9 ? 51 : NUMS[i]}); g.away.push({x: 0, y: 0, dir: Math.PI, gk: i === 0, num: AWAY_NUMS[i]}); });
+    g.star = g.home[9];
+    return g;
+  }
+  function watch(key, g) {
+    watching = true; playing = false; buf = []; seen = -1; pt = null; evDone = 0; ghostTurn = turn;
+    G = ghost(); G.m = MISSIONS.findIndex(M => M.key === key); G.duel = {key, idx: g};
+    // until his first frames arrive: where his mini-game starts
+    G.player.x = key === 'enter' ? 110 : key === 'escape' ? 980 : FENCE_X + FENCE_W + 60; G.player.y = 420; G.state = key === 'enter' ? 'stage1' : 'stage2';
+    $('menu').hidden = true; $('over').hidden = true; $('hud').hidden = false; $('touch').hidden = true; $('hint').textContent = '';
+    showMission(true); lastHud = '';
+    $('wName').textContent = `מתחבר לשידור של ${opName()}…`; $('watchBar').hidden = false; $('duelBar').hidden = false; $('wLeft').hidden = true; barText();
+    if (S) feed(S.live || []);
+  }
+  function feed(chunks) {
+    for (const c of chunks) if (c.s > seen) { seen = c.s; for (const f of c.f || []) buf.push(f); }
+  }
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const lerpA = (a, b, k) => { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * k; };
+  function show(dt) {
+    if (!buf.length) return;
+    if (pt == null) $('wName').textContent = `${opName()} משחק`;
+    const lastT = buf[buf.length - 1].t;
+    if (pt == null) pt = Math.max(0, lastT - DELAY);
+    pt += dt * 1000;
+    if (pt > lastT) pt = lastT;                        // ran out: hold on the last frame
+    if (pt < lastT - DELAY * 3) pt = lastT - DELAY;    // fell far behind: catch up
+    let i = 0; while (i < buf.length - 2 && buf[i + 1].t <= pt) i++;
+    const A = buf[i], B = buf[Math.min(i + 1, buf.length - 1)], k = B.t > A.t ? clamp((pt - A.t) / (B.t - A.t), 0, 1) : 0;
+    // things that happen once: smoke, flashes, his messages
+    for (let j = evDone; j <= i; j++) {
+      const f = buf[j];
+      for (const e of f.e || []) {
+        if (e[0] === 'smokes') G.smokes.push({x: e[1], y: e[2], r: e[3] ? 30 : 20, max: e[4] || 120, t: 0, big: !!e[3]});
+        else if (e[0] === 'emit') G.emit.push({x: e[1], y: e[2], t: 0, big: !!e[3]});
+        else if (e[0] === 'fx') { G.fx.push({x: e[1], y: e[2], t: 0.55}); sfx.shutter(); }
+      }
+      for (const y of f.y || []) toast(y[0], 2200, !!y[1]);
+    }
+    evDone = Math.max(evDone, i + 1);
+    const g = G, P1 = A.p, P2 = B.p;
+    g.state = A.s === 1 ? 'stage1' : A.s === 2 ? 'stage2' : 'over'; g.m = A.m;
+    g.player.x = lerp(P1[0], P2[0], k); g.player.y = lerp(P1[1], P2[1], k); g.player.dir = lerpA(P1[2] / 100, P2[2] / 100, k);
+    g.player.air = P1[3] / 1000; g.sign = P1[4] / 100; g.charge = P1[5] >= 0 ? {t: P1[5] / 100} : null; g.safeT = P1[6] ? 1 : 0;
+    g.mdist = P1[7]; g.t = MINI_LIMIT - P1[8] / 10; g.lives = P1[9]; g.grenades = P1[10]; g.cheer = A.c / 100;
+    while (g.stewards.length < A.st.length) g.stewards.push({x: 0, y: 0, r: 14, face: Math.PI, alert: false, plantT: 0, active: true, delay: 0, steward: true});
+    g.stewards.length = A.st.length;
+    A.st.forEach((s, j) => {
+      const q = g.stewards[j], s2 = B.st[j] || s;
+      q.x = lerp(s[0], s2[0], k); q.y = lerp(s[1], s2[1], k); q.face = lerpA(s[2] / 100, s2[2] / 100, k);
+      q.alert = !!(s[3] & 1); q.plantT = s[3] & 2 ? 1 : 0; q.active = !!(s[3] & 4); q.delay = s[3] & 8 ? 1 : 0;
+    });
+    const team = (list, a1, a2) => list.forEach((q, j) => { q.x = lerp(a1[j * 3], a2[j * 3], k); q.y = lerp(a1[j * 3 + 1], a2[j * 3 + 1], k); q.dir = lerpA(a1[j * 3 + 2] / 100, a2[j * 3 + 2] / 100, k); });
+    team(g.home, A.h, B.h); team(g.away, A.a, B.a);
+    g.ref.x = lerp(A.r[0], B.r[0], k); g.ref.y = lerp(A.r[1], B.r[1], k); g.ref.dir = A.r[2] / 100;
+    g.ball.x = lerp(A.b[0], B.b[0], k); g.ball.y = lerp(A.b[1], B.b[1], k);
+    g.nade = A.n ? {x0: A.n[0], y0: A.n[1], x1: A.n[2], y1: A.n[3], t: A.n[4] / 1000, H: A.n[5]} : null;
+    // the HUD, as he sees it
+    const t = missionTitle();
+    if (t !== lastHud) { $('mTitle').textContent = t; lastHud = t; }
+    $('timeV').textContent = fmt(Math.max(0, P1[8] / 10));
+    $('distV').textContent = `${Math.floor(g.mdist)} מ׳`;
+    $('lifeV').style.opacity = g.lives > 0 ? 1 : 0.2;
+  }
+  function nudge() {
+    if (!me) return;
+    if (Date.now() - nudgeAt < 12000) { toast('שלחת כבר. עוד רגע אפשר שוב', 1500); return; }
+    nudgeAt = Date.now(); rpc('dd_nudge', {p_code: me.code, p_token: me.token}).catch(() => {});
+    $('wNudge').textContent = 'נשלח!'; setTimeout(() => { $('wNudge').textContent = 'תזרז אותו'; }, 2000);
+  }
+  function stopPlay() {
+    if (playing) flush();
+    playing = false; watching = false;
+    $('watchBar').hidden = true;
+  }
+
+  // ---- the end: who won, every mini-game, share ----
+  function final() {
+    clearTimeout(waitT);
+    const a = total(me.role), b = total(other()), op = opName();
+    const res1 = S.forfeit ? (S.forfeit === me.role ? 'lose' : 'win') : a > b ? 'win' : a < b ? 'lose' : 'draw';
+    final.res = res1; final.a = a; final.b = b;
+    $('dfK').textContent = S.forfeit ? (S.forfeit === me.role ? 'יצאת מהמשחק' : `${op} יצא מהמשחק`) : 'סוף ראש בראש';
+    $('dfT').textContent = res1 === 'win' ? `ניצחת את ${op}!` : res1 === 'lose' ? `הפסדת ל${op}` : `תיקו מול ${op}`;
+    $('dfMe').textContent = nameOf(me.role); $('dfOp').textContent = op; $('dfMs').textContent = nf(a); $('dfOs').textContent = nf(b);
+    const keys = picks(S.seed), mr = res(me.role), or = res(other());
+    $('dfRows').innerHTML = '';
+    keys.forEach((k, i) => {
+      const M = MISSIONS.find(x => x.key === k), tr = document.createElement('tr');
+      const cell = (x, cls) => { const td = document.createElement('td'); td.textContent = x == null ? '–' : (x.d ? '✓ ' : '✗ ') + nf(x.s); td.className = cls + (x && x.d ? ' ok' : x ? ' no' : ''); return td; };
+      const th = document.createElement('th'); th.textContent = k === 'run' ? 'ריצה' : M.title; th.scope = 'row';
+      tr.append(th, cell(mr[i], 'n'), cell(or[i], 'n')); $('dfRows').append(tr);
+    });
+    $('dfAgain').disabled = false; $('dfAgain').textContent = S[me.role + '_again'] ? `מחכים ל${op}…` : 'עוד משחק';
+    $('dfWins').textContent = (S.host_wins + S.guest_wins + S.draws) > 1 ? `בחדר הזה: ${nameOf(me.role)} ${S[me.role + '_wins']} · ${op} ${S[other() + '_wins']}${S.draws ? ' · תיקו ' + S.draws : ''}` : '';
+    $('hud').hidden = true; $('touch').hidden = true; $('duelBar').hidden = true;
+    view('final');
+    if (!final.sent) { final.sent = true; track('duel_end', {game: 'derby', result: res1}); sfx[res1 === 'lose' ? 'whistle' : 'cheer'](); }
+  }
+  function share(kind) {
+    const op = opName(), r = final.res;
+    const text = kind === 'invite' ? INVITE : r === 'win' ? `ניצחתי את ${op} ${nf(final.a)}–${nf(final.b)} ב-Derby Day. מי הבא?` : r === 'lose' ? `הפסדתי ל${op} ${nf(final.a)}–${nf(final.b)} ב-Derby Day. מגיע לי ריוואנש` : `תיקו מול ${op} ב-Derby Day, ${nf(final.a)}–${nf(final.b)}`;
+    const url = kind === 'invite' ? link('duel_invite') : location.origin + location.pathname + '?src=duel_share';
+    track(kind === 'invite' ? 'duel_invite' : 'duel_share', {game: 'derby', method: navigator.share ? 'menu' : 'wa'});
+    if (navigator.share) { navigator.share({title: 'Derby Day', text, url}).catch(() => {}); return; }
+    open('https://wa.me/?text=' + encodeURIComponent(text + '\n' + url));
+    function open(u) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.click(); }
+  }
+  async function again() {
+    $('dfAgain').disabled = true;
+    try { const v = await rpc('dd_again', {p_code: me.code, p_token: me.token}); final.sent = false; turn = -1; update(v); } catch (e) { $('dfAgain').disabled = false; }
+    if (S && S.state === 'done') $('dfAgain').textContent = `מחכים ל${opName()}…`;
+  }
+  async function forfeit() {
+    try { const v = await rpc('dd_forfeit', {p_code: me.code, p_token: me.token}); if (v) update(v); } catch (e) { /* ignore */ }
+  }
+
+  // ---- every animation frame ----
+  // timed by the clock, not by frames: a slow phone still sends 8 frames a second and plays them back at real speed
+  let lastTick = 0;
+  function tick() {
+    const nowMs = performance.now(), real = lastTick ? Math.min(0.25, (nowMs - lastTick) / 1000) : 0; lastTick = nowMs;
+    if (playing && G && G.duel) {
+      if (nowMs - capT >= 125 && G.state !== 'over') { capT = nowMs; capture(); }
+      if (nowMs - sendT >= 500) { sendT = nowMs; flush(); }
+    }
+    if (watching && G && G.watch) show(real);
+  }
+
+  // ---- wiring ----
+  $('duelBtn').hidden = !(on && (cfg.duel || /[?&]duel/.test(location.search)));
+  $('duelBtn').addEventListener('click', () => { track('duel_open', {game: 'derby'}); open(); });
+  $('dGo1').addEventListener('click', create);
+  $('dName1').addEventListener('keydown', e => { if (e.key === 'Enter') create(); });
+  $('dGo2').addEventListener('click', join);
+  $('dName2').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
+  $('dInvite').addEventListener('click', () => share('invite'));
+  $('dCopy').addEventListener('click', () => { const l = link('duel_copy'); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => { $('dCopy').textContent = 'הקישור הועתק'; }).catch(() => { $('dCopy').textContent = l; }); });
+  $('dfShare').addEventListener('click', () => share('result'));
+  $('dfAgain').addEventListener('click', again);
+  $('dfHome').addEventListener('click', () => { location.href = location.pathname; });
+  $('wNudge').addEventListener('click', nudge);
+  $('wLeft').addEventListener('click', forfeit);
+  document.querySelectorAll('[data-dclose]').forEach(b => b.addEventListener('click', () => { if (!me) { close(); $('menu').hidden = false; } }));
+  // a link with ?c=CODE: back into my room after a refresh, or join a friend's
+  const code = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+  if (on && code) {
+    const mine = ls('derbyDuel:' + code);
+    $('menu').hidden = true;
+    if (mine && mine.token) { me = mine; startPolling(); view('turn'); $('dtT').textContent = 'חוזרים לחדר…'; $('dtSum').hidden = true; $('dtM').textContent = ''; $('dtHow').textContent = ''; $('dtGo').textContent = ''; }
+    else {
+      me = {code, token: null, role: 'guest'};
+      $('dName2').value = savedName(); $('dErr2').textContent = ''; view('join');
+      rpc('dd_state', {p_code: code}).then(v => {
+        if (!v) { $('dErr2').textContent = 'אין חדר עם הקוד הזה'; $('dGo2').disabled = true; return; }
+        $('dJoinT').textContent = `${v.host} מזמין אותך לראש בראש`;
+        if (v.state !== 'waiting' || v.expired) { $('dErr2').textContent = 'החדר כבר לא פתוח. אפשר לפתוח חדר חדש מהתפריט'; $('dGo2').disabled = true; }
+      }).catch(e => err('dErr2', e));
+    }
+  }
+  return {tick, finished, say, get active() { return playing || watching; }};
+})();
+if (/[?&]debug/.test(location.search)) window.__dbg = {get G() { return G; }, miniEnd: (d, r) => miniEnd(d, r)};
+
 // ---------- loop ----------
 let last = performance.now();
 function update(dt, hud = true) {
-  if (!G || (G.state !== 'stage1' && G.state !== 'stage2') || G.paused) return;
+  if (!G || G.watch || (G.state !== 'stage1' && G.state !== 'stage2') || G.paused) return;
   G.t += dt;
+  if (G.duel) { G.mdist += hyp(G.player.vx, G.player.vy) * dt / 10; if (G.t >= G.limit) return miniEnd(false, 'נגמר הזמן.'); }
   G.boostT = Math.max(0, G.boostT - dt); G.safeT = Math.max(0, G.safeT - dt);
   updatePlayer(dt);
   handleAction(dt);
@@ -1308,6 +1752,7 @@ function update(dt, hud = true) {
 function frame(t) {
   const dt = Math.min(0.033, (t - last) / 1000); last = t; now = t / 1000; lastDt = dt;
   update(dt);
+  DUEL.tick();
   tickAmbience();
   if (G && !G.paused) { G.cheer = Math.max(0, G.cheer - dt); G.shake = Math.max(0, G.shake - dt); }
   draw();
@@ -1319,7 +1764,7 @@ if (isTouch) {
   document.querySelectorAll('#menu [data-t]').forEach(e => { e.textContent = e.dataset.t; });
   $('keysDesk').hidden = true; $('keysTouch').hidden = false;
 }
-$('playBtn').addEventListener('click', newGame);
+$('playBtn').addEventListener('click', () => newGame());
 $('againBtn').addEventListener('click', () => { track('play_again', {game: 'derby'}); newGame(); });
 const best = bestGet();
 if (best) $('bestLine').textContent = `השיא שלך: ניצחון מושלם ב-${fmt(best)}`;
