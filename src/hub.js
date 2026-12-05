@@ -29,6 +29,45 @@ async function loadCounts() {
     if (r.ok) showCounts(await r.json());
   } catch (e) { /* offline or not set up yet: the numbers already in the page stay */ }
 }
+// ---- A/B test: version b turns the games into a feed, one game open and the others as bars ----
+// (the version is picked in index.html before the page draws; analytics.js logs ab_view with it)
+const AB = document.documentElement.getAttribute('data-ab') === 'b' ? 'b' : 'a';
+function buildFeed() {
+  const wrap = $('.hub-wrap'), support = $('.hub-support');
+  if (!wrap || !support) return;
+  const brandSub = $('.hub-brand span'); if (brandSub) brandSub.textContent = 'משחקי הפועל לכל המשפחה';
+  // the suggestion button moves to the top, small and without its icon
+  const sugg = $('#hub-suggest'), nav = $('.hub .nav');
+  if (sugg && nav) { sugg.classList.add('top'); nav.appendChild(sugg); }
+  const srcs = [$('.hub-main'), ...document.querySelectorAll('.hub-games .hub-card')].filter(Boolean);
+  const feed = document.createElement('div'); feed.className = 'hub-feed';
+  const items = srcs.map((src, i) => {
+    const title = (src.querySelector('h1, h3') || {}).textContent || '';
+    const img = src.querySelector('.pic img'), n = src.querySelector('[data-count]');
+    const duel = !!src.querySelector('.pic .hub-chip.w');
+    const item = document.createElement('article'); item.className = 'feed-item';
+    const bar = document.createElement('button'); bar.type = 'button'; bar.className = 'feed-bar'; bar.setAttribute('aria-expanded', 'false');
+    bar.innerHTML = `<img class="strip" alt="" src="${img ? img.getAttribute('src') : ''}"><span class="num">${String(i + 1).padStart(2, '0')}</span>` +
+      `<span class="t"><strong></strong><small><span${n ? ` data-count="${n.dataset.count}"` : ''}></span>${duel ? ' · שחקו נגד חבר' : ''}</small></span>` +
+      '<span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></span>';
+    bar.querySelector('strong').textContent = title;
+    bar.querySelector('small > span').textContent = n ? n.textContent : '';
+    const body = document.createElement('div'); body.className = 'feed-body';
+    body.appendChild(src);
+    item.append(bar, body); feed.appendChild(item);
+    bar.addEventListener('click', () => { open(i); track('feed_open', { game: (src.querySelector('[data-hub-game]') || {}).dataset?.hubGame || String(i + 1) }); });
+    return item;
+  });
+  function open(k) {
+    items.forEach((it, j) => { it.classList.toggle('open', j === k); it.querySelector('.feed-bar').setAttribute('aria-expanded', String(j === k)); });
+    const it = items[k]; if (it && it.getBoundingClientRect().top < 0) it.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  wrap.insertBefore(feed, support);
+  open(0);
+}
+if (AB === 'b') buildFeed();
+track('ab_view', { variant: AB.toUpperCase() });
+
 loadCounts();
 
 // ---- which game they picked ----

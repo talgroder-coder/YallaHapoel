@@ -97,3 +97,46 @@
   .hub #share-btn { width: auto; padding: 0 32px; margin-inline: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .hub-count i { animation: none; } }
+
+/* ---- A/B test, version b: the feed (one game open, the rest as bars) ---- */
+html[data-ab="b"] .hub .nav-links, html[data-ab="b"] .hub-count, html[data-ab="b"] .hub-wrap > h2, html[data-ab="b"] .hub-games { display: none; }
+html[data-ab="b"] .hub-main .in > .hub-chip { display: none; }
+html[data-ab="b"] .hub-brand span { color: #c5cde0; }
+.hub-sugg-btn.top { min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 14px; flex: none; }
+.hub-sugg-btn.top svg { display: none; }
+.hub-feed { margin-top: 6px; display: flex; flex-direction: column; gap: 8px; }
+.feed-bar { position: relative; display: flex; align-items: center; width: 100%; height: 58px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: #111a2a; color: #f4f7ff; font-family: Heebo, system-ui, sans-serif; text-align: start; cursor: pointer; }
+.feed-bar:hover { background: #17233a; }
+.feed-bar .strip { position: absolute; top: 0; left: 0; width: 52%; height: 100%; object-fit: cover; opacity: .9; -webkit-mask-image: linear-gradient(to left, transparent, #000 70%); mask-image: linear-gradient(to left, transparent, #000 70%); }
+.feed-bar .num { position: relative; margin: 0 16px 0 12px; font-size: 13px; font-weight: 900; color: #ff3b45; direction: ltr; }
+.feed-bar .t { position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.feed-bar strong { font-size: 18px; font-weight: 900; line-height: 1.1; }
+.feed-bar small { font-size: 12.5px; color: #9aa6bf; }
+.feed-bar .chev { position: relative; margin-left: 12px; width: 32px; height: 32px; border-radius: 50%; background: rgba(7, 16, 28, .8); display: flex; align-items: center; justify-content: center; flex: none; }
+.feed-body { display: none; }
+.feed-item.open .feed-bar { display: none; }
+.feed-item.open .feed-body { display: block; }
+.feed-body > .hub-main, .feed-body > .hub-card { margin: 0; border-radius: 24px; box-shadow: 0 0 0 2px #e30613; display: flex; flex-direction: column; }
+.feed-body .pic { position: relative; }
+.feed-body .pic img, .feed-body > .hub-card.wide .pic img { display: block; width: 100%; height: 180px; min-height: 0; aspect-ratio: auto; object-fit: cover; }
+.feed-body .pic .hub-chip { position: absolute; top: 12px; right: 12px; font-size: 12px; padding: 3px 10px; }
+.feed-body .in { padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 6px; }
+.feed-body h1, .feed-body h3, .feed-body > .hub-card.wide h3 { margin: 0; font-size: 28px; line-height: 1.05; font-weight: 900; color: #fff; }
+.feed-body p, .feed-body .lead, .feed-body > .hub-card.wide p { margin: 0; font-size: 15px; line-height: 1.45; color: #c5cde0; }
+.feed-body .hub-n { display: none; }
+.feed-body .hub-play, .feed-body > .hub-card.wide .hub-play { min-height: 54px; font-size: 19px; margin-top: 4px; align-self: stretch; padding: 0 16px; }
+/* the main game: 'שחקו עכשיו' and 'שחקו נגד חבר' side by side */
+.feed-body > .hub-main .in { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }
+.feed-body > .hub-main .in > * { grid-column: 1 / -1; }
+.feed-body > .hub-main .in > .btn-kickoff { grid-column: 1; }
+.feed-body > .hub-main .in > .hub-duel { grid-column: 2; background: #fff; color: #c10512; font-size: 16px; }
+.feed-body > .hub-main .in > .hub-duel:hover { background: #ffe9ea; color: #c10512; }
+.feed-body > .hub-main .in > .hub-duel.hidden, .feed-body > .hub-main .in > .hub-duel[hidden] { display: none; }
+html[data-ab="b"] .hub-support { margin-top: 16px; }
+html[data-ab="b"] .hub-support h2 { font-size: 18px; margin: 0 2px 2px; }
+@media (min-width: 760px) {
+  html[data-ab="b"] .hub-wrap { width: min(640px, 100%); }
+  html[data-ab="b"] .hub-support { display: flex; }
+}
+.feed-body .lead { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.feed-body .pic img, .feed-body > .hub-card.wide .pic img { height: 160px; }

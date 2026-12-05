@@ -7,7 +7,10 @@
   <!-- Stop phone browsers (Samsung Internet, Chrome "auto dark") from inverting the page and Street View -->
   <meta name="color-scheme" content="only light">
   <title>YallaHapoel – המשחקים של אוהדי הפועל</title>
-  <script src="./analytics.js?v=15"></script>
+  <!-- A/B test of the home page (until it is decided): a = the games grid, b = one open game and the rest as bars.
+       Each phone keeps its version; ?ab=a / ?ab=b shows one without changing it. -->
+  <script>(function(){var v='a';try{v=localStorage.getItem('yhAB1');if(v!=='a'&&v!=='b'){v=Math.random()<.5?'a':'b';localStorage.setItem('yhAB1',v);}}catch(e){v='a';}var m=/[?&]ab=([ab])\b/.exec(location.search);document.documentElement.setAttribute('data-ab',m?m[1]:v);})();</script>
+  <script src="./analytics.js?v=16"></script>
   <link rel="icon" href="./hapoel.png">
   <meta property="og:title" content="יאללה הפועל · 6 משחקים לאוהדי הפועל">
   <meta property="og:description" content="אחרייך הפועל, Derby Day, להביא לך משהו?, בעל הבית, זריקת קרן וגלגל המזל נאחס. חדש: שחקו נגד חבר.">
