@@ -1,4 +1,5 @@
--- ראש בראש ("שחק מול חבר"): a live 1-on-1 duel inside גלגל המזל נאחס (/wheel/?c=CODE).
+-- ראש בראש ("שחק מול חבר"): live 1-on-1 duels in גלגל המזל נאחס (/wheel/?c=CODE, 3 stages)
+-- and in אחרייך הפועל (/?c=CODE, 10 stages, the same stages for both; they meet after stages 2, 5 and 7).
 -- Same categories, different names for each player; each spins their own wheel and sees the friend's board live
 -- (duel_live, a small snapshot after every move). After every stage each reports their running total. More points wins.
 -- One row per room. Nobody reads or writes the table directly: the page goes through the functions
@@ -34,7 +35,8 @@ create table if not exists public.duel_rooms (
 alter table public.duel_rooms add column if not exists steps integer not null default 3;
 alter table public.duel_rooms add column if not exists host_live jsonb;
 alter table public.duel_rooms add column if not exists guest_live jsonb;
-alter table public.duel_rooms add column if not exists forfeit text;   -- 'host' or 'guest': who left, when the other took a technical win
+alter table public.duel_rooms add column if not exists forfeit text;
+alter table public.duel_rooms add column if not exists game text not null default 'wheel';   -- 'wheel' (3 stages) or 'acharaich' (10 stages)   -- 'host' or 'guest': who left, when the other took a technical win
 alter table public.duel_rooms enable row level security;
 revoke all on public.duel_rooms from anon, authenticated;
 create index if not exists duel_rooms_created on public.duel_rooms (created_at desc);
@@ -44,7 +46,7 @@ create index if not exists duel_rooms_host_player on public.duel_rooms (host_pla
 create or replace function public.duel_view(r public.duel_rooms)
 returns jsonb language sql stable as $$
   select jsonb_build_object(
-    'code', r.code, 'steps', r.steps, 'state', r.state, 'round', r.round, 'seed', r.seed,
+    'code', r.code, 'game', r.game, 'steps', r.steps, 'state', r.state, 'round', r.round, 'seed', r.seed,
     'host', r.host_name, 'guest', r.guest_name,
     'host_q', r.host_q, 'guest_q', r.guest_q, 'host_score', r.host_score, 'guest_score', r.guest_score,
     'host_wins', r.host_wins, 'guest_wins', r.guest_wins, 'draws', r.draws,
@@ -55,7 +57,8 @@ returns jsonb language sql stable as $$
     'expired', r.state = 'waiting' and r.created_at < now() - interval '30 minutes');
 $$;
 
-create or replace function public.duel_create(p_name text, p_player uuid)
+drop function if exists public.duel_create(text, uuid);
+create or replace function public.duel_create(p_name text, p_player uuid, p_game text default 'wheel')
 returns jsonb
 language plpgsql security definer set search_path = public
 as $$
@@ -64,6 +67,7 @@ declare c text; i int; r public.duel_rooms;
 declare n text := left(nullif(btrim(p_name), ''), 20);
 begin
   if n is null then raise exception 'name' using errcode = '22023'; end if;
+  if coalesce(p_game, 'wheel') not in ('wheel', 'acharaich') then raise exception 'game' using errcode = '22023'; end if;
   if p_player is not null and (select count(*) from duel_rooms where host_player = p_player and created_at > now() - interval '1 hour') >= 30 then
     raise exception 'slow down' using errcode = '22023';
   end if;
@@ -72,7 +76,8 @@ begin
     c := '';
     for i in 1..4 loop c := c || substr(abc, 1 + floor(random() * length(abc))::int, 1); end loop;
     begin
-      insert into duel_rooms (code, host_name, host_player, seed) values (c, n, p_player, floor(random() * 2000000000)::int)
+      insert into duel_rooms (code, host_name, host_player, seed, game, steps)
+      values (c, n, p_player, floor(random() * 2000000000)::int, coalesce(p_game, 'wheel'), case when p_game = 'acharaich' then 10 else 3 end)
       returning * into r;
       return public.duel_view(r) || jsonb_build_object('token', r.host_token, 'role', 'host');
     exception when unique_violation then
@@ -216,12 +221,12 @@ end;
 $$;
 
 revoke all on function public.duel_view(public.duel_rooms) from public;
-revoke all on function public.duel_create(text, uuid) from public;
+revoke all on function public.duel_create(text, uuid, text) from public;
 revoke all on function public.duel_join(text, text, uuid) from public;
 revoke all on function public.duel_state(text, uuid) from public;
 revoke all on function public.duel_progress(text, uuid, integer, integer, integer) from public;
 revoke all on function public.duel_again(text, uuid) from public;
-grant execute on function public.duel_create(text, uuid) to anon, authenticated;
+grant execute on function public.duel_create(text, uuid, text) to anon, authenticated;
 grant execute on function public.duel_join(text, text, uuid) to anon, authenticated;
 grant execute on function public.duel_state(text, uuid) to anon, authenticated;
 grant execute on function public.duel_progress(text, uuid, integer, integer, integer) to anon, authenticated;
