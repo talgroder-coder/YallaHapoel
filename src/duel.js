@@ -4,6 +4,7 @@
 import './duel.css';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.js';
 import { playerId, savedNickname } from './leaderboard.js';
+import { duelImage } from './duelImage.js';
 
 const ENV = import.meta.env || {};
 const URL_ = (ENV.VITE_SUPABASE_URL || SUPABASE_URL || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
@@ -299,11 +300,24 @@ export function setupDuel(hooks) {
     $('dl-again').disabled = true; track('duel_again', { round: round + 1 });
     rpc('duel_again', { p_code: me.code, p_token: me.token }).then(update).catch(() => { $('dl-again').disabled = false; });
   };
-  $('dl-share').onclick = () => {
+  // the result as a picture (phones that can share files), with the invitation and the link as the message
+  $('dl-share').onclick = async () => {
     const ms = S[me.role + '_score'], os = S[other() + '_score'];
     const text = lastRes === 'win' ? `ניצחתי את ${opName()} ${num(ms)}–${num(os)} בראש בראש של אחרייך הפועל. ${INVITE}`
       : lastRes === 'lose' ? `הפסדתי ל${opName()} בראש בראש של אחרייך הפועל. ${INVITE}` : INVITE;
-    share(text, `${location.origin}/?src=duel_share`, 'acharaich_result');
+    const url = `${location.origin}/?src=duel_share`;
+    try {
+      const L = S[other() + '_live'] || {};
+      const blob = await duelImage({ res: lastRes, me: myName(), op: opName(), ms, os, steps: STEPS,
+        mc: corrects.length ? corrects[corrects.length - 1] || 0 : 0, oc: (L.c || []).length ? L.c[L.c.length - 1] || 0 : 0, logo: '/hapoel.png' });
+      const file = blob && new File([blob], 'rosh-berosh.png', { type: 'image/png' });
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        track('duel_invite', { method: 'acharaich_result_image' });
+        await navigator.share({ files: [file], text: `${text}\n${url}` });
+        return;
+      }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    share(text, url, 'acharaich_result');
   };
   $('dl-new1').onclick = () => { reset(); open('duel_gone'); };
   $('dl-new2').onclick = () => { reset(); hooks.home(); open('duel_new'); };
