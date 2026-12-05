@@ -19,7 +19,7 @@ begin
                     'duel_create', 'duel_invite', 'duel_join', 'duel_again', 'promo_click') then
     raise exception 'name' using errcode = '22023';
   end if;
-  if p_game not in ('home', 'acharaich', 'derby', 'corner', 'owner', 'wheel', 'duel') then raise exception 'game' using errcode = '22023'; end if;
+  if p_game not in ('home', 'acharaich', 'derby', 'corner', 'owner', 'wheel', 'duel', 'duel_a', 'true_friend') then raise exception 'game' using errcode = '22023'; end if;
   if p_session is null then raise exception 'session' using errcode = '22023'; end if;
   if (select count(*) from site_events where session = p_session and created_at > now() - interval '10 minutes') >= 120 then
     return;                                         -- quietly drop a flood
@@ -140,7 +140,7 @@ begin
         'left_at',     (select coalesce(jsonb_object_agg(k, n), '{}'::jsonb) from (select coalesce(value, 0)::text k, count(*) n from ev x where x.game = s.game and x.name = 'game_abandon' group by 1) y),
         'results',     (select coalesce(jsonb_object_agg(k, n), '{}'::jsonb) from (select coalesce(label, '?') k, count(*) n from ev x where x.game = s.game and x.name = 'stage' group by 1) y)
       ) g
-      from (values ('acharaich'), ('derby'), ('corner'), ('owner'), ('wheel'), ('duel')) s(game)
+      from (values ('acharaich'), ('derby'), ('corner'), ('owner'), ('wheel'), ('duel'), ('duel_a'), ('true_friend')) s(game)
     ) z),
     'car', jsonb_build_object(
       'hints',  (select count(*) from ev where name = 'car_hint'),
@@ -178,6 +178,12 @@ begin
     -- ראש בראש: rooms opened, invitations sent, friends who joined, rounds played to the end
     'duel', jsonb_build_object(
       'rooms',     (select count(*) from public.duel_rooms where created_at >= since),
+      -- the same counts per game ('wheel', 'acharaich')
+      'by_game',   (select coalesce(jsonb_object_agg(game, jsonb_build_object('rooms', rooms, 'joined', joined, 'rounds', rounds, 'rematches', rematches)), '{}'::jsonb) from (
+                      select game, count(*) filter (where created_at >= since) rooms, count(*) filter (where joined_at >= since) joined,
+                             coalesce(sum(rounds_done) filter (where coalesce(joined_at, created_at) >= since), 0) rounds,
+                             coalesce(sum(greatest(round - 1, 0)) filter (where coalesce(joined_at, created_at) >= since), 0) rematches
+                      from public.duel_rooms group by game) g),
       'rooms_from', (select coalesce(jsonb_object_agg(k, n), '{}'::jsonb) from (select coalesce(label, '?') k, count(*) n from ev where name = 'duel_create' group by 1) y),
       'invites',   (select count(*) from ev where name = 'duel_invite'),
       'invite_by', (select coalesce(jsonb_object_agg(k, n), '{}'::jsonb) from (select coalesce(label, '?') k, count(*) n from ev where name = 'duel_invite' group by 1) y),

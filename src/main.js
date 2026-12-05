@@ -26,6 +26,12 @@ function drawForGame() {
   return draw;
 }
 import { GUIDES } from './data/guides.js';
+import { setupDuel, CHECKPOINTS, rng } from './duel.js';
+// ראש בראש: while a duel game runs, Math.random follows the room's seed (reset at each stage), so both phones
+// get the same clubs, start points and questions.
+const nativeRandom = Math.random;
+let seededRandom = null;
+Math.random = () => (seededRandom ? seededRandom() : nativeRandom());
 import { loadGoogleMaps, stadiumLocation, findStart, handpickedStart, findStadiumView } from './maps.js';
 import {
   t, tList, num, km, clubName, countryName, leagueName, getLang, setLang, initialLang,
@@ -361,6 +367,7 @@ async function prepareRound(club, distance) {
 async function startRound() {
   stopCelebration();
   game.round += 1;
+  if (game.duelSeed != null) seededRandom = rng(game.duelSeed + game.round * 7919);
   game.over = true;
   show($('#result'), false);
   show($('#loading'), true);
@@ -464,7 +471,7 @@ function endRound(guess, reason) {
   game.total += points;
   if (result === 'correct') game.correct += 1;
   game.history.push({ club: game.club, guess, result, points, distance: game.distance, walked: game.walked, hint: game.hint3 });
-  track('stage', { game: 'acharaich', stage: game.history.length, result });
+  track('stage', { game: game.duelSeed != null ? 'duel_a' : 'acharaich', stage: game.history.length, result });
   // A bigger party for every right answer in a row (1–7).
   if (result === 'correct') celebrate(streakOf(game.history));
   countStadiumDone();
@@ -506,7 +513,7 @@ function finishQuizRound(right, pts, message) {
   game.total += pts;
   if (right) game.correct += 1;
   game.history.push({ result: right ? 'correct' : 'wrong', points: pts, quiz: true });
-  track('stage', { game: 'acharaich', stage: game.history.length, result: right ? 'correct' : 'wrong' });
+  track('stage', { game: game.duelSeed != null ? 'duel_a' : 'acharaich', stage: game.history.length, result: right ? 'correct' : 'wrong' });
   renderScorebug();
   if (right) celebrate(streakOf(game.history));
   const fb = $('#bonus-feedback');
@@ -970,7 +977,7 @@ async function openBoard(period = boardPeriod) {
   }
 }
 
-async function newGame() {
+async function newGame(opts = {}) {
   const key = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || localStorage.getItem(KEY_STORE);
   if (!key) return openModal('#keygate');
 
@@ -989,10 +996,14 @@ async function newGame() {
   // The whole club list, shuffled: rounds take clubs from the front and skip
   // any club with no walkable Street View 1 km out.
   renderMiniFlags();
+  const duelSeed = opts.duelSeed ?? null;
+  seededRandom = duelSeed != null ? rng(duelSeed) : null;
   const pool = (id) => { setPool(id); return pickClubs(CLUBS.filter((c) => !c.noStart), CLUBS.length); };
   const clubs2 = pool('eu');
-  Object.assign(game, { qs: drawForGame(), clubs: pool('il'), clubs2, round: 0, total: 0, correct: 0, history: [], suggestAsked: [], fiftyUsed: false });
-  startGame(); // server ticket for this game's score
+  // in a duel every question comes from the seed (not from what this phone has already seen)
+  const qs = duelSeed != null ? drawQuestions(BANK, SPEED_BANK, []) : drawForGame();
+  Object.assign(game, { qs, clubs: pool('il'), clubs2, round: 0, total: 0, correct: 0, history: [], suggestAsked: [], fiftyUsed: false, duelSeed });
+  if (duelSeed == null) startGame(); // server ticket for this game's score (a duel's score stays in the duel)
   game.startedAt = Date.now();
   lastScore = { correct: 0, total: 0 };
   showGuide(stageFor(1));
@@ -1053,7 +1064,7 @@ function countStadiumDone() {
 }
 // The suggestion box: at the end of stage 2 and at the end of the last stage, once each per game.
 function suggestionDue() {
-  if (!leaderboardOn()) return 0;
+  if (!leaderboardOn() || game.duelSeed != null) return 0;
   const at = game.round === 2 || game.round === ROUNDS ? game.round : 0;
   if (!at || (game.suggestAsked || []).includes(at)) return 0;
   return at;
@@ -1104,6 +1115,11 @@ $('#suggest-form').addEventListener('submit', async (e) => {
 });
 
 function nextStep() {
+  if (game.duelSeed != null) {
+    duel.report(game.history.length, game.total, game.correct);
+    if (game.round >= ROUNDS) { seededRandom = null; return duel.finish(); }
+    if (CHECKPOINTS.includes(game.round)) return duel.checkpoint(game.round);
+  }
   if (game.round >= ROUNDS) return showSummary();
   const next = stageFor(game.round + 1);
   showGuide(next);
@@ -1137,7 +1153,14 @@ $('#next-btn').addEventListener('click', () => {
   if (stage) openSuggest(stage, nextStep);
   else nextStep();
 });
-$('#again-btn').addEventListener('click', newGame);
+$('#again-btn').addEventListener('click', () => newGame());
+// ראש בראש (src/duel.js)
+const duel = setupDuel({
+  start: (seed) => newGame({ duelSeed: seed }),
+  resume: () => showGuide(stageFor(game.round + 1)),
+  home: () => { seededRandom = null; game.duelSeed = null; show($('#game'), false); show($('#summary'), false); show($('#home'), true); },
+});
+document.getElementById('hub-duel')?.addEventListener('click', () => duel.open('home'));
 $('#tab-stadium').addEventListener('click', () => setResultTab('stadium'));
 $('#tab-walk').addEventListener('click', () => setResultTab('walk'));
 window.addEventListener('resize', () => { if (!$('#result').classList.contains('hidden')) refitResultMap(); });
