@@ -963,13 +963,14 @@ function updatePlayer(dt) {
   move(p, v.x * acc, v.y * acc, dt, fr, max);
   if (moving) p.dir = Math.atan2(v.y, v.x);
 }
-// caught by the stewards: the pile-on photo (img/caught.jpg) over the end screen; skipped if the photo is missing
-const pileImg = new Image(); let pileOk = false;
-pileImg.onload = () => { pileOk = true; $('pile').querySelector('img').src = pileImg.src; };
-pileImg.src = 'img/caught.jpg?v=1';
-function showPile() {
-  if (!pileOk) return;
+// caught by the stewards: the pile-on photo over the end screen. In the grenade mission he still holds the flare
+// (img/caught_nade.jpg), otherwise his hands are empty (img/caught.jpg). Skipped if the photo hasn't loaded.
+const pileSrc = {plain: 'img/caught.jpg?v=2', nade: 'img/caught_nade.jpg?v=1'}, pileOk = {};
+for (const k in pileSrc) { const im = new Image(); im.onload = () => { pileOk[k] = true; }; im.src = pileSrc[k]; }
+function showPile(k) {
+  if (!pileOk[k]) return;
   const box = $('pile'), f = box.querySelector('.flash');
+  box.querySelector('img').src = pileSrc[k];
   f.style.animation = 'none'; void f.offsetWidth; f.style.animation = '';
   box.hidden = false;
 }
@@ -989,7 +990,7 @@ function checkCaught() {
         toast('חמקת לו מהידיים! זו הייתה ההזדמנות היחידה', 2200, true);
         return;
       }
-      setTimeout(showPile, 350);
+      { const k = mission() === 'smoke' && pileOk.nade ? 'nade' : 'plain'; setTimeout(() => showPile(k), 350); }
       return endGame(false, G.state === 'stage1'
         ? 'הסדרנים תפסו אותך עוד לפני שנגעת בדשא. תחכה שהפנס יתרחק, ואז ' + (isTouch ? 'כפתור קפיצה.' : 'רווח וקפיצה.')
         : (s.role === 'blocker' && s.r > 20 ? 'נכנסת ישר לתוך חסימה. על דשא חלק, צריך לתכנן את הפנייה מראש.' : 'סדרן הפיל אותך על הדשא. היציע האדום עדיין שר את השם שלך.'));
