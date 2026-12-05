@@ -2,7 +2,7 @@
    5 seconds after the page opens, and once more 20 seconds after it opened, the screen goes dark for
    2 seconds and only the places that open a hidden game stay lit, each with a pulsing ring:
    the club logo (בעל הבית), the left black car (גלגל המזל נאחס), the red middle car (Derby Day)
-   the big black car on the right (זריקת קרן) and the stadium on the horizon (להביא לך משהו?). Nothing more after that.
+   the big black car on the right (זריקת קרן) and the stadium on the horizon (True Friend). Nothing more after that.
    It is skipped when the home screen is not the one showing (a game, a dialog or a table on top).
    Loaded from index.html with <script src="./spot-hint.js" defer></script> */
 (function () {
@@ -59,7 +59,7 @@
     if (l === Infinity) return el.getBoundingClientRect();
     return { left: l, top: t, right: r, bottom: b, width: r - l, height: b - t, car: true };  // wider ring: the fans' arms stick out
   }
-  function farStadium() {           // the stadium on the horizon (להביא לך משהו?)
+  function farStadium() {           // the stadium on the horizon (True Friend)
     var all = document.querySelectorAll('svg.drive-art .stadium-far');
     for (var i = 0; i < all.length; i++) { var r = all[i].getBoundingClientRect(); if (r.width && r.height) return all[i]; }
     return null;

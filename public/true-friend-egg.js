@@ -1,9 +1,9 @@
-/* להביא לך משהו?: a hidden game on YallaHapoel.
+/* True Friend (להביא לך משהו?): a hidden game on YallaHapoel.
    The small stadium on the horizon of the opening scene (Bloomfield, with the red flag) opens it.
    No label: only a pointer cursor over it on a computer. A tap fades the page and goes.
-   Loaded from index.html with <script src="./bring-egg.js" defer></script> */
+   Loaded from index.html with <script src="./true-friend-egg.js" defer></script> */
 (function () {
-  var GAME_URL = new URL('bring/', document.baseURI).href;
+  var GAME_URL = new URL('true-friend/', document.baseURI).href;
   var PAD = 14;                       // extra pixels around the stadium, so a finger can hit it
 
   function theStadium() {
@@ -33,7 +33,7 @@
   function go(e) {
     if (going) return;
     going = true; if (e) { e.preventDefault(); e.stopPropagation(); }
-    try { window.yhTrack && window.yhTrack('bring_stadium', {game: 'home'}); } catch (err) { /* ignore */ }
+    try { window.yhTrack && window.yhTrack('true_friend_stadium', {game: 'home'}); } catch (err) { /* ignore */ }
     var flash = document.createElement('div');
     flash.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#D2161E;opacity:0;transition:opacity .35s;pointer-events:none';
     document.body.appendChild(flash);
