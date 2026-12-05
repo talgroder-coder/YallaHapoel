@@ -90,6 +90,7 @@
     else if (name === 'owner_suggest') log('owner_suggest', 'owner');
     else if (name === 'owner_share') log('share_click', 'owner', null, params.method);
     else if (name === 'wheel_share') log('share_click', 'wheel', null, params.method);
+    else if (name === 'derby_share') log('share_click', 'derby', null, params.method);
     else if (name === 'wheel_hint' || name === 'wheel_bone' || name === 'wheel_swap') log(name, 'wheel', params.stage);
     else if (name === 'wheel_double') log('wheel_double', 'wheel', params.stage, params.result);
     else if (name === 'wheel_suggest') log('wheel_suggest', 'wheel');
