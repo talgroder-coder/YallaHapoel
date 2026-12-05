@@ -1162,9 +1162,6 @@ const duel = setupDuel({
   home: () => { seededRandom = null; game.duelSeed = null; show($('#game'), false); show($('#summary'), false); show($('#home'), true); },
 });
 document.getElementById('hub-duel')?.addEventListener('click', () => duel.open('home'));
-// (while testing: the button shows only with ?duelpreview)
-if (/[?&]duelpreview/.test(location.search)) document.getElementById('hub-duel')?.classList.remove('hidden');
-window.__yhState = () => ({ round: game.round, club: game.club && game.club.id, total: game.total, history: game.history.length, duel: game.duelSeed != null });
 $('#tab-stadium').addEventListener('click', () => setResultTab('stadium'));
 $('#tab-walk').addEventListener('click', () => setResultTab('walk'));
 window.addEventListener('resize', () => { if (!$('#result').classList.contains('hidden')) refitResultMap(); });

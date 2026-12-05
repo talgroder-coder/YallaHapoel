@@ -160,18 +160,18 @@ export function setupDuel(hooks) {
   }
 
   // what this player has done so far: totals after each stage (for the summaries) and the nudge count
-  function pushLive() { if (me) rpc('duel_live', { p_code: me.code, p_token: me.token, p_round: round, p_live: { t: totals, c: corrects, z: nudges } }).catch(() => {}); }
+  function pushLive() { if (me) return rpc('duel_live', { p_code: me.code, p_token: me.token, p_round: round, p_live: { t: totals, c: corrects, z: nudges } }).catch(() => {}); return Promise.resolve(); }
   function report(step, total, correct) {
     totals[step - 1] = Math.round(total); corrects[step - 1] = correct;
     const r = round;
-    chain = chain.then(() => {
+    // the totals go out first: after the last stage the round closes and takes no more updates
+    chain = chain.then(() => pushLive()).then(() => {
       let tries = 0;
       const go = () => rpc('duel_progress', { p_code: me.code, p_token: me.token, p_round: r, p_step: step, p_total: Math.round(total) })
         .then((v) => { if (v) update(v); })
         .catch(() => { if (++tries < 4) return new Promise((ok) => setTimeout(ok, 800 * tries)).then(go); return null; });
       return go();
     });
-    pushLive();
   }
 
   // ---- after stages 2, 5 and 7: wait for the friend, then the score so far for both ----

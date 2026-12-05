@@ -222,7 +222,7 @@ details.more>summary::after{content:" ▾"}details.more[open]>summary::after{con
 
   var mmss = function (s) { if (s == null) return '–'; s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   var DUELN = 'גלגל המזל נאחס · מול חבר';
-  var GAMES = [['acharaich', 'אחרייך הפועל'], ['owner', 'בעל הבית'], ['derby', 'Derby Day'], ['corner', 'זריקת קרן'], ['wheel', 'גלגל המזל נאחס'], ['duel', 'גלגל המזל נאחס · מול חבר'], ['true_friend', 'להביא לך משהו?']];
+  var GAMES = [['acharaich', 'אחרייך הפועל'], ['owner', 'בעל הבית'], ['derby', 'Derby Day'], ['corner', 'זריקת קרן'], ['wheel', 'גלגל המזל נאחס'], ['duel', 'גלגל המזל נאחס · מול חבר'], ['duel_a', 'אחרייך הפועל · מול חבר'], ['true_friend', 'להביא לך משהו?']];
   var SRC = {facebook: 'Facebook', share: 'Shared link (site)', whatsapp: 'WhatsApp', google: 'Google', x: 'X / Twitter', instagram: 'Instagram', tiktok: 'TikTok',
              duel_invite: 'Friend invite link', redirect_owner: 'בעל הבית link → home', redirect_derby: 'Derby Day link → home', redirect_corner: 'זריקת קרן link → home', redirect_wheel: 'גלגל המזל נאחס link → home', 'redirect_true-friend': 'להביא לך משהו? link → home', duel_share: 'Duel result shared', wheel_share: 'גלגל המזל נאחס shared', owner_share: 'בעל הבית shared', true_friend_share: 'להביא לך משהו? shared', derby_share: 'Derby Day shared'};
   function overview(d) {
@@ -289,7 +289,7 @@ details.more>summary::after{content:" ▾"}details.more[open]>summary::after{con
     var period = days === 1 ? 'today' : 'last ' + days + ' days';
     var homeVisits = d.visits || 0;
     var PG = L.playing_by_game || {}, BG = L.by_game_5m || {};
-    var LG = [['acharaich', 'אחרייך הפועל'], ['owner', 'בעל הבית'], ['derby', 'Derby Day'], ['corner', 'זריקת קרן'], ['wheel', 'גלגל המזל נאחס'], ['duel', 'גלגל המזל נאחס · מול חבר'], ['true_friend', 'להביא לך משהו?']];
+    var LG = [['acharaich', 'אחרייך הפועל'], ['owner', 'בעל הבית'], ['derby', 'Derby Day'], ['corner', 'זריקת קרן'], ['wheel', 'גלגל המזל נאחס'], ['duel', 'גלגל המזל נאחס · מול חבר'], ['duel_a', 'אחרייך הפועל · מול חבר'], ['true_friend', 'להביא לך משהו?']];
     var playingNow = LG.reduce(function (a, g) { return a + (PG[g[0]] || 0); }, 0);
     $('liveSub').textContent = n(playingNow) + ' playing now · ' + n(L.visits_5m) + ' on the site in the last 5 min';
     $('live').innerHTML = LG.map(function (g) {
@@ -392,7 +392,7 @@ details.more>summary::after{content:" ▾"}details.more[open]>summary::after{con
     ]);
     var dev = d.devices || {};
     $('src').innerHTML = bars(d.sources) + '<div class="legend" style="margin-top:8px">Phone ' + pct(dev.mobile, (dev.mobile || 0) + (dev.desktop || 0)) + ' · Computer ' + pct(dev.desktop, (dev.mobile || 0) + (dev.desktop || 0)) + '</div>';
-    var GN = {home: 'home', acharaich: 'אחרייך הפועל', derby: 'Derby Day', corner: 'זריקת קרן', owner: 'בעל הבית', wheel: 'גלגל המזל נאחס', duel: 'גלגל המזל נאחס · מול חבר', true_friend: 'להביא לך משהו?'};
+    var GN = {home: 'home', acharaich: 'אחרייך הפועל', derby: 'Derby Day', corner: 'זריקת קרן', owner: 'בעל הבית', wheel: 'גלגל המזל נאחס', duel: 'גלגל המזל נאחס · מול חבר', duel_a: 'אחרייך הפועל · מול חבר', true_friend: 'להביא לך משהו?'};
     $('feed').innerHTML = (d.recent || []).map(function (e) {
       var t = new Date(e.t).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Jerusalem'});
       var what = e.n + (e.v != null ? ' · ' + e.v : '') + (e.l ? ' · ' + e.l : '');
