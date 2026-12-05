@@ -1157,6 +1157,7 @@ $('#again-btn').addEventListener('click', () => newGame());
 // ראש בראש (src/duel.js)
 const duel = setupDuel({
   start: (seed) => newGame({ duelSeed: seed }),
+  quiet: () => stopCelebration(),
   resume: () => showGuide(stageFor(game.round + 1)),
   home: () => { seededRandom = null; game.duelSeed = null; show($('#game'), false); show($('#summary'), false); show($('#home'), true); },
 });

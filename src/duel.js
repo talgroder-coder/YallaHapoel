@@ -119,7 +119,7 @@ export function setupDuel(hooks) {
   const myName = () => (S && S[me.role]) || '';
   const link = (src) => `${location.origin}/?c=${me.code}&src=${src}`;
   const hide = (el, on = true) => el.classList.toggle('hidden', on);
-  function view(v) { $('dl-ov').querySelectorAll('[data-v]').forEach((x) => hide(x, x.dataset.v !== v)); hide($('dl-ov'), false); }
+  function view(v) { hooks.quiet?.(); $('dl-ov').querySelectorAll('[data-v]').forEach((x) => hide(x, x.dataset.v !== v)); hide($('dl-ov'), false); }
   const close = () => hide($('dl-ov'));
   let toastT = null;
   function toast(t) { const x = $('dl-toast'); x.textContent = t; hide(x, false); clearTimeout(toastT); toastT = setTimeout(() => hide(x), 2800); }
