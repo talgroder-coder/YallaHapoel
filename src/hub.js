@@ -30,7 +30,7 @@ async function loadCounts() {
   } catch (e) { /* offline or not set up yet: the numbers already in the page stay */ }
 }
 // ---- A/B test: version b turns the games into a feed, one game open and the others as bars ----
-// (the version is picked in index.html before the page draws; analytics.js logs ab_view with it)
+// (the version is picked in index.html before the page draws; analytics.js adds it to the home visit: '/ ab:a' or '/ ab:b')
 const AB = document.documentElement.getAttribute('data-ab') === 'b' ? 'b' : 'a';
 function buildFeed() {
   const wrap = $('.hub-wrap'), support = $('.hub-support');
@@ -66,7 +66,7 @@ function buildFeed() {
   open(0);
 }
 if (AB === 'b') buildFeed();
-track('ab_view', { variant: AB.toUpperCase() });
+track('ab_view', { variant: AB.toUpperCase() }); // Google Analytics only
 
 loadCounts();
 

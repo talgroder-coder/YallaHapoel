@@ -92,7 +92,6 @@
     else if (name === 'wheel_share') log('share_click', 'wheel', null, params.method);
     else if (name === 'derby_share') log('share_click', 'derby', null, params.method);
     else if (name === 'true_friend_share') log('share_click', 'true_friend', null, params.method);
-    else if (name === 'ab_view') log('ab_view', 'home', null, params.variant);
     else if (name === 'wheel_hint' || name === 'wheel_bone' || name === 'wheel_swap') log(name, 'wheel', params.stage);
     else if (name === 'wheel_double') log('wheel_double', 'wheel', params.stage, params.result);
     else if (name === 'wheel_suggest') log('wheel_suggest', 'wheel');
@@ -142,5 +141,7 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireShare); else wireShare();
 
-  log('visit', page, null, location.pathname.slice(0, 40));
+  // the home page A/B test (index.html sets data-ab): the version rides on the visit, e.g. '/ ab:b'
+  var ab = location.pathname === '/' && document.documentElement.getAttribute('data-ab');
+  log('visit', page, null, location.pathname.slice(0, 30) + (ab ? ' ab:' + ab : ''));
 })();
