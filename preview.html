@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111111">
+  <!-- Stop phone browsers (Samsung Internet, Chrome "auto dark") from inverting the page and Street View -->
+  <meta name="color-scheme" content="only light">
+  <title>YallaHapoel – המשחקים של אוהדי הפועל</title>
+  <meta name="robots" content="noindex">
+  <script src="./analytics.js?v=15"></script>
+  <link rel="icon" href="./hapoel.png">
+  <meta property="og:title" content="אחרייך הפועל!">
+  <meta property="og:description" content="נוסעים אחרי הפועל לכל מגרש, מטדי ועד מישקולץ. תזהו לאן הגעתם ותגיעו למקום הראשון בטבלת האדומים 🏆">
+  <meta property="og:url" content="https://yallahapoel.com/">
+  <meta property="og:site_name" content="אחרייך הפועל">
+  <meta property="og:image" content="https://yallahapoel.com/og.jpg?v=2">
+  <meta property="og:image:secure_url" content="https://yallahapoel.com/og.jpg?v=2">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="אחרייך הפועל – נוסעים אחרי הפועל למשחק חוץ">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://yallahapoel.com/og.jpg?v=2">
+  <meta name="description" content="אחרייך הפועל – משחק ניחוש מגרשים לאוהדי הפועל תל אביב.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;600&family=Heebo:wght@400;600;800&display=swap">
+</head>
+<body>
+  <!-- HOME: every game on one screen -->
+  <main id="home" class="screen hub">
+    <div class="hub-wrap">
+    <nav class="nav">
+      <span class="brand-wrap"><img class="brand-logo" src="./hapoel.png" alt="סמל הפועל תל אביב" width="42" height="42"><span class="hub-brand"><strong>YallaHapoel</strong><span>המשחקים של אוהדי הפועל</span></span></span>
+      <div class="nav-links">
+        <button type="button" class="nav-btn lb-only" data-action="leaderboard" data-i18n-aria="leaderboard" aria-label="טבלת האדומים"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0V4Z M7 6H4v1a3 3 0 0 0 3 3 M17 6h3v1a3 3 0 0 1-3 3 M12 13v4 M8 20h8 M10 17h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="leaderboard">טבלת האדומים</span></button>
+        <button type="button" class="nav-btn" data-action="howto" data-i18n-aria="howToPlay" aria-label="איך משחקים"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5V14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg><span data-i18n="howToPlay">איך משחקים</span></button>
+      </div>
+    </nav>
+
+    <div class="hub-count" aria-live="polite"><i aria-hidden="true"></i><div><strong id="hub-total">3,181 משחקים</strong><span id="hub-since">שוחקו באתר מאז 30 בנובמבר</span></div></div>
+
+    <section class="hub-main" aria-labelledby="hub-main-t">
+      <img src="./img/games/main.jpg" alt="שיירת מכוניות של אוהדי הפועל בדרך למשחק חוץ" width="900" height="600">
+      <div class="in">
+        <span class="hub-chip">המשחק הראשי</span>
+        <h1 id="hub-main-t" data-i18n="pubTitle">אחרייך הפועל!</h1>
+        <p class="lead" data-i18n-html="pubLead"></p>
+        <button type="button" id="fan-pill" class="fan-pill hidden"></button>
+        <button type="button" class="hub-play btn-kickoff" data-action="play" data-hub-game="acharaich">שחקו עכשיו</button>
+        <span class="hub-n" data-count="acharaich">1,599 משחקים</span>
+      </div>
+    </section>
+
+    <h2>עוד משחקים</h2>
+    <div class="hub-games">
+      <article class="hub-card wide">
+        <div class="pic"><img src="./img/games/derby.jpg" alt="אוהד רץ על הדשא עם רימון עשן אדום, סדרנים רודפים אחריו" loading="lazy" width="900" height="600"><span class="hub-chip w">חדש: שחקו נגד חבר</span></div>
+        <div class="in">
+          <h3>Derby Day</h3>
+          <p>פריצה למגרש בדרבי. שש משימות, אסור להיתפס.</p>
+          <span class="hub-n" data-count="derby">797 משחקים</span>
+          <a class="hub-play" href="./derby-day/" data-hub-game="derby">שחקו עכשיו</a>
+        </div>
+      </article>
+      <article class="hub-card">
+        <div class="pic"><img src="./img/games/kiosk.jpg" alt="תור לקיוסק מתחת ליציע" loading="lazy" width="900" height="600"><span class="hub-chip">חדש</span></div>
+        <div class="in">
+          <h3>להביא לך משהו?</h3>
+          <p>מחצית בשער 5. כולם רוצים משהו מהקיוסק.</p>
+          <span class="hub-n" data-count="kiosk">משחק חדש</span>
+          <a class="hub-play" href="./kiosk/" data-hub-game="kiosk">שחקו עכשיו</a>
+        </div>
+      </article>
+      <article class="hub-card">
+        <div class="pic"><img src="./img/games/owner.jpg" alt="טלפון ביד ליד בריכת כדור מים" loading="lazy" width="900" height="600"></div>
+        <div class="in">
+          <h3>בעל הבית</h3>
+          <p>קבוצת הכדור מים עכשיו שלך. אתה מחליט.</p>
+          <span class="hub-n" data-count="owner">526 משחקים</span>
+          <a class="hub-play" href="./owner/" data-hub-game="owner">שחקו עכשיו</a>
+        </div>
+      </article>
+      <article class="hub-card">
+        <div class="pic"><img src="./img/games/corner.jpg" alt="כוס מים ביד מעל דגל הקרן" loading="lazy" width="900" height="600"></div>
+        <div class="in">
+          <h3>זריקת קרן</h3>
+          <p>5 כוסות מים, קרן מתחת ליציע.</p>
+          <span class="hub-n" data-count="corner">205 משחקים</span>
+          <a class="hub-play" href="./corner/" data-hub-game="corner">שחקו עכשיו</a>
+        </div>
+      </article>
+      <article class="hub-card">
+        <div class="pic"><img src="./img/games/wheel.jpg" alt="גלגל מזל עם סמל הפועל" loading="lazy" width="900" height="600"><span class="hub-chip w">חדש: שחקו נגד חבר</span></div>
+        <div class="in">
+          <h3>גלגל המזל נאחס</h3>
+          <p>5 שלבים ושמות שכל אוהד מכיר.</p>
+          <span class="hub-n" data-count="wheel">49 משחקים</span>
+          <a class="hub-play" href="./wheel/" data-hub-game="wheel">שחקו עכשיו</a>
+        </div>
+      </article>
+    </div>
+
+    <section class="hub-support" aria-labelledby="hub-sup-t">
+      <h2 id="hub-sup-t">היציע צריך אתכם</h2>
+      <a class="btn btn-support" href="https://pay.grow.link/NzY4NjU~2dccf4decc4f84ab69b1f87faad84b5c-MzM3MDU1Mw" target="_blank" rel="noopener">תרומה לאולטראס הפועל<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+      <a class="btn btn-support" href="https://camp.mini-sites.net/amuta-hapoel" target="_blank" rel="noopener">הצטרפות לעמותת הפועל אוסישקין<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+      <a class="btn btn-support" href="https://wiki.red-fans.com/" target="_blank" rel="noopener">בקרו בויקיפועל<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+      <button type="button" class="hub-sugg-btn" id="hub-suggest">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>
+        <span><strong>שליחת הצעה</strong><span>משחק חדש, רעיון, טעות שמצאתם. אנחנו קוראים הכל.</span></span>
+      </button>
+    </section>
+
+    <button type="button" class="share-btn" id="share-btn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4.5 19.5l1.2-3.6A8 8 0 1 1 8.4 18.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>שתפו בוואטסאפ</span></button>
+    <p class="site-credit">האתר מופעל ע״י שער 2</p>
+    </div>
+  </main>
+
+  <div class="hub-dlg" id="hub-sugg" hidden role="dialog" aria-modal="true" aria-labelledby="hub-sugg-t">
+    <div class="card">
+      <h2 id="hub-sugg-t">שליחת הצעה</h2>
+      <p>משחק שהייתם רוצים, רעיון לשיפור, טעות שמצאתם. כל הודעה נקראת.</p>
+      <label for="hub-sugg-text">מה תרצו להגיד?</label>
+      <textarea id="hub-sugg-text" maxlength="1000"></textarea>
+      <label for="hub-sugg-name">שם (לא חובה)</label>
+      <input id="hub-sugg-name" maxlength="20" autocomplete="nickname">
+      <p class="msg" id="hub-sugg-msg" role="status"></p>
+      <div class="row"><button type="button" class="send" id="hub-sugg-send">שליחה</button><button type="button" class="cancel" id="hub-sugg-cancel">ביטול</button></div>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <main id="game" class="screen hidden" aria-label="Game" data-i18n-aria="game">
+    <div id="pano" dir="ltr" aria-label="Street View" data-i18n-aria="streetView"></div>
+    <section id="sky" class="sky hidden" aria-labelledby="sky-q">
+      <div id="sky-map" class="sky-map" dir="ltr" aria-label="Satellite view of the ground"></div>
+      <div class="sky-panel">
+        <div class="sky-top">
+          <div class="sky-clock" id="sky-clock" aria-live="off">20</div>
+          <div class="sky-ask">
+            <h2 id="sky-q">של מי המגרש הזה?</h2>
+            <span class="sky-worth" id="sky-worth"></span>
+          </div>
+          <button type="button" id="sky-swap" class="sky-swap hidden">החלף מגרש ↻</button>
+        </div>
+        <div class="sky-options" id="sky-options"></div>
+      </div>
+    </section>
+
+    <div class="tab tab-title" data-i18n="brand">matchdaywalk.com</div>
+
+    <div class="tab tab-meter" aria-live="polite">
+      <div class="meter-top">
+        <span id="distance">Distance: –</span>
+        <span id="trend" class="trend"></span>
+      </div>
+      <div id="segments" class="segments" aria-hidden="true"></div>
+      <div id="hint" class="hint hidden" role="status">
+        <b data-i18n="goThere">Go there:</b>
+        <svg id="hint-arrow" width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#FBFBF8"/><path d="M17 6 L25 20 L19 18 L19 28 L15 28 L15 18 L9 20 Z" fill="#E8590C"/></svg>
+        <span id="hint-text" class="sr-only"></span>
+      </div>
+    </div>
+
+    <div class="tab tab-chips" aria-live="polite">
+      <span class="chip sb-rounds" id="sb-rounds" role="img"></span>
+      <span class="chip" id="total-chip">0 pts</span>
+      <span class="chip chip-red" id="worth-chip">Guess now: 1,000</span>
+    </div>
+
+    <div id="guess-panel" class="guess-panel collapsed">
+      <button type="button" class="guess-mini" id="guess-mini" aria-expanded="false" aria-controls="guess-full">
+        <span class="mini-text" data-i18n="guessShort">Guess</span>
+      </button>
+      <div class="guess-tab"><span id="guess-heading">Which league is it?</span>
+        <button type="button" class="tab-close" id="guess-close" aria-label="Close" data-i18n-aria="closeGuess">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5 L15 15 M15 5 L5 15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="guess-body" id="guess-full">
+        <div id="league-grid" class="league-grid"></div>
+        <div id="team-view" class="hidden">
+          <div id="league-switch" class="league-switch hidden" role="group"></div>
+          <div class="team-head">
+            <button type="button" class="btn btn-slate btn-sm" id="back-leagues" data-i18n="backToLeagues">Back to leagues</button>
+            <span id="team-league"></span>
+          </div>
+          <button type="button" class="hint3-btn" id="hint3-btn" data-i18n="hint3Btn">💡 רמז</button>
+          <div id="hint3-confirm" class="hint3-confirm hidden" role="alertdialog" aria-live="polite">
+            <p id="hint3-ask"></p>
+            <div class="hint3-actions">
+              <button type="button" class="btn btn-red" id="hint3-yes" data-i18n="hint3Yes">כן</button>
+              <button type="button" class="btn btn-slate" id="hint3-no" data-i18n="hint3No">לא</button>
+            </div>
+          </div>
+          <div id="hint3-used" class="hint3-used hidden" data-i18n="hint3Used"></div>
+          <input id="team-search" class="team-search hidden" type="search" data-i18n-ph="searchClub" placeholder="חיפוש קבוצה או מדינה…" autocomplete="off">
+          <div id="team-grid" class="team-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottombar">
+      <div class="bar-left">
+        <button type="button" class="btn btn-red btn-icon" id="to-start" aria-label="Back to start" data-i18n-aria="backToStart">
+          <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9 A8 8 0 1 1 6 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M3 4 L5 9 L10 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="btn btn-slate" data-action="howto" data-i18n="howToPlay">How to play</button>
+        <span class="walked">
+          <svg width="22" height="28" viewBox="0 0 24 46" aria-hidden="true"><circle cx="14" cy="6" r="6" fill="currentColor"/><path d="M14 14 L12 30 L4 44 M12 30 L20 44 M13 18 L4 26 M13 18 L22 24" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+          <span id="walked">Walked 0.0 km</span>
+        </span>
+      </div>
+      <button type="button" class="btn btn-guess" id="guess-btn">Guess</button>
+    </div>
+
+    <div id="tier2" class="overlay center hidden" role="dialog" aria-modal="true" aria-labelledby="tier2-title">
+      <div class="tier2-card guide-card">
+        <div class="guide-head">
+          <span class="guide-stage" id="guide-stage"></span>
+          <span class="tier2-badge" id="tier2-badge"></span>
+        </div>
+        <h2 id="tier2-title"></h2>
+        <p class="guide-text" id="guide-steps"></p>
+        <div class="guide-points">
+          <strong data-i18n="guidePointsTitle">איך מקבלים נקודות</strong>
+          <ul id="guide-points"></ul>
+        </div>
+        <p id="tier2-text" class="hidden"></p>
+        <div class="guide-actions">
+          <button type="button" class="btn btn-kickoff" id="tier2-go">יאללה הפועל!</button>
+                  </div>
+        <a class="wpromo hidden" id="guide-promo" data-promo="acharaich_s2" href="wheel/?src=promo_acharaich_s2" target="_blank" rel="noopener"></a>
+      </div>
+    </div>
+
+    <div id="bonus" class="overlay center hidden" role="dialog" aria-modal="true" aria-labelledby="bonus-q">
+      <div class="tier2-card bonus-card">
+        <div class="guide-head">
+          <span class="guide-stage" id="quiz-stage">ויקיפועל</span>
+          <span class="bonus-worth" id="bonus-worth"></span>
+        </div>
+        <div class="bonus-top">
+          <div class="sky-clock" id="bonus-clock">10</div>
+          <h2 id="bonus-q"></h2>
+        </div>
+        <figure class="quiz-img hidden" id="quiz-img"><img alt="תפאורה על היציע" decoding="async"><figcaption id="quiz-img-credit"></figcaption></figure>
+        <div class="bonus-options" id="bonus-options"></div>
+        <button type="button" class="fifty-btn hidden" id="fifty-btn">50:50 <small>(חצי מהנקודות)</small></button>
+        <p class="bonus-feedback hidden" id="bonus-feedback" aria-live="polite"></p>
+        <button type="button" class="btn btn-kickoff hidden" id="quiz-next">ממשיכים ←</button>
+        <p class="bonus-source" id="bonus-source">מקור: ויקיפועל</p>
+      </div>
+    </div>
+
+    <div id="loading" class="overlay center hidden">
+      <div class="loading-card">
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="loading-text">Leaving the pub…</p>
+      </div>
+    </div>
+
+    <div id="result" class="overlay hidden" aria-live="polite">
+      <div class="result-media" id="result-media">
+        <div class="media-tabs" role="tablist" aria-label="Result view" data-i18n-aria="resultView">
+          <button type="button" role="tab" id="tab-stadium" aria-selected="true" data-i18n="tabStadium">The stadium</button>
+          <button type="button" role="tab" id="tab-walk" aria-selected="false" data-i18n="tabWalk">Your walk</button>
+        </div>
+        <div id="result-stadium" class="result-stadium" dir="ltr" aria-label="Street View of the stadium" data-i18n-aria="stadiumViewAria"></div>
+        <p id="result-stadium-missing" class="stadium-missing hidden" data-i18n="noStadiumView">No Street View right at this ground, so here’s the map.</p>
+        <div id="result-map" class="result-map" dir="ltr" aria-label="Map of your walk" data-i18n-aria="walkMapAria"></div>
+      </div>
+      <div class="result-card">
+        <p id="result-verdict" class="verdict"></p>
+        <h2 id="result-club"></h2>
+        <p id="result-detail" class="detail"></p>
+        <p class="result-points"><span id="result-points"></span> <span id="result-total" class="detail"></span></p>
+        <section class="stadium-info" aria-labelledby="stadium-name">
+          <h3 id="stadium-name"></h3>
+          <div id="stadium-chips" class="stadium-chips"></div>
+          <ul id="stadium-facts" class="stadium-facts"></ul>
+        </section>
+        <div class="next-wrap">
+          <button type="button" class="btn btn-orange btn-xl" id="next-btn">Next round</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="summary" class="overlay center hidden">
+      <div class="summary-card">
+        <p class="eyebrow" data-i18n="fullTime">Full time</p>
+        <h2 id="summary-total"></h2>
+        <p id="summary-sub" class="summary-sub"></p>
+        <div id="summary-dots" class="summary-dots" aria-hidden="true"></div>
+        <form id="save-form" class="save-score lb-only" novalidate>
+          <label for="nick-input" data-i18n="nickLabel">Your name for the leaderboard</label>
+          <div class="save-row">
+            <input id="nick-input" type="text" maxlength="20" autocomplete="nickname" spellcheck="false">
+            <button type="submit" class="btn btn-orange" id="save-btn" data-i18n="saveScore">Save my score</button>
+          </div>
+          <p id="save-status" class="save-status" role="status"></p>
+        </form>
+        <p id="auto-status" class="save-status ok" role="status"></p>
+        <section id="top5" class="top5 hidden" aria-labelledby="top5-title">
+          <h3 id="top5-title" data-i18n="top5Title">טופ 5 של האדומים</h3>
+          <ol id="top5-list"></ol>
+        </section>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-red btn-xl" id="again-btn" data-i18n="playAgain">Play again</button>
+          <button type="button" class="btn btn-slate btn-xl lb-only" data-action="leaderboard" data-i18n="leaderboard">Leaderboard</button>
+          <button type="button" class="btn btn-slate btn-xl" id="home-btn" data-i18n="home">Home</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- HOW TO PLAY -->
+  <div id="howto" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+    <div class="modal-card">
+      <h2 id="howto-title" data-i18n="rulesTitle">How to play</h2>
+      <p class="how-goal" data-i18n-html="howGoal"></p>
+      <h3 class="how-sub" data-i18n="howConceptTitle"></h3>
+      <p class="how-text" data-i18n-html="howConcept"></p>
+      <h3 class="how-sub" data-i18n="howMoreTitle"></h3>
+      <ul class="rules">
+        <li data-i18n-html="how1"></li>
+        <li data-i18n-html="how2"></li>
+        <li data-i18n-html="how3"></li>
+        <li data-i18n-html="how4"></li>
+        <li data-i18n-html="how5"></li>
+        <li data-i18n-html="how6"></li>
+        <li data-i18n-html="how7"></li>
+        <li data-i18n-html="how8"></li>
+        <li data-i18n-html="how9"></li>
+      </ul>
+      <button type="button" class="btn btn-red" data-close data-i18n="gotIt">Got it</button>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div id="board" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="board-title">
+    <div class="modal-card board-card">
+      <div class="board-head">
+        <h2 id="board-title" data-i18n="boardTitle">Leaderboard</h2>
+        <button type="button" class="tab-close board-close" data-close data-i18n-aria="close" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4 L16 16 M16 4 L4 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="board-tabs" role="tablist">
+        <button type="button" role="tab" data-period="today" aria-selected="true" data-i18n="today">Today</button>
+        <button type="button" role="tab" data-period="week" aria-selected="false" data-i18n="thisWeek">This week</button>
+        <button type="button" role="tab" data-period="all" aria-selected="false" data-i18n="allTime">All time</button>
+      </div>
+      <ol id="board-list" class="board-list"></ol>
+      <p id="board-status" class="board-status" role="status"></p>
+    </div>
+  </div>
+
+  <!-- API KEY GATE (only when the site was built without a key) -->
+  <div id="keygate" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="key-title">
+    <form class="modal-card" id="key-form">
+      <h2 id="key-title" data-i18n="keyTitle">Google Maps key needed</h2>
+      <p data-i18n="keyText">This copy of the game was built without a key. Paste a Google Maps JavaScript API key to play. It stays in this browser only.</p>
+      <label for="key-input" data-i18n="keyLabel">API key</label>
+      <input id="key-input" type="password" autocomplete="off" required>
+      <div class="hero-actions">
+        <button type="submit" class="btn btn-red" data-i18n="keySave">Save and play</button>
+        <button type="button" class="btn btn-slate" data-close data-i18n="cancel">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="fan" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="fan-title">
+    <form class="modal-card pick-card" id="fan-form" novalidate>
+      <h2 id="fan-title" data-i18n="fanTitle">Who’s walking today?</h2>
+      <label for="fan-name" data-i18n="fanName">Your first name</label>
+      <input id="fan-name" type="text" maxlength="20" autocomplete="given-name" required>
+      <div class="fan-actions">
+        <button type="submit" class="btn btn-kickoff" id="fan-go" data-i18n="fanGo">Let’s go!</button>
+        <button type="button" class="btn-text" id="fan-skip" data-i18n="fanSkip">Skip</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="suggest" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="suggest-title">
+    <form class="modal-card pick-card" id="suggest-form" novalidate>
+      <h2 id="suggest-title">Got an idea for the game?</h2>
+      <p data-i18n="suggestText">What would make the walk more fun? A new country, a missing club, a bug – anything.</p>
+      <textarea id="suggest-text" rows="4" maxlength="1000" data-i18n-aria="suggestTitle1"></textarea>
+      <div class="fan-actions">
+        <button type="submit" class="btn btn-kickoff" id="suggest-send" data-i18n="suggestSend">Send</button>
+        <button type="button" class="btn-text" id="suggest-skip" data-i18n="fanSkip">Skip</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/hub.js"></script>
+  <!-- after a game ends: a hint that more games hide on the home screen (once per session) -->
+  <div id="more-pop" class="more-pop hidden" role="dialog" aria-modal="true" aria-labelledby="more-q">
+    <div class="more-card">
+      <button type="button" class="more-x" id="more-x" data-i18n-aria="close" aria-label="סגירה"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+      <img src="./hapoel.png" alt="" width="76" height="76">
+      <p class="more-q" id="more-q" data-i18n="moreQ">אהבת?</p>
+      <p class="more-t" data-i18n="moreT">במסך הראשי מסתתרים משחקים נוספים...</p>
+    </div>
+  </div>
+</body>
+</html>

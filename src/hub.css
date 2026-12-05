@@ -1,0 +1,99 @@
+/* The home page: every game on one screen (preview.html). Dark navy, club red, Heebo. */
+#home.hub { position: relative; min-height: 100vh; min-height: 100dvh; background: #07101c; color: #f4f7ff; font-family: Heebo, system-ui, sans-serif; overflow-x: clip; }
+.hub-wrap { width: min(1120px, 100%); margin: 0 auto; padding: 0 14px 28px; box-sizing: border-box; }
+.hub .nav { position: static; display: flex; align-items: center; justify-content: space-between; padding: 14px 2px 10px; background: none; }
+.hub .brand-wrap { display: flex; align-items: center; gap: 10px; }
+.hub .brand-logo { width: 42px; height: 42px; object-fit: contain; }
+.hub-brand { display: flex; flex-direction: column; line-height: 1.15; }
+.hub-brand strong { font-size: 20px; font-weight: 900; }
+.hub-brand span { font-size: 13px; color: #9aa6bf; }
+.hub .nav-links { display: flex; gap: 8px; }
+.hub .nav-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: #111a2a; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.hub .nav-btn svg { width: 20px; height: 20px; }
+.hub .nav-btn span { display: none; }
+.hub .nav-btn:hover { background: #1b2740; color: #fff; }
+.hub .nav-btn:focus-visible, .hub a:focus-visible, .hub button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.hub-count { display: flex; align-items: center; gap: 12px; background: #111a2a; border-radius: 16px; padding: 12px 14px; }
+.hub-count i { width: 10px; height: 10px; border-radius: 50%; background: #ff3b45; flex: none; animation: hubPulse 1.6s ease-in-out infinite; }
+@keyframes hubPulse { 50% { opacity: .35; } }
+.hub-count strong { display: block; font-size: 24px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.hub-count span { font-size: 13px; color: #9aa6bf; }
+
+.hub-main { margin-top: 14px; border-radius: 22px; overflow: hidden; background: #111a2a; display: grid; }
+.hub-main img { display: block; width: 100%; height: 200px; object-fit: cover; }
+.hub-main .in { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+.hub-chip { align-self: flex-start; font-size: 12px; font-weight: 900; padding: 3px 10px; border-radius: 999px; background: #e30613; color: #fff; }
+.hub-chip.w { background: #fff; color: #c10512; }
+.hub-main h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); line-height: 1.05; font-weight: 900; color: #fff; }
+.hub-main .lead { margin: 0; font-size: 15px; line-height: 1.45; color: #c5cde0; }
+.hub-main .lead b { color: #fff; }
+.hub-play { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 0; border-radius: 13px; background: #e30613; color: #fff; font: 900 17px Heebo, system-ui, sans-serif; text-decoration: none; cursor: pointer; margin-top: auto; }
+.hub-play:hover { background: #c10512; color: #fff; }
+.hub-main .hub-play { min-height: 54px; font-size: 19px; margin-top: 4px; padding: 0 20px; box-shadow: none; transform: none; }
+.hub-main .hub-play:hover { background: #c10512; transform: none; box-shadow: none; }
+.hub-n { font-size: 13px; color: #9aa6bf; font-variant-numeric: tabular-nums; }
+.hub-main .hub-n { text-align: center; }
+
+.hub h2 { margin: 24px 2px 10px; font-size: 21px; font-weight: 900; color: #fff; }
+.hub-games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.hub-card { display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: #111a2a; }
+.hub-card .pic { position: relative; }
+.hub-card .pic img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.hub-card .pic .hub-chip { position: absolute; top: 8px; right: 8px; font-size: 11px; padding: 2px 8px; }
+.hub-card .in { padding: 9px 10px 11px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.hub-card h3 { margin: 0; font-size: 16px; font-weight: 900; color: #fff; }
+.hub-card p { margin: 0; font-size: 12.5px; line-height: 1.35; color: #c5cde0; }
+.hub-card .hub-n { font-size: 12px; margin-bottom: 8px; }
+.hub-card.wide { grid-column: 1 / -1; border-radius: 20px; }
+.hub-card.wide .pic img { aspect-ratio: auto; height: 190px; object-position: 50% 30%; }
+.hub-card.wide .in { padding: 12px 14px 14px; }
+.hub-card.wide h3 { font-size: 22px; }
+.hub-card.wide p { font-size: 14px; }
+
+.hub-support { margin-top: 24px; display: flex; flex-direction: column; gap: 8px; }
+.hub-support h2 { margin: 0 2px 4px; }
+.hub .btn-support { display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: 0 16px; border-radius: 14px; background: #e30613; color: #fff; font: 800 16px Heebo, system-ui, sans-serif; text-decoration: none; box-shadow: none; border: 0; width: auto; }
+.hub .btn-support:hover { background: #c10512; color: #fff; }
+.hub .btn-support svg, .hub-sugg-btn svg { flex: none; }
+.hub-sugg-btn { margin-top: 6px; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; border-radius: 14px; border: 2px dashed rgba(255,255,255,.28); background: none; color: #fff; text-align: start; font: inherit; cursor: pointer; }
+.hub-sugg-btn strong { display: block; font-size: 16px; font-weight: 800; }
+.hub-sugg-btn span { font-size: 13px; color: #9aa6bf; }
+.hub #share-btn { margin: 18px 0 0; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 999px; border: 0; background: #1FAF54; color: #fff; font: 900 17px Heebo, system-ui, sans-serif; cursor: pointer; }
+.hub #share-btn svg { width: 20px; height: 20px; }
+.hub .site-credit { margin: 16px 0 0; font-size: 13px; color: #7d89a3; text-align: center; }
+.hub .fan-pill { margin-top: 4px; }
+
+/* the suggestion box */
+.hub-dlg { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(4, 8, 16, .72); }
+.hub-dlg[hidden] { display: none; }
+.hub-dlg .card { width: min(440px, 100%); background: #111a2a; color: #f4f7ff; border-radius: 20px; border-top: 6px solid #e30613; padding: 20px; display: flex; flex-direction: column; gap: 10px; font-family: Heebo, system-ui, sans-serif; }
+.hub-dlg h2 { margin: 0; font-size: 22px; font-weight: 900; }
+.hub-dlg p { margin: 0; color: #c5cde0; font-size: 15px; }
+.hub-dlg label { font-weight: 700; font-size: 14px; }
+.hub-dlg textarea, .hub-dlg input { width: 100%; box-sizing: border-box; border-radius: 12px; border: 2px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #fff; font: 16px Heebo, system-ui, sans-serif; padding: 10px 12px; }
+.hub-dlg textarea { min-height: 110px; resize: vertical; }
+.hub-dlg .row { display: flex; gap: 10px; }
+.hub-dlg .row button { flex: 1; min-height: 48px; border-radius: 12px; border: 0; font: 800 16px Heebo, system-ui, sans-serif; cursor: pointer; }
+.hub-dlg .send { background: #e30613; color: #fff; }
+.hub-dlg .cancel { background: rgba(255,255,255,.12); color: #fff; }
+.hub-dlg .msg { min-height: 1.3em; font-weight: 700; }
+.hub-dlg .msg.ok { color: #7ee2a0; } .hub-dlg .msg.bad { color: #ff8a8f; }
+
+/* wider screens: the main game beside its picture, more cards a row */
+@media (min-width: 760px) {
+  .hub-main { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .hub-main img { height: 100%; min-height: 300px; }
+  .hub-main .in { padding: 24px; justify-content: center; }
+  .hub-games { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hub-card.wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .hub-card.wide .pic img { height: 100%; min-height: 240px; }
+  .hub-card.wide .in { padding: 28px; justify-content: center; gap: 6px; }
+  .hub-card.wide .hub-play { margin-top: 10px; align-self: flex-start; padding: 0 32px; }
+  .hub-card.wide h3 { font-size: 30px; }
+  .hub-card.wide p { font-size: 16px; }
+  .hub-support { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hub-support h2, .hub-sugg-btn { grid-column: 1 / -1; }
+  .hub #share-btn { width: auto; padding: 0 32px; margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .hub-count i { animation: none; } }
