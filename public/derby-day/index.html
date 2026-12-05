@@ -84,7 +84,8 @@ kbd{background:rgba(255,255,255,.12);border-radius:6px;padding:1px 7px;font-fami
 .lb .gt{font-size:12px;color:#9aa6bd;white-space:nowrap}
 .lb strong{font-variant-numeric:tabular-nums}
 .gw{display:grid;grid-template-columns:70px minmax(0,1fr) 76px;gap:10px;align-items:center;font-size:13.5px;margin:5px 0}
-.gwbar{height:12px;background:rgba(255,255,255,.08);border-radius:9px;overflow:hidden}
+.gwbar{position:relative;height:20px;background:rgba(255,255,255,.08);border-radius:9px;overflow:hidden}
+.gwn{position:absolute;inset:0;display:flex;align-items:center;padding:0 8px;font-size:12px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .gwbar i{display:block;height:100%;background:var(--red);border-radius:9px}
 .gw b{text-align:left;font-variant-numeric:tabular-nums}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
@@ -1079,11 +1080,15 @@ function renderBoard(res, mine) {
     li.append(el('span', 'rk', i + 1), el('span', 'nm', r.name), el('span', 'gt', r.gate), el('strong', '', r.score.toLocaleString('he-IL')));
     ol.append(li);
   });
-  const by = {}; res.rows.forEach(r => { (by[r.gate] = by[r.gate] || []).push(r.score); });
-  // the gates war: every gate's points added up (each player counted once, with his best score); most points on top
-  const arr = GATE_NAMES.map(g => ({g, n: (by[g] || []).length, total: (by[g] || []).reduce((x, y) => x + y, 0)})).sort((a, b) => b.total - a.total || b.n - a.n);
-  const max = Math.max(1, ...arr.map(a => a.total)), gw = $('gateWar'); gw.textContent = '';
-  arr.forEach(a => { const row = el('div', 'gw'), bar = el('span', 'gwbar'), fill = el('i'); fill.style.width = (a.total / max * 100) + '%'; bar.append(fill); row.append(el('span', '', a.g), bar, el('b', '', a.n ? a.total.toLocaleString('he-IL') : '—')); gw.append(row); });
+  // the gates war: every gate's single best score and who made it (not the points added up); the best gate on top
+  const best = {}; res.rows.forEach(r => { if (!best[r.gate] || r.score > best[r.gate].score) best[r.gate] = r; });
+  const arr = GATE_NAMES.map(g => ({g, top: best[g] || null})).sort((a, b) => (b.top ? b.top.score : -1) - (a.top ? a.top.score : -1));
+  const max = Math.max(1, ...arr.map(a => (a.top ? a.top.score : 0))), gw = $('gateWar'); gw.textContent = '';
+  arr.forEach(a => {
+    const row = el('div', 'gw'), bar = el('span', 'gwbar'), fill = el('i'); fill.style.width = ((a.top ? a.top.score : 0) / max * 100) + '%'; bar.append(fill);
+    const who = el('span', 'gwn', a.top ? a.top.name : ''); bar.append(who);
+    row.append(el('span', '', a.g), bar, el('b', '', a.top ? a.top.score.toLocaleString('he-IL') : '—')); gw.append(row);
+  });
   $('lbNote').textContent = res.shared ? 'הטבלה משותפת לכל מי שמשחק. כל שחקן מופיע עם התוצאה הכי טובה שלו.' : 'הטבלה המשותפת לא זמינה כאן, אז התוצאות נשמרות רק במכשיר הזה.';
 }
 $('scoreForm').addEventListener('submit', async e => {
