@@ -1,7 +1,8 @@
--- ראש בראש ב-Derby Day (/derby-day/?c=CODE): a 1-on-1 duel, taken in turns.
--- 3 mini-games (3 of the 6 missions, picked from the room's seed, the same for both). In each, one player plays while
--- the other watches live (dd_live: small chunks of what is on the screen, ~8 frames a second), then they swap.
--- The starter swaps every mini-game. After each mini-game both see the score so far; after the 3rd, the result.
+-- ראש בראש ב-Derby Day (/derby-day/?c=CODE): a 1-on-1 duel, best of 3, taken in turns.
+-- Every round both play the whole game, one after the other, while the other watches live (dd_live: small chunks of
+-- what is on the screen, ~8 frames a second). Each round's game uses the room's seed, so both get the same start.
+-- The higher score takes the round; 2 rounds take the duel (a round can be drawn: then 3 rounds, and the totals decide a tie).
+-- The starter swaps every round.
 -- Like duel.sql: one row per room, nobody touches the table directly, each player proves who they are with their token.
 -- Run once in the Supabase SQL editor.
 
@@ -18,10 +19,10 @@ create table if not exists public.derby_duel_rooms (
   seed         integer not null,
   round        integer not null default 1,              -- 1 for the first duel, +1 for every "עוד משחק"
   state        text not null default 'waiting' check (state in ('waiting', 'playing', 'done')),
-  first        text not null default 'host' check (first in ('host', 'guest')),   -- who starts mini-game 1
-  turn         integer not null default 0,              -- 0..5: mini-game turn / 2, and within it the starter (even) or the other (odd)
+  first        text not null default 'host' check (first in ('host', 'guest')),   -- who starts round 1
+  turn         integer not null default 0,              -- 0..5: round turn / 2, and within it the starter (even) or the other (odd)
   turn_at      timestamptz,                             -- when the current turn starts (a short countdown after the last one)
-  host_res     jsonb not null default '[]'::jsonb,      -- per mini-game: {s: score, d: done, t: seconds, m: metres}
+  host_res     jsonb not null default '[]'::jsonb,      -- per round: {s: score, d: escaped, t: seconds, m: metres, k: missions done}
   guest_res    jsonb not null default '[]'::jsonb,
   live         jsonb not null default '[]'::jsonb,      -- the playing player's last chunks: [{s: seq, f: [frames]}]
   host_seen    timestamptz not null default now(),
@@ -39,11 +40,20 @@ revoke all on public.derby_duel_rooms from anon, authenticated;
 create index if not exists derby_duel_rooms_created on public.derby_duel_rooms (created_at desc);
 create index if not exists derby_duel_rooms_host_player on public.derby_duel_rooms (host_player, created_at desc);
 
--- whose turn it is: in mini-game g the starter is `first` for even g and the other for odd g
+-- whose turn it is: in round g the starter is `first` for even g and the other for odd g
 create or replace function public.dd_active(r public.derby_duel_rooms)
 returns text language sql immutable as $$
   select case when ((r.turn / 2) % 2 = 0) = (r.turn % 2 = 0) then r.first
               else case when r.first = 'host' then 'guest' else 'host' end end;
+$$;
+
+-- rounds won so far: [host, guest], counting only rounds both have played
+create or replace function public.dd_rounds(r public.derby_duel_rooms)
+returns int[] language sql immutable as $$
+  select array[
+    coalesce(sum(case when (r.host_res->i->>'s')::int > (r.guest_res->i->>'s')::int then 1 else 0 end), 0)::int,
+    coalesce(sum(case when (r.guest_res->i->>'s')::int > (r.host_res->i->>'s')::int then 1 else 0 end), 0)::int]
+  from generate_series(0, least(jsonb_array_length(r.host_res), jsonb_array_length(r.guest_res)) - 1) i;
 $$;
 
 -- what both players see (no tokens)
@@ -53,6 +63,7 @@ returns jsonb language sql stable as $$
     'code', r.code, 'state', r.state, 'round', r.round, 'seed', r.seed, 'first', r.first, 'turn', r.turn,
     'active', case when r.state = 'playing' then public.dd_active(r) else null end,
     'host', r.host_name, 'guest', r.guest_name, 'host_res', r.host_res, 'guest_res', r.guest_res, 'live', r.live,
+    'host_rounds', (public.dd_rounds(r))[1], 'guest_rounds', (public.dd_rounds(r))[2],
     'host_wins', r.host_wins, 'guest_wins', r.guest_wins, 'draws', r.draws,
     'host_again', r.host_again, 'guest_again', r.guest_again, 'forfeit', r.forfeit, 'nudge', r.nudge,
     'host_idle', extract(epoch from now() - r.host_seen)::int,
@@ -149,27 +160,33 @@ begin
 end;
 $$;
 
--- the end of a turn: the player whose turn it is reports their mini-game; the next turn starts in 7 seconds
-create or replace function public.dd_finish(p_code text, p_token uuid, p_turn integer, p_score integer, p_done boolean, p_time integer, p_dist integer)
+-- the end of a turn: the player whose turn it is reports their game; the next turn starts in 7 seconds.
+-- After each round: 2 round wins end the duel; after 3 rounds it ends anyway (rounds won, then total points)
+drop function if exists public.dd_finish(text, uuid, integer, integer, boolean, integer, integer);
+create or replace function public.dd_finish(p_code text, p_token uuid, p_turn integer, p_score integer, p_done boolean, p_time integer, p_dist integer, p_missions integer)
 returns jsonb
 language plpgsql security definer set search_path = public
 as $$
-declare r public.derby_duel_rooms; who text; res jsonb; hs int; gs int;
+declare r public.derby_duel_rooms; who text; res jsonb; hs int; gs int; w int[]; hw boolean; gw boolean;
 begin
   select * into r from derby_duel_rooms where code = upper(btrim(p_code)) for update;
   if not found then raise exception 'no room' using errcode = 'P0002'; end if;
   who := case when p_token = r.host_token then 'host' when p_token = r.guest_token then 'guest' else null end;
   if who is null then raise exception 'token' using errcode = '28000'; end if;
   if r.state <> 'playing' or r.turn <> p_turn or who <> public.dd_active(r) then return public.dd_view(r); end if;
-  res := jsonb_build_object('s', greatest(0, least(coalesce(p_score, 0), 3000)), 'd', coalesce(p_done, false),
-                            't', greatest(0, least(coalesce(p_time, 0), 600)), 'm', greatest(0, least(coalesce(p_dist, 0), 5000)));
+  res := jsonb_build_object('s', greatest(0, least(coalesce(p_score, 0), 20000)), 'd', coalesce(p_done, false),
+                            't', greatest(0, least(coalesce(p_time, 0), 3600)), 'm', greatest(0, least(coalesce(p_dist, 0), 20000)),
+                            'k', greatest(0, least(coalesce(p_missions, 0), 6)));
   if who = 'host' then update derby_duel_rooms set host_res = host_res || jsonb_build_array(res), host_seen = now() where code = r.code returning * into r;
   else update derby_duel_rooms set guest_res = guest_res || jsonb_build_array(res), guest_seen = now() where code = r.code returning * into r; end if;
-  if r.turn >= 5 then
+  w := public.dd_rounds(r);
+  if r.turn % 2 = 1 and (w[1] >= 2 or w[2] >= 2 or r.turn >= 5) then
     select coalesce(sum((x->>'s')::int), 0) into hs from jsonb_array_elements(r.host_res) x;
     select coalesce(sum((x->>'s')::int), 0) into gs from jsonb_array_elements(r.guest_res) x;
-    update derby_duel_rooms set state = 'done', turn = 6, live = '[]'::jsonb, turn_at = null,
-           host_wins = host_wins + (hs > gs)::int, guest_wins = guest_wins + (gs > hs)::int, draws = draws + (hs = gs)::int
+    hw := w[1] > w[2] or (w[1] = w[2] and hs > gs);
+    gw := w[2] > w[1] or (w[1] = w[2] and gs > hs);
+    update derby_duel_rooms set state = 'done', live = '[]'::jsonb, turn_at = null,
+           host_wins = host_wins + hw::int, guest_wins = guest_wins + gw::int, draws = draws + (not hw and not gw)::int
     where code = r.code returning * into r;
   else
     update derby_duel_rooms set turn = turn + 1, live = '[]'::jsonb, turn_at = now() + interval '7 seconds'
@@ -241,7 +258,8 @@ revoke all on function public.dd_create(text, uuid) from public;
 revoke all on function public.dd_join(text, text, uuid) from public;
 revoke all on function public.dd_state(text, uuid) from public;
 revoke all on function public.dd_live(text, uuid, integer, integer, jsonb) from public;
-revoke all on function public.dd_finish(text, uuid, integer, integer, boolean, integer, integer) from public;
+revoke all on function public.dd_rounds(public.derby_duel_rooms) from public;
+revoke all on function public.dd_finish(text, uuid, integer, integer, boolean, integer, integer, integer) from public;
 revoke all on function public.dd_nudge(text, uuid) from public;
 revoke all on function public.dd_forfeit(text, uuid) from public;
 revoke all on function public.dd_again(text, uuid) from public;
@@ -249,7 +267,7 @@ grant execute on function public.dd_create(text, uuid) to anon, authenticated;
 grant execute on function public.dd_join(text, text, uuid) to anon, authenticated;
 grant execute on function public.dd_state(text, uuid) to anon, authenticated;
 grant execute on function public.dd_live(text, uuid, integer, integer, jsonb) to anon, authenticated;
-grant execute on function public.dd_finish(text, uuid, integer, integer, boolean, integer, integer) to anon, authenticated;
+grant execute on function public.dd_finish(text, uuid, integer, integer, boolean, integer, integer, integer) to anon, authenticated;
 grant execute on function public.dd_nudge(text, uuid) to anon, authenticated;
 grant execute on function public.dd_forfeit(text, uuid) to anon, authenticated;
 grant execute on function public.dd_again(text, uuid) to anon, authenticated;

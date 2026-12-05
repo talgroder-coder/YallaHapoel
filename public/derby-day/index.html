@@ -118,6 +118,7 @@ kbd{background:rgba(255,255,255,.12);border-radius:6px;padding:1px 7px;font-fami
 #duelBar{position:fixed;top:62px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px 14px;font-size:14px;z-index:3;white-space:nowrap}
 #duelBar strong{font-weight:900;font-variant-numeric:tabular-nums}
 #duelBar i{font-style:normal;color:#c9d2e3;font-size:12px}
+#duelBar em{font-style:normal;font-weight:800;color:#ffd0d3;border-inline-start:1px solid rgba(255,255,255,.2);padding-inline-start:10px}
 #duelBar[hidden],#watchBar[hidden],#wLeft[hidden],#duelBtn[hidden]{display:none}
 #watchBar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(7,12,22,.9);border:2px solid var(--red);border-radius:999px;padding:6px 8px 6px 14px;z-index:3;white-space:nowrap}
 #watchBar .live{display:flex;align-items:center;gap:6px;font-weight:900;color:#ff8a8f}
@@ -185,14 +186,14 @@ kbd{background:rgba(255,255,255,.12);border-radius:6px;padding:1px 7px;font-fami
   <div id="hint"></div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="duelBar" hidden><span><b id="dbOpN">החבר</b> <strong id="dbOp">0</strong></span><i>נגד</i><span>אתה <strong id="dbMe">0</strong></span></div>
+<div id="duelBar" hidden><span><b id="dbOpN">החבר</b> <strong id="dbOp">0</strong></span><i>נגד</i><span>אתה <strong id="dbMe">0</strong></span><em id="dbGoal"></em></div>
 <div id="watchBar" hidden><span class="live"><i></i>בלייב</span><b id="wName">משחק</b><button type="button" id="wNudge">תזרז אותו</button><button type="button" id="wLeft" hidden>הוא נעלם? ניצחון טכני</button></div>
 
 <div id="duelOv" class="screen" hidden>
   <div class="card" data-v="create" hidden role="dialog" aria-labelledby="dcT">
     <p class="kicker">ראש בראש</p>
     <h2 id="dcT">שחק מול חבר</h2>
-    <p>3 משחקונים. כל פעם אחד משחק והשני צופה בו בלייב, ואז מתחלפים. מי שצובר יותר נקודות לוקח.</p>
+    <p>הטוב מ-3. בכל סיבוב כל אחד משחק את המשחק המלא, עד שנתפס או בורח, והשני צופה בו בלייב. מי שעושה יותר נקודות לוקח את הסיבוב.</p>
     <label class="fl" for="dName1">איך קוראים לך?</label>
     <input class="dIn" id="dName1" maxlength="16" placeholder="השם שלך ביציע" autocomplete="off">
     <p class="err" id="dErr1" role="alert"></p>
@@ -201,7 +202,7 @@ kbd{background:rgba(255,255,255,.12);border-radius:6px;padding:1px 7px;font-fami
   <div class="card" data-v="join" hidden role="dialog" aria-labelledby="dJoinT">
     <p class="kicker">ראש בראש · Derby Day</p>
     <h2 id="dJoinT">הוזמנת לראש בראש</h2>
-    <p>3 משחקונים. כל פעם אחד משחק והשני צופה בו בלייב, ואז מתחלפים.</p>
+    <p>הטוב מ-3. בכל סיבוב כל אחד משחק את המשחק המלא והשני צופה בו בלייב. מי שעושה יותר נקודות לוקח את הסיבוב.</p>
     <label class="fl" for="dName2">איך קוראים לך?</label>
     <input class="dIn" id="dName2" maxlength="16" placeholder="השם שלך ביציע" autocomplete="off">
     <p class="err" id="dErr2" role="alert"></p>
@@ -233,7 +234,7 @@ kbd{background:rgba(255,255,255,.12);border-radius:6px;padding:1px 7px;font-fami
       <div><span id="dfMe">אתה</span><strong id="dfMs">0</strong></div>
       <div><span id="dfOp">החבר</span><strong id="dfOs">0</strong></div>
     </div>
-    <table class="rounds"><thead><tr><th scope="col">משחקון</th><th scope="col">אתה</th><th scope="col">הוא</th></tr></thead><tbody id="dfRows"></tbody></table>
+    <table class="rounds"><thead><tr><th scope="col">סיבוב</th><th scope="col">אתה</th><th scope="col">הוא</th></tr></thead><tbody id="dfRows"></tbody></table>
     <p class="small" id="dfWins"></p>
     <div class="actions"><button class="btn wa" id="dfShare" type="button">שיתוף בוואטסאפ</button><button class="btn" id="dfAgain" type="button">עוד משחק</button><button class="btn ghost" id="dfHome" type="button">לתפריט</button></div>
   </div>
@@ -542,33 +543,18 @@ function newGame(mini) {
   $('menu').hidden = true; $('over').hidden = true; $('hud').hidden = false;
   $('touch').hidden = !isTouch;
   lastHud = ''; lastCtx = '-';
-  if (mini) setupMini(mini);
+  if (mini) G.duel = mini;
   showMission();
 }
-// the duel's mini-games: the mission alone, a time limit, and its own score
-const MINI_LIMIT = 75;
-function setupMini(mini) {
-  G.duel = mini; G.m = MISSIONS.findIndex(M => M.key === mini.key); G.limit = MINI_LIMIT; G.mdist = 0; G.slips = 0; G.runGoal = RUN_TOTAL;
-  if (mini.key === 'enter') return;
-  G.state = 'stage2'; G.spawnT = 7;
-  G.stewards.forEach(s => { s.active = false; s.alert = false; });
-  const p = G.player; p.x = mini.key === 'escape' ? 980 : FENCE_X + FENCE_W + 60; p.y = rnd(300, 540); p.dir = 0;
-  staffPitch();
-}
-function miniScore(done) {
-  if (!done) return Math.min(600, Math.floor(G.mdist));
-  const speed = Math.max(0, 500 - Math.round(G.t * 8));
-  const clean = Math.max(0, 300 - (G.lives < 1 ? 150 : 0) - G.slips * 100);
-  return 1000 + speed + clean;
-}
-function miniEnd(done, reason) {
-  if (G.state === 'over') return;
+// in a duel the whole game is one turn: its end goes to the friend instead of the leaderboard
+function duelEnd(won, reason) {
+  if (won) G.mStatus[G.m] = 'done';
   G.state = 'over'; G.charge = null; G.sign = 0;
-  if (done) { G.mStatus[G.m] = 'done'; G.cheer = 3; sfx.cheer(); } else { sfx.whistle(); G.shake = 0.6; }
-  const score = miniScore(done);
-  track('duel_mini', {game: 'derby', mission: MISSIONS[G.m].key, done, score, time_s: Math.round(G.t)});
-  toast(done ? `הצלחת! +${score.toLocaleString('he-IL')}` : `${reason || 'נתפסת!'} +${score.toLocaleString('he-IL')} על המרחק`, 2600, !done);
-  DUEL.finished({score, done, time: Math.round(G.t), dist: Math.floor(G.mdist)});
+  const done = G.mStatus.filter(x => x === 'done').length, score = computeScore(won);
+  if (won) { G.cheer = 3; sfx.cheer(); } else { sfx.whistle(); G.shake = 0.6; }
+  track('game_end', {game: 'derby', mode: 'duel', won, missions: done, score, duration_s: Math.round(G.t), distance_m: Math.floor(G.dist)});
+  toast(won ? `ברחת! ${score.toLocaleString('he-IL')} נקודות` : `${reason} ${score.toLocaleString('he-IL')} נקודות`, 3400, !won);
+  DUEL.finished({score, done: won, time: Math.round(G.t), dist: Math.floor(G.dist), missions: done});
 }
 function buildTeams() {
   FORMATION.forEach((f, i) => {
@@ -632,13 +618,12 @@ function missionTitle() {
 }
 function showMission(quiet) {
   const M = MISSIONS[G.m]; if (!M) return;
-  $('mNum').textContent = G.duel ? `${G.duel.idx + 1}/3` : `${G.m + 1}/${MISSIONS.length}`;
+  $('mNum').textContent = `${G.m + 1}/${MISSIONS.length}`;
   $('mTitle').textContent = missionTitle(); lastHud = '';
   const el = $('top'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
   if (!quiet) toast(HOW(M), 3600);
 }
 function advance(status) {
-  if (G.duel) return miniEnd(status === 'done', status === 'done' ? null : 'המשימה לא הצליחה.');
   G.mStatus[G.m] = status;
   track('stage', {game: 'derby', stage: G.m + 1, mission: MISSIONS[G.m].key, result: status, time_s: Math.round(G.t)});
   const wasSelfie = MISSIONS[G.m].key === 'selfie';
@@ -1107,7 +1092,7 @@ const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2,
 function bestGet() { try { return parseFloat(localStorage.getItem('derbyDayBest')) || 0; } catch (e) { return 0; } }
 function bestSet(v) { try { localStorage.setItem('derbyDayBest', String(v)); } catch (e) { /* storage may be blocked */ } }
 function endGame(won, reason) {
-  if (G.duel) return miniEnd(won, won ? null : reason);
+  if (G.duel) return duelEnd(won, reason);
   if (won) G.mStatus[G.m] = 'done';
   G.state = 'over'; G.charge = null;
   const done = G.mStatus.filter(s => s === 'done').length, perfect = done === MISSIONS.length;
@@ -1138,7 +1123,7 @@ let lastHud = '', lastCtx = '-';
 function updateHud() {
   const t = missionTitle();
   if (t !== lastHud) { $('mTitle').textContent = t; lastHud = t; }
-  $('timeV').textContent = fmt(G.duel ? Math.max(0, G.limit - G.t) : G.t);
+  $('timeV').textContent = fmt(G.t);
   $('distV').textContent = mission() === 'run' ? `${Math.floor(G.dist)}/${G.runGoal} מ׳` : `${Math.floor(G.dist)} מ׳`;
   $('lifeV').style.opacity = G.lives > 0 ? 1 : 0.2;
   $('stamBar').style.transform = `scaleX(${(G.player.stam / 100).toFixed(3)})`;
@@ -1411,14 +1396,13 @@ function draw() {
   if (G && G.state !== 'over') drawOverlay(mk);
 }
 
-// ---------- ראש בראש: a turn-based duel against a friend (supabase/derby_duel.sql) ----------
-// 3 mini-games, the same for both. In each one player plays and the other watches live, then they swap.
+// ---------- ראש בראש: best of 3 against a friend (supabase/derby_duel.sql) ----------
+// Every round both play the whole game, one after the other, and the other watches live. The higher score takes the round.
 const DUEL = (() => {
   const cfg = window.YALLA_CONFIG || {};
   const on = !!(cfg.supabaseUrl && cfg.supabaseKey);
   const INVITE = 'בוא לשחק מולי ראש בראש ב-Derby Day של אוהדי הפועל';
   const DELAY = 1400;                                  // ms the watcher stays behind the player, so the picture runs smooth
-  const KEYS = MISSIONS.map(M => M.key);
   const rpc = (fn, args) => fetch(cfg.supabaseUrl + '/rest/v1/rpc/' + fn, {method: 'POST',
     headers: Object.assign({apikey: cfg.supabaseKey, 'Content-Type': 'application/json'}, /^eyJ/.test(cfg.supabaseKey) ? {Authorization: 'Bearer ' + cfg.supabaseKey} : {}),
     body: JSON.stringify(args)})
@@ -1437,13 +1421,8 @@ const DUEL = (() => {
   const opName = () => nameOf(other());
   const res = r => (S && S[r + '_res']) || [];
   const total = r => res(r).reduce((a, x) => a + (x.s || 0), 0);
-  // the room's 3 mini-games, from its seed
-  function picks(seed) {
-    const r = mulberry(seed), k = KEYS.slice(), o = [];
-    for (let i = 0; i < 3; i++) o.push(k.splice(Math.floor(r() * k.length), 1)[0]);
-    return o;
-  }
-  const gameOf = t => Math.floor(t / 2);
+  const roundOf = t => Math.floor(t / 2);
+  const won = r => (S && S[r + '_rounds']) || 0;
   const link = src => location.origin + location.pathname + '?c=' + me.code + '&src=' + src;
   function view(v) { $('duelOv').querySelectorAll('[data-v]').forEach(x => { x.hidden = x.dataset.v !== v; }); $('duelOv').hidden = false; }
   const close = () => { $('duelOv').hidden = true; };
@@ -1494,40 +1473,46 @@ const DUEL = (() => {
   // ---- between turns: who's next, the score so far, a countdown ----
   function newTurn(v) {
     turn = v.turn; stopPlay(); clearTimeout(waitT);
-    const g = gameOf(turn), key = picks(v.seed)[g], M = MISSIONS.find(x => x.key === key);
-    const mine = v.active === me.role;
-    $('dtK').textContent = turn % 2 === 0 && turn > 0 ? `אחרי משחקון ${g} מתוך 3` : turn === 0 ? 'מתחילים!' : `משחקון ${g + 1} מתוך 3 · החצי השני`;
+    const g = roundOf(turn), mine = v.active === me.role, half = turn % 2;
+    // after a whole round: who took it
+    const last = g - 1, mr = res(me.role)[last], or = res(other())[last];
+    $('dtK').textContent = turn === 0 ? 'ראש בראש · הטוב מ-3' : half ? `סיבוב ${g + 1} מתוך 3 · החצי השני` : `אחרי סיבוב ${g} · ${mr && or ? (mr.s > or.s ? 'הסיבוב שלך!' : mr.s < or.s ? `הסיבוב של ${opName()}` : 'הסיבוב נגמר בתיקו') : ''}`;
     $('dtSum').hidden = turn === 0;
     $('dtT').textContent = mine ? 'תורך!' : `${opName()} משחק עכשיו`;
-    $('dtM').textContent = `משחקון ${g + 1}: ${M.key === 'run' ? `להגיע ל-${RUN_TOTAL} מטר ריצה` : M.title}`;
-    $('dtHow').textContent = mine ? HOW(M) : 'צופים בו בלייב. אפשר להציק לו עם "תזרז אותו".';
+    $('dtM').textContent = `סיבוב ${g + 1} מתוך 3`;
+    $('dtHow').textContent = mine
+      ? (half ? `${opName()} עשה ${nf((res(other())[g] || {}).s)}. המשחק המלא, עד שנתפסים או בורחים. צריך לעבור אותו.` : 'המשחק המלא: כל המשימות, עד שנתפסים או בורחים. החבר צופה בך בלייב.')
+      : 'צופים בו בלייב. אפשר להציק לו עם "תזרז אותו".';
     betweenText(); view('turn');
     const go = () => {
       const left = S && S.turn === turn && S.turn_in_ms != null ? S.turn_in_ms - (Date.now() - S._at) : 0;
       if (left > 0) { $('dtGo').textContent = `${mine ? 'מתחילים' : 'השידור מתחיל'} בעוד ${Math.ceil(left / 1000)}…`; waitT = setTimeout(go, 250); return; }
       close();
-      if (mine) play(key, g); else watch(key, g);
+      if (mine) play(g); else watch(g);
     };
     S._at = Date.now(); go();
   }
   function betweenText() {
     if (!S || !me) return;
-    const a = total(me.role), b = total(other()), d = a - b;
-    $('dtMe').textContent = nameOf(me.role); $('dtMs').textContent = nf(a);
-    $('dtOp').textContent = opName(); $('dtOs').textContent = nf(b);
-    $('dtLead').textContent = d > 0 ? `אתה מוביל ב-${nf(d)}` : d < 0 ? `${opName()} מוביל ב-${nf(-d)}` : 'שוויון!';
+    const a = won(me.role), b = won(other()), g = roundOf(Math.max(0, S.turn));
+    $('dtMe').textContent = nameOf(me.role); $('dtMs').textContent = a;
+    $('dtOp').textContent = opName(); $('dtOs').textContent = b;
+    const mr = res(me.role)[g], or = res(other())[g];
+    $('dtLead').textContent = (mr || or) && S.turn % 2 ? `בסיבוב הזה: ${nameOf(mr ? me.role : other())} ${nf((mr || or).s)}` : a > b ? `אתה מוביל ${a}–${b} בסיבובים` : a < b ? `${opName()} מוביל ${b}–${a} בסיבובים` : `${a}–${b} בסיבובים`;
   }
 
-  // ---- my turn: play the mini-game and stream it ----
-  function play(key, g) {
+  // ---- my turn: play the whole game and stream it ----
+  function play(g) {
     playing = true; watching = false; seq = 0; out = []; t0 = performance.now(); sendT = t0; capT = 0; lastSent = -1;
     $('watchBar').hidden = true;
-    newGame({key, seed: (S.seed + g * 7919) >>> 0, idx: g});
+    newGame({seed: (S.seed + g * 7919) >>> 0, idx: g});
     $('duelBar').hidden = false; barText();
   }
   function barText() {
     if (!S || !me) return;
-    $('dbMe').textContent = nf(total(me.role)); $('dbOp').textContent = nf(total(other())); $('dbOpN').textContent = opName();
+    const g = roundOf(Math.max(0, S.turn)), o = res(other())[g];
+    $('dbMe').textContent = won(me.role); $('dbOp').textContent = won(other()); $('dbOpN').textContent = opName();
+    $('dbGoal').textContent = o && S.turn % 2 ? `צריך לעבור ${nf(o.s)}` : `סיבוב ${g + 1}/3`;
   }
   // a frame of what's on my screen, rounded small
   const R = v => Math.round(v), R2 = v => Math.round(v * 100);
@@ -1535,7 +1520,7 @@ const DUEL = (() => {
     const p = G.player, e = [];
     for (const k of ['smokes', 'emit', 'fx']) for (const o of G[k]) if (!o._s) { o._s = 1; e.push([k, R(o.x), R(o.y), o.big ? 1 : 0, o.max || 0]); }
     const f = {t: R(performance.now() - t0), s: G.state === 'stage1' ? 1 : G.state === 'stage2' ? 2 : 3, m: G.m,
-      p: [R(p.x), R(p.y), R2(p.dir), p.air > 0 ? R(p.air * 1000) : 0, R2(G.sign), G.charge ? R2(G.charge.t) : -1, G.safeT > 0 ? 1 : 0, R(G.mdist), R(Math.max(0, G.limit - G.t) * 10), G.lives, G.grenades],
+      p: [R(p.x), R(p.y), R2(p.dir), p.air > 0 ? R(p.air * 1000) : 0, R2(G.sign), G.charge ? R2(G.charge.t) : -1, G.safeT > 0 ? 1 : 0, R(G.dist), R(G.t * 10), G.lives, G.grenades, G.paused ? 1 : 0, G.runGoal, G.mStatus.filter(x => x === 'done').length],
       c: R2(G.cheer), st: G.stewards.map(s => [R(s.x), R(s.y), R2(s.face), (s.alert ? 1 : 0) | (s.plantT > 0 ? 2 : 0) | (s.active ? 4 : 0) | (s.delay > 0 ? 8 : 0)]),
       h: G.home.flatMap(q => [R(q.x), R(q.y), R2(q.dir)]), a: G.away.flatMap(q => [R(q.x), R(q.y), R2(q.dir)]),
       r: [R(G.ref.x), R(G.ref.y), R2(G.ref.dir)], b: [R(G.ball.x), R(G.ball.y)],
@@ -1557,7 +1542,7 @@ const DUEL = (() => {
     capture(); flush();
     const t = turn;
     setTimeout(() => {
-      const send = n => rpc('dd_finish', {p_code: me.code, p_token: me.token, p_turn: t, p_score: r.score, p_done: r.done, p_time: r.time, p_dist: r.dist})
+      const send = n => rpc('dd_finish', {p_code: me.code, p_token: me.token, p_turn: t, p_score: r.score, p_done: r.done, p_time: r.time, p_dist: r.dist, p_missions: r.missions})
         .then(v => { if (v) update(v); }).catch(() => { if (n < 4) setTimeout(() => send(n + 1), 1500); });
       send(0);
     }, 1800);
@@ -1568,17 +1553,16 @@ const DUEL = (() => {
     const mk = (x, y) => ({x, y, dir: 0});
     const g = {watch: true, state: 'stage2', t: 0, m: 0, paused: false, cheer: 0, shake: 0, sign: 0, charge: null, safeT: 0, lives: 1, grenades: 3,
       player: {x: 100, y: 400, vx: 0, vy: 0, r: 12, dir: 0, air: 0, stam: 100}, stewards: [], police: [], home: [], away: [], ref: mk(800, 400), ball: mk(800, 420),
-      nade: null, smokes: [], emit: [], fx: [], mdist: 0, limit: MINI_LIMIT, mStatus: [], runGoal: RUN_TOTAL};
+      nade: null, smokes: [], emit: [], fx: [], dist: 0, mStatus: [], runGoal: RUN_TOTAL};
     for (let y = 110; y <= 730; y += 104) g.police.push({x: POLICE_X + 16, y, r: 14});
     FORMATION.forEach((f, i) => { g.home.push({x: 0, y: 0, dir: 0, gk: i === 0, num: i === 9 ? 51 : NUMS[i]}); g.away.push({x: 0, y: 0, dir: Math.PI, gk: i === 0, num: AWAY_NUMS[i]}); });
     g.star = g.home[9];
     return g;
   }
-  function watch(key, g) {
+  function watch(g) {
     watching = true; playing = false; buf = []; seen = -1; pt = null; evDone = 0; ghostTurn = turn;
-    G = ghost(); G.m = MISSIONS.findIndex(M => M.key === key); G.duel = {key, idx: g};
-    // until his first frames arrive: where his mini-game starts
-    G.player.x = key === 'enter' ? 110 : key === 'escape' ? 980 : FENCE_X + FENCE_W + 60; G.player.y = 420; G.state = key === 'enter' ? 'stage1' : 'stage2';
+    G = ghost(); G.m = 0; G.duel = {idx: g};
+    G.player.x = 110; G.player.y = 420; G.state = 'stage1';      // until his first frames arrive: the home end, where every game starts
     $('menu').hidden = true; $('over').hidden = true; $('hud').hidden = false; $('touch').hidden = true; $('hint').textContent = '';
     showMission(true); lastHud = '';
     $('wName').textContent = `מתחבר לשידור של ${opName()}…`; $('watchBar').hidden = false; $('duelBar').hidden = false; $('wLeft').hidden = true; barText();
@@ -1614,7 +1598,9 @@ const DUEL = (() => {
     g.state = A.s === 1 ? 'stage1' : A.s === 2 ? 'stage2' : 'over'; g.m = A.m;
     g.player.x = lerp(P1[0], P2[0], k); g.player.y = lerp(P1[1], P2[1], k); g.player.dir = lerpA(P1[2] / 100, P2[2] / 100, k);
     g.player.air = P1[3] / 1000; g.sign = P1[4] / 100; g.charge = P1[5] >= 0 ? {t: P1[5] / 100} : null; g.safeT = P1[6] ? 1 : 0;
-    g.mdist = P1[7]; g.t = MINI_LIMIT - P1[8] / 10; g.lives = P1[9]; g.grenades = P1[10]; g.cheer = A.c / 100;
+    g.dist = P1[7]; g.t = P1[8] / 10; g.lives = P1[9]; g.grenades = P1[10]; g.cheer = A.c / 100; g.runGoal = P1[12] || RUN_TOTAL;
+    const waiting = !!P1[11];
+    if (waiting !== show.wait) { show.wait = waiting; $('wName').textContent = waiting ? `${opName()} קורא את המשימה הבאה…` : `${opName()} משחק`; }
     while (g.stewards.length < A.st.length) g.stewards.push({x: 0, y: 0, r: 14, face: Math.PI, alert: false, plantT: 0, active: true, delay: 0, steward: true});
     g.stewards.length = A.st.length;
     A.st.forEach((s, j) => {
@@ -1630,8 +1616,9 @@ const DUEL = (() => {
     // the HUD, as he sees it
     const t = missionTitle();
     if (t !== lastHud) { $('mTitle').textContent = t; lastHud = t; }
-    $('timeV').textContent = fmt(Math.max(0, P1[8] / 10));
-    $('distV').textContent = `${Math.floor(g.mdist)} מ׳`;
+    $('mNum').textContent = `${g.m + 1}/${MISSIONS.length}`;
+    $('timeV').textContent = fmt(g.t);
+    $('distV').textContent = MISSIONS[g.m] && MISSIONS[g.m].key === 'run' ? `${Math.floor(g.dist)}/${g.runGoal} מ׳` : `${Math.floor(g.dist)} מ׳`;
     $('lifeV').style.opacity = g.lives > 0 ? 1 : 0.2;
   }
   function nudge() {
@@ -1649,29 +1636,29 @@ const DUEL = (() => {
   // ---- the end: who won, every mini-game, share ----
   function final() {
     clearTimeout(waitT);
-    const a = total(me.role), b = total(other()), op = opName();
-    const res1 = S.forfeit ? (S.forfeit === me.role ? 'lose' : 'win') : a > b ? 'win' : a < b ? 'lose' : 'draw';
+    const a = won(me.role), b = won(other()), op = opName(), ta = total(me.role), tb = total(other());
+    const res1 = S.forfeit ? (S.forfeit === me.role ? 'lose' : 'win') : a > b || (a === b && ta > tb) ? 'win' : a < b || (a === b && ta < tb) ? 'lose' : 'draw';
     final.res = res1; final.a = a; final.b = b;
-    $('dfK').textContent = S.forfeit ? (S.forfeit === me.role ? 'יצאת מהמשחק' : `${op} יצא מהמשחק`) : 'סוף ראש בראש';
+    $('dfK').textContent = S.forfeit ? (S.forfeit === me.role ? 'יצאת מהמשחק' : `${op} יצא מהמשחק`) : 'סוף ראש בראש · הטוב מ-3';
     $('dfT').textContent = res1 === 'win' ? `ניצחת את ${op}!` : res1 === 'lose' ? `הפסדת ל${op}` : `תיקו מול ${op}`;
-    $('dfMe').textContent = nameOf(me.role); $('dfOp').textContent = op; $('dfMs').textContent = nf(a); $('dfOs').textContent = nf(b);
-    const keys = picks(S.seed), mr = res(me.role), or = res(other());
+    $('dfMe').textContent = nameOf(me.role); $('dfOp').textContent = op; $('dfMs').textContent = a; $('dfOs').textContent = b;
+    const mr = res(me.role), or = res(other());
     $('dfRows').innerHTML = '';
-    keys.forEach((k, i) => {
-      const M = MISSIONS.find(x => x.key === k), tr = document.createElement('tr');
-      const cell = (x, cls) => { const td = document.createElement('td'); td.textContent = x == null ? '–' : (x.d ? '✓ ' : '✗ ') + nf(x.s); td.className = cls + (x && x.d ? ' ok' : x ? ' no' : ''); return td; };
-      const th = document.createElement('th'); th.textContent = k === 'run' ? 'ריצה' : M.title; th.scope = 'row';
-      tr.append(th, cell(mr[i], 'n'), cell(or[i], 'n')); $('dfRows').append(tr);
-    });
+    for (let i = 0; i < Math.max(mr.length, or.length); i++) {
+      const tr = document.createElement('tr'), x = mr[i], y = or[i];
+      const cell = (q, win) => { const td = document.createElement('td'); td.textContent = q == null ? '–' : (win ? '✓ ' : '') + nf(q.s); td.className = win ? 'ok' : ''; return td; };
+      const th = document.createElement('th'); th.textContent = `סיבוב ${i + 1}`; th.scope = 'row';
+      tr.append(th, cell(x, x && y && x.s > y.s), cell(y, x && y && y.s > x.s)); $('dfRows').append(tr);
+    }
     $('dfAgain').disabled = false; $('dfAgain').textContent = S[me.role + '_again'] ? `מחכים ל${op}…` : 'עוד משחק';
-    $('dfWins').textContent = (S.host_wins + S.guest_wins + S.draws) > 1 ? `בחדר הזה: ${nameOf(me.role)} ${S[me.role + '_wins']} · ${op} ${S[other() + '_wins']}${S.draws ? ' · תיקו ' + S.draws : ''}` : '';
+    $('dfWins').textContent = (S.host_wins + S.guest_wins + S.draws) > 1 ? `בחדר הזה: ${nameOf(me.role)} ${S[me.role + '_wins']} · ${op} ${S[other() + '_wins']}${S.draws ? ' · תיקו ' + S.draws : ''}` : (a === b && !S.forfeit ? `שוויון בסיבובים. הכריעו הנקודות: ${nf(ta)}–${nf(tb)}` : '');
     $('hud').hidden = true; $('touch').hidden = true; $('duelBar').hidden = true;
     view('final');
     if (!final.sent) { final.sent = true; track('duel_end', {game: 'derby', result: res1}); sfx[res1 === 'lose' ? 'whistle' : 'cheer'](); }
   }
   function share(kind) {
     const op = opName(), r = final.res;
-    const text = kind === 'invite' ? INVITE : r === 'win' ? `ניצחתי את ${op} ${nf(final.a)}–${nf(final.b)} ב-Derby Day. מי הבא?` : r === 'lose' ? `הפסדתי ל${op} ${nf(final.a)}–${nf(final.b)} ב-Derby Day. מגיע לי ריוואנש` : `תיקו מול ${op} ב-Derby Day, ${nf(final.a)}–${nf(final.b)}`;
+    const text = kind === 'invite' ? INVITE : r === 'win' ? `ניצחתי את ${op} ${final.a}–${final.b} בראש בראש של Derby Day. מי הבא?` : r === 'lose' ? `הפסדתי ל${op} ${final.a}–${final.b} בראש בראש של Derby Day. מגיע לי ריוואנש` : `תיקו מול ${op} בראש בראש של Derby Day`;
     const url = kind === 'invite' ? link('duel_invite') : location.origin + location.pathname + '?src=duel_share';
     track(kind === 'invite' ? 'duel_invite' : 'duel_share', {game: 'derby', method: navigator.share ? 'menu' : 'wa'});
     if (navigator.share) { navigator.share({title: 'Derby Day', text, url}).catch(() => {}); return; }
@@ -1732,14 +1719,13 @@ const DUEL = (() => {
   }
   return {tick, finished, say, get active() { return playing || watching; }};
 })();
-if (/[?&]debug/.test(location.search)) window.__dbg = {get G() { return G; }, miniEnd: (d, r) => miniEnd(d, r)};
+if (/[?&]debug/.test(location.search)) window.__dbg = {get G() { return G; }, end: (w, r) => endGame(w, r)};
 
 // ---------- loop ----------
 let last = performance.now();
 function update(dt, hud = true) {
   if (!G || G.watch || (G.state !== 'stage1' && G.state !== 'stage2') || G.paused) return;
   G.t += dt;
-  if (G.duel) { G.mdist += hyp(G.player.vx, G.player.vy) * dt / 10; if (G.t >= G.limit) return miniEnd(false, 'נגמר הזמן.'); }
   G.boostT = Math.max(0, G.boostT - dt); G.safeT = Math.max(0, G.safeT - dt);
   updatePlayer(dt);
   handleAction(dt);
