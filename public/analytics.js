@@ -2,7 +2,7 @@
 // Pages report game moments with window.yhTrack(name, params). Everything is anonymous:
 // a random player id kept on this device and a random id for this visit. No names, no IPs.
 //
-// Events (params.game is 'acharaich', 'derby', 'corner', 'owner' or 'home'):
+// Events (params.game is 'acharaich', 'derby', 'corner', 'owner', 'bring' or 'home'):
 //   visit          a page opened                     (sent here, automatically)
 //   game_start     a game began
 //   stage          a round / mission ended           stage: number, result
@@ -21,7 +21,7 @@
   var GA_ID = 'G-ZB0ECHPJ5P';
   var SB_URL = 'https://sphylbpcfxfiivzajpdu.supabase.co', SB_KEY = 'sb_publishable_mPRJs91szPHamdVLkOXajw_n5Ud4f9J';
   var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  var page = /\/derby-day\//.test(location.pathname) ? 'derby' : /\/corner\//.test(location.pathname) ? 'corner' : /\/owner\//.test(location.pathname) ? 'owner' : /\/wheel\//.test(location.pathname) ? 'wheel' : /\/duel\//.test(location.pathname) ? 'duel' : 'home';
+  var page = /\/derby-day\//.test(location.pathname) ? 'derby' : /\/corner\//.test(location.pathname) ? 'corner' : /\/owner\//.test(location.pathname) ? 'owner' : /\/wheel\//.test(location.pathname) ? 'wheel' : /\/bring\//.test(location.pathname) ? 'bring' : /\/duel\//.test(location.pathname) ? 'duel' : 'home';
 
   function uuid() { try { return crypto.randomUUID(); } catch (e) { return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return (Math.random() * 16 | 0).toString(16); }); } }
   function stored(store, key) { try { var v = store.getItem(key); if (!v) { v = uuid(); store.setItem(key, v); } return v; } catch (e) { return uuid(); } }
