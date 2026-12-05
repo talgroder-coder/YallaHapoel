@@ -230,7 +230,7 @@ function icon(t,o={}){
 }
 
 /* ---------- title ---------- */
-const LV={1:{two:0,rows:[5,7],k0:2,obs:3,inst:.75,time:45},2:{two:2,rows:[8,12],k0:4,obs:5,inst:1,time:45},3:{two:4,rows:[12,18],k0:5,obs:7,inst:1.25,time:50}};
+const LV={1:{ask:4,two:0,rows:[5,7],k0:2,obs:3,inst:.75,time:45},2:{ask:6,two:0,rows:[8,12],k0:4,obs:5,inst:1,time:45},3:{ask:6,two:3,rows:[12,18],k0:5,obs:7,inst:1.25,time:50}};
 const conf=()=>LV[G.level];
 function newGame(){
   stop3D();clearTimeout(IT);if(G&&G.tmr)clearInterval(G.tmr);
@@ -247,19 +247,23 @@ function startLevel(){
   stop3D();clearTimeout(IT);if(G.tmr)clearInterval(G.tmr);
   const C=conf(),POOL=['hd','hd','cola','water','pop','ice'];
   const friends=SEATS.map((s,i)=>s&&Object.assign({},s,{seat:i})).filter(Boolean);
-  const doubles=shuffle(friends.filter(f=>f.id!=='kobi')).slice(0,C.two);
+  const askers=shuffle(friends.filter(f=>f.id!=='kobi')).slice(0,C.ask),doubles=askers.slice(0,C.two);
   const mkO=t=>t==='hd'?{t,top:{k:rnd()<.6,s:rnd()<.45,m:rnd()<.5}}:{t};
   const combos=shuffle([0,1,2,3,4,5,6,7].map(b=>({k:!!(b&1),s:!!(b&2),m:!!(b&4)})));
   friends.forEach(f=>{
     if(f.id==='kobi'){f.os=[{t:'nacho'}];return;}
-    if(G.level===3){const before=G.prev[f.id]||[];let opts=['cola','water','pop','ice'].filter(t=>!before.includes(t));if(!opts.length)opts=['cola','water','pop','ice'];
-      const t=pick(opts);f.os=[{t:'hd',top:combos.pop()},mkO(t)];G.prev[f.id]=['hd',t];return;}
+    if(!askers.includes(f)){f.os=[];return;}
     const before=G.prev[f.id]||[],n=doubles.includes(f)?2:1,got=[];
     for(let i=0;i<n;i++){let opts=POOL.filter(t=>!before.includes(t)&&!got.includes(t));if(!opts.length)opts=POOL.filter(t=>!got.includes(t));got.push(pick(opts));}
     f.os=got.map(mkO);G.prev[f.id]=got;
   });
+  if(G.level===1){/* level 1: four orders, exactly one hot dog */
+    const os=askers.map(f=>f.os[0]),hd=os.filter(o=>o.t==='hd'),rest=['cola','water','pop','ice'];
+    if(!hd.length){const o=pick(os);o.t='hd';o.top=combos.pop();}
+    hd.slice(1).forEach(o=>{const free=rest.filter(t=>!os.some(x=>x.t===t));o.t=pick(free.length?free:rest);delete o.top;});
+    askers.forEach(f=>G.prev[f.id]=f.os.map(o=>o.t));}
   const all=friends.flatMap(f=>f.os);
-  if(!all.some(o=>o.t==='pop')){const f=pick(friends.filter(f=>f.id!=='kobi'));const o=f.os[f.os.length-1];o.t='pop';delete o.top;G.prev[f.id]=f.os.map(o=>o.t);}
+  if(!all.some(o=>o.t==='pop')){const cand=askers.filter(f=>!f.os.some(o=>o.t==='hd'));const f=pick(cand.length?cand:askers);const o=f.os[f.os.length-1];o.t='pop';delete o.top;G.prev[f.id]=f.os.map(o=>o.t);}
   const hds=friends.flatMap(f=>f.os).filter(o=>o.t==='hd');
   for(let n=0;n<60;n++){let c=false;for(let i=1;i<hds.length;i++)for(let j=0;j<i;j++)if(same(hds[i].top,hds[j].top)){const k=pick(['k','s','m']);hds[i].top[k]=!hds[i].top[k];c=true;}if(!c)break;}
   Object.assign(G,{friends,buy:{hd:0,cola:0,water:0,pop:0,ice:0},dogs:[],carried:[],wrong:0,timeout:false,annoyed:0,hints:0,skipped:false,searching:false});
@@ -281,6 +285,7 @@ function intro(){
   IL=[{w:'me',t:'אני קופץ למזנון. מישהו רוצה משהו?'}];
   shuffle(G.friends.slice()).forEach(f=>{
     if(f.id==='kobi'){IL.push({w:f,t:pick(['נאצ׳וס! עם הרבה גבינה','אחי, נאצ׳וס','רק נאצ׳וס, הפעם באמת']),os:f.os});IL.push({w:'me',t:pick(['נאצ׳וס? קובי, אני לא מביא לך נאצ׳וס.','קובי, כמו תמיד: אין נאצ׳וס.','שכח מזה, קובי. אין נאצ׳וס.'])});}
+    else if(!f.os.length)IL.push({w:f,t:pick(['אני בסדר, תודה','לי לא צריך כלום','אני עוד מלא'])});
     else IL.push({w:f,t:pick(pre)+ordersText(f),os:f.os});
   });
   II=0;showLine();
@@ -753,7 +758,7 @@ function endButtons(v,title){
 }
 function results(){
   stop3D();head(STEPS.length);
-  const per=G.friends.filter(f=>f.id!=='kobi').map(f=>[f,scoreOf(f)]);
+  const per=G.friends.filter(f=>f.id!=='kobi'&&f.os.length).map(f=>[f,scoreOf(f)]);
   const avg=per.reduce((a,[,r])=>a+r.s,0)/per.length;
   const kobi=G.friends.find(f=>f.id==='kobi');
   const extra={};G.carried.filter(c=>!c.owner).forEach(c=>extra[c.t]=(extra[c.t]||0)+1);
