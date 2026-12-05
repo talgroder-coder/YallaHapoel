@@ -175,7 +175,7 @@ details.more>summary::after{content:" ▾"}details.more[open]>summary::after{con
     <div class="abv" id="abVerdict">–</div>
     <div class="abp" id="abProgress"></div>
     <table class="abt" id="abTable"></table>
-    <div class="legend" id="abNote">Each person counts once, in the version they saw first. What they did after it counts for that version. “clear” = the gap is bigger than chance would make (95%).</div>
+    <div class="legend" id="abNote">Each person counts once, in the version they saw first. What they did after it counts for that version. “clear” = the gap is bigger than chance would make: a stricter bar at 75 and 100 (z 2.8, 2.5), the usual 95% at 150.</div>
   </section>
   <div class="grid ov4" id="ovKpis"></div>
   <section class="card ovc"><h2>Who played what <span id="ovPeriod1">today</span></h2><table class="gt" id="ovGames"></table></section>
@@ -442,7 +442,9 @@ details.more>summary::after{content:" ▾"}details.more[open]>summary::after{con
 
   // head-to-head across all games: its own call, so the page works even before supabase/duel_people.sql is run
   // the home page A/B test (supabase/ab_results.sql): which version gets more people playing
-  var AB_TARGET = 600, AB_DAYS = 3;
+  // checkpoints agreed with the owner: look at 75 + 75, then 100 + 100, decide at 150 + 150.
+  // Earlier looks need a bigger gap (z), so checking three times doesn't invent a winner by chance.
+  var AB_STEPS = [{n: 75, z: 2.8}, {n: 100, z: 2.5}, {n: 150, z: 2.0}], AB_TARGET = 150;
   function abZ(x1, n1, x2, n2) { if (!n1 || !n2) return 0; var p = (x1 + x2) / (n1 + n2), se = Math.sqrt(p * (1 - p) * (1 / n1 + 1 / n2)); return se ? (x2 / n2 - x1 / n1) / se : 0; }
   function abTest() {
     fetch(SB + '/rest/v1/rpc/ab_results', {method: 'POST', headers: {apikey: KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({code: code})})
@@ -450,23 +452,27 @@ details.more>summary::after{content:" ▾"}details.more[open]>summary::after{con
       .then(function (d) {
         var A = (d.v || {}).a || {}, B = (d.v || {}).b || {}, na = A.people || 0, nb = B.people || 0;
         var day = d.since ? Math.floor((Date.now() - new Date(d.since)) / 864e5) + 1 : 0;
+        var low = Math.min(na, nb), step = null, next = AB_STEPS[0];
+        AB_STEPS.forEach(function (st, i) { if (low >= st.n) { step = st; next = AB_STEPS[i + 1] || null; } });
+        var zNeed = step ? step.z : AB_STEPS[0].z;
         $('abProgress').innerHTML = [['a', na], ['b', nb]].map(function (x) { return '<b>' + x[0].toUpperCase() + '</b><span class="tr"><i style="width:' + Math.min(100, x[1] / AB_TARGET * 100) + '%"></i></span><span>' + n(x[1]) + ' / ' + n(AB_TARGET) + ' people</span>'; }).join('') +
-          '<span></span><span class="legend">' + (d.since ? 'day ' + day + ' (at least ' + AB_DAYS + ') · started ' + new Date(d.since).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem'}) : 'no one yet') + '</span><span></span>';
+          '<span></span><span class="legend">' + (step ? 'checkpoint ' + step.n + ' + ' + step.n + ' reached' + (next ? ' · next ' + next.n + ' + ' + next.n : ' · final') : 'first checkpoint at 75 + 75') + (d.since ? ' · started ' + new Date(d.since).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem'}) : 'no one yet') + '</span><span></span>';
         var R = [['played', 'Started a game'], ['other', 'Played a game other than אחרייך הפועל'], ['support', 'Clicked a donation'], ['duel', 'Played against a friend'], ['shared', 'Shared the site or a game']];
         var pc = function (x, t) { return t ? (x / t * 100).toFixed(1) + '%' : '–'; };
         $('abTable').innerHTML = '<tr><th></th><th>A</th><th>B</th><th>B vs A</th></tr>' + R.map(function (r) {
           var xa = A[r[0]] || 0, xb = B[r[0]] || 0, z = abZ(xa, na, xb, nb), gap = na && nb ? (xb / nb - xa / na) * 100 : null;
-          var cls = Math.abs(z) >= 1.96 ? (gap > 0 ? 'up' : 'dn') : '';
+          var cls = Math.abs(z) >= zNeed ? (gap > 0 ? 'up' : 'dn') : '';
           return '<tr><td>' + r[1] + '</td><td>' + pc(xa, na) + '</td><td>' + pc(xb, nb) + '</td><td class="' + cls + '">' + (gap == null ? '–' : (gap > 0 ? '+' : '') + gap.toFixed(1) + ' pts' + (cls ? ' · clear' : '')) + '</td></tr>';
         }).join('') + '<tr><td>Games per person</td><td>' + (na ? (A.games / na).toFixed(2) : '–') + '</td><td>' + (nb ? (B.games / nb).toFixed(2) : '–') + '</td><td></td></tr>';
         var z = abZ(A.played || 0, na, B.played || 0, nb), gap = na && nb ? (B.played / nb - A.played / na) * 100 : 0, lead = gap > 0 ? 'B' : 'A', other = lead === 'A' ? 'B' : 'A';
         var lp = lead === 'B' ? B.played / nb : A.played / na, op = lead === 'B' ? A.played / na : B.played / nb;
-        var done = na >= AB_TARGET && nb >= AB_TARGET && day >= AB_DAYS;
-        var v;
-        if (!na || !nb) v = 'Collecting: ' + n(na + nb) + ' of ' + n(AB_TARGET * 2) + ' people so far.';
-        else if (!done) v = 'Still collecting (' + n(na + nb) + ' of ' + n(AB_TARGET * 2) + ' people, day ' + day + ' of ' + AB_DAYS + '). For now <b>' + lead + '</b> leads: ' + (lp * 100).toFixed(0) + '% vs ' + (op * 100).toFixed(0) + '% started a game' + (Math.abs(z) >= 1.96 ? ', already a clear gap.' : ', too early to tell.');
-        else if (Math.abs(z) >= 1.96) v = '<span class="w">' + lead + ' gets more people playing</span>: ' + (lp * 100).toFixed(0) + '% vs ' + (op * 100).toFixed(0) + '% started a game (' + Math.abs(gap).toFixed(1) + ' pts, clear).';
-        else v = 'No clear winner on playing: ' + (lp * 100).toFixed(0) + '% vs ' + (op * 100).toFixed(0) + '% (' + Math.abs(gap).toFixed(1) + ' pts, within chance). Look at donations and other games below.';
+        var clear = R.filter(function (r) { var za = abZ(A[r[0]] || 0, na, B[r[0]] || 0, nb); return Math.abs(za) >= zNeed; }).map(function (r) { return r[1].toLowerCase(); });
+        var v, lead1 = (lp * 100).toFixed(0) + '% vs ' + (op * 100).toFixed(0) + '% started a game';
+        if (!na || !nb) v = 'Collecting: ' + n(na) + ' + ' + n(nb) + ' people so far. First look at 75 + 75.';
+        else if (!step) v = 'Collecting (' + n(na) + ' A + ' + n(nb) + ' B). First look at 75 + 75. For now ' + lead + ' leads: ' + lead1 + '.';
+        else if (Math.abs(z) >= zNeed) v = '<span class="w">' + lead + ' gets more people playing</span>: ' + lead1 + ' (' + Math.abs(gap).toFixed(1) + ' pts, clear at the ' + step.n + ' + ' + step.n + ' checkpoint).';
+        else if (clear.length) v = 'No clear gap in starting a game (' + lead1 + '), but a clear one in: ' + clear.join(', ') + '. ' + (next ? 'Keep going to ' + next.n + ' + ' + next.n + '.' : 'Final checkpoint: decide on that.');
+        else v = next ? 'Nothing clear at ' + step.n + ' + ' + step.n + ' (' + lead1 + '). Keep going to ' + next.n + ' + ' + next.n + '.' : 'Final checkpoint, 150 + 150: no clear winner (' + lead1 + '). The two screens work about the same, so pick by taste.';
         $('abVerdict').innerHTML = v;
       })
       .catch(function () { $('abVerdict').textContent = 'Not available yet: supabase/ab_results.sql needs to be run once in Supabase.'; $('abTable').innerHTML = ''; $('abProgress').innerHTML = ''; });
