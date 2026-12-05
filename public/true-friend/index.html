@@ -6,8 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta property="og:title" content="להביא לך משהו?">
-<meta property="og:description" content="הפסקה בשער 5. שבעה חברים, הרבה בקשות, ואתה בלי מגש.">
-<meta property="og:image" content="https://yallahapoel.com/true-friend/img/title.jpg">
+<meta property="og:description" content="ראית את המשחק הזה?">
+<meta property="og:image" content="https://yallahapoel.com/true-friend/og-cover.jpg?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#D2161E">
 <link rel="icon" type="image/png" href="../hapoel.png">
 <script src="../analytics.js?v=17"></script>
@@ -753,8 +757,8 @@ function scoreOf(f){
 }
 function endButtons(v,title){
   const link=/yallahapoel/.test(location.hostname)?location.origin+location.pathname+'?src=true_friend_share':'https://claude.ai/artifact/G42Et22VqTEN8VNPuyAJUp';
-  const t=`הבאתי לחבר׳ה בשער 5 ציון ${v.toFixed(1)} מתוך 10 ב״להביא לך משהו?״ (${title}). נראה אותך: ${link}`;
-  return `<div class="endrow"><a class="cta share" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">שתף לחבר בוואטסאפ</a><button class="cta alt" id="share" data-t="${t.replace(/"/g,'&quot;')}">העתק</button></div><button class="cta ghost" id="finish">סיום</button>`;
+  // one share button like the other games: the phone's share menu (WhatsApp shows "ראית את המשחק הזה?" and the cover)
+  return `<div class="endrow"><button class="cta share" id="share" data-url="${link}">שתפו בוואטסאפ</button></div><button class="cta ghost" id="finish">סיום</button>`;
 }
 function results(){
   stop3D();head(STEPS.length);
@@ -802,7 +806,12 @@ view.addEventListener('click',e=>{
   else if(b.id==='hint')hint();
   else if(b.id==='skip'){if(!R3||R3.found)return;G.skipped=true;found('דילגת. הנה הם, אבל הניקוד הלך');}
   else if(b.id==='tutskip'){if(R3&&R3.W){R3.W.tut=3;tutNext();}}
-  else if(b.id==='share'){try{window.yhTrack&&window.yhTrack('true_friend_share',{game:'true_friend',method:'copy'});}catch(_){}const t=b.dataset.t;try{navigator.clipboard.writeText(t).then(()=>toast('הועתק. שלח לחבר'),()=>toast('לא הצלחתי להעתיק'));}catch(_){toast('לא הצלחתי להעתיק');}}
+  else if(b.id==='share'){
+    const url=b.dataset.url, text='ראית את המשחק הזה?';
+    try{window.yhTrack&&window.yhTrack('true_friend_share',{game:'true_friend',method:navigator.share?'menu':'whatsapp'});}catch(_){}
+    if(navigator.share){navigator.share({title:'להביא לך משהו?',text,url}).catch(()=>{});}
+    else{const a=document.createElement('a');a.href='https://wa.me/?text='+encodeURIComponent(text+'\n'+url);a.target='_blank';a.rel='noopener';a.click();}
+  }
   else if(b.id==='finish')newGame();
   else if(b.id==='again'){try{window.yhTrack&&window.yhTrack('play_again',{game:'true_friend'});}catch(_){}newGame();}
 });
