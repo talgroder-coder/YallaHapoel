@@ -604,7 +604,7 @@ function walk3d(){
   }
   /* in the row: knees of strangers block fully, bags on the floor */
   /* in the row nobody blocks: the people there lean back as you pass. The row is about staying steady. */
-  W.leaners=[];for(let k=0;k<R.k0+3;k++){const q=R.at(R.tr,R.tb,k);if(!q.empty)W.leaners.push({q,s:W.ab+Math.abs(q.x)-AISLE/2});}
+  for(let k=0;k<R.k0+3;k++){const q=R.at(R.tr,R.tb,k);if(!q.empty)W.obs.push({s:W.ab+Math.abs(q.x)-AISLE/2,kind:'knees',x:0,w:9,q,friend:!!q.friend,done:false,ok:false});}
   W.obs.sort((a,b)=>a.s-b.s);
   R.mode='walk';
   if(W.tut){W.th=.22;}else{W.pause=1.2;say(`שלב ${G.level}: יותר אנשים בדרך. יאללה`);}
@@ -662,6 +662,7 @@ function walkStep(R,dt,t){
     if(W.pause>0)W.pause-=dt;
     else{
       if(W.tut){W.stop=0;if(W.tut===1){if(W.moved&&Math.abs(W.th)<.3)W.tutOk+=dt;const tb=$('#tutbar');if(tb)tb.style.width=Math.min(100,W.tutOk/3*100)+'%';if(W.tutOk>=3)tutNext();}}
+      else if(W.blocker){const b=W.blocker;if(b.ok||(b.w<2&&Math.abs(W.px-b.x)>=b.w)){W.blocker=null;b.done=true;}else{W.stuckT=(W.stuckT||0)+dt;if(W.stuckT>2.2){W.stuckT=0;say('תקוע. תגיד סליחה, או תעקוף');}}}
       else if(W.stop>0)W.stop-=dt;
       else{const sp=W.phase==='stairs'?.9:.55;W.s=Math.min(W.total,W.s+sp*dt);}
       if(n){
@@ -669,7 +670,7 @@ function walkStep(R,dt,t){
         W.nt-=dt;if(W.nt<=0){W.n=(rnd()*2-1)*B.n*load;W.nt=.6+rnd()*.7;}
         W.v+=(W.th*B.g*load-W.th*B.c*(W.phase==='row'?.4:1)+W.n-W.ax*.07*(W.phase==='stairs'?1:1.3)-W.v*1.3)*dt;W.th+=W.v*dt;
         if(W.phase==='row'&&!W.tut&&W.pause<=0){W.stepT-=dt;if(W.stepT<=0){W.stepT=.55+rnd()*.4;W.v+=(rnd()-.5)*.35*load;}}
-        if(W.leaners)W.leaners.forEach(l=>{const d=l.s-W.s;if(d<1.4&&d>-.6){l.q.oz=-.28;l.q.oy=-.3;}else if(d<-.6){l.q.oz*=.9;l.q.oy*=.9;}});
+        W.obs.forEach(o=>{if(o.kind==='knees'&&o.s-W.s<-.7){o.q.oz*=.92;o.q.oy*=.92;}});
         if(W.phase==='stairs'&&!W.tut&&W.stop<=0){W.stepT-=dt;if(W.stepT<=0){W.stepT=.85;W.v+=(rnd()-.5)*.18*load;}}
         W.cool-=dt;
         if(Math.abs(W.th)>=1){if(W.tut){W.th=.25*Math.sign(W.th);W.v=0;say('כמעט! זוז לכיוון שהוא נוטה');}else{W.th=0;W.v=0;W.pause=.9;dropItem(W);}}
@@ -679,16 +680,16 @@ function walkStep(R,dt,t){
         if(o.done||o.ok)return;const d=o.s-W.s;
         if(d<.22&&d>-.15){
           const hit=Math.abs(W.px-o.x)<o.w;
-          if(hit){o.done=true;
-            if(o.kind==='puddle'){W.v+=(W.px>=o.x?1:-1)*1.2;say('החלקת על קולה שנשפכה!');}
-            else if(o.kind==='bag'){W.v+=(rnd()<.5?-1:1)*.9;say('נתקלת בתיק!');}
-            else{G.annoyed++;W.v+=(W.px>=o.x?1:-1)*.9;$('#ann').textContent='עיצבנת '+G.annoyed;
-              say(o.kind==='block'||o.kind==='knees'?pick(['היי! תגיד סליחה!','אחי, יש פה אנשים']):pick(['נו באמת, דרכת לי על הרגל','תיזהר עם הקולה!','היי!']));
-              if(o.q){o.q.oz=-.3;o.q.oy=-.32;}else if(o.o)o.o.tx=o.kind==='block'?(W.px>=0?-1.7:1.7):o.x+(W.px>=o.x?-.5:.5);}
-          }else if(d<-.05)o.done=true;
+          if(hit&&o.kind==='puddle'){o.done=true;W.v+=(W.px>=o.x?1:-1)*1.2;say('החלקת על קולה שנשפכה!');}
+          else if(hit&&o.kind==='knees'){o.done=true;o.q.oz=-.28;o.q.oy=-.3;
+            if(!o.friend){G.annoyed++;$('#ann').textContent='עיצבנת '+G.annoyed;W.v+=(rnd()<.5?-1:1)*.7;say(pick(['אפשר סליחה?','אוף, הברכיים שלי','נו, תגיד משהו']));}}
+          else if(hit&&!W.blocker){W.blocker=o;W.stuckT=0;
+            if(!o.hit){o.hit=true;G.annoyed++;$('#ann').textContent='עיצבנת '+G.annoyed;W.v+=(W.px>=o.x?1:-1)*.8;
+              say(o.kind==='block'?pick(['היי! תגיד סליחה!','אחי, יש פה אנשים']):pick(['נו באמת, דרכת לי על הרגל','תיזהר עם הקולה!','היי! סליחה?']));}}
+          else if(!hit&&d<-.05)o.done=true;
         }
       });
-      if(W.phase==='stairs'&&W.s>=W.ab){W.phase='row';W.tx=0;W.pause=.5;$('#ph').textContent='נכנסים לשורה';say('נכנסים לשורה. פה צריך להיות הכי יציב');const sb=$('#sorry');if(sb){sb.style.opacity='.35';}}
+      if(W.phase==='stairs'&&W.s>=W.ab){W.phase='row';W.tx=0;W.pause=.5;$('#ph').textContent='נכנסים לשורה';W.blocker=null;say('נכנסים לשורה. פה צריך להיות הכי יציב');}
       if(W.s>=W.total&&W.run){W.run=false;$('#ph').textContent='הגעת';say('הגעת! החבר׳ה משתוללים');setTimeout(results,1600);}
     }
   }
@@ -707,13 +708,14 @@ function walkStep(R,dt,t){
 function sorry(){
   const R=R3;if(!R||R.mode!=='walk'||!R.W.run)return;const W=R.W;
   if(W.tut===2){say('בבקשה');tutNext();return;}
-  const o=W.obs.find(o=>!o.ok&&!o.done&&(o.kind==='block'||o.kind==='knees'||o.kind==='fan'||o.kind==='kid')&&o.s-W.s<2.4&&o.s-W.s>=.15&&(o.w>2||Math.abs(W.px-o.x)<o.w+.25));
+  const o=W.obs.find(o=>!o.ok&&!o.done&&(o.kind==='block'||o.kind==='knees'||o.kind==='fan'||o.kind==='kid')&&o.s-W.s<2.4&&o.s-W.s>=(o.kind==='knees'?-.1:.15)&&(o.w>2||Math.abs(W.px-o.x)<o.w+.25));
+  if(W.blocker&&!W.blocker.ok){const b=W.blocker;b.ok=true;b.o.tx=b.kind==='block'?(W.px>=0?-1.7:1.7):b.x+(W.px>=b.x?-.6:.6);say(pick(['בבקשה','סע, סע','רק תיזהר עם הקולה','עבור']));return;}
   if(o){o.ok=true;
     if(o.kind==='knees'){o.q.oz=-.3;o.q.oy=-.32;}
     else if(o.kind==='block')o.o.tx=W.px>=0?-1.7:1.7;
     else o.o.tx=o.x+(W.px>=o.x?-.55:.55);
     say(pick(['בבקשה','סע, סע','רק תיזהר עם הקולה','עבור']));return;}
-  if(W.obs.some(o=>!o.ok&&!o.done&&o.kind==='block'&&o.s-W.s<5))say('מוקדם מדי, הם לא שומעים');
+  if(W.obs.some(o=>!o.ok&&!o.done&&(o.kind==='block'||o.kind==='knees')&&o.s-W.s<5))say('מוקדם מדי, הם לא שומעים');
   else say('אין פה אף אחד שחוסם. פשוט תעקוף');
 }
 document.addEventListener('keydown',e=>{
