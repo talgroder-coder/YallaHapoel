@@ -56,9 +56,8 @@
 .hub .btn-support { display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: 0 16px; border-radius: 14px; background: #e30613; color: #fff; font: 800 16px Heebo, system-ui, sans-serif; text-decoration: none; box-shadow: none; border: 0; width: auto; }
 .hub .btn-support:hover { background: #c10512; color: #fff; }
 .hub .btn-support svg, .hub-sugg-btn svg { flex: none; }
-.hub-sugg-btn { margin-top: 6px; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; border-radius: 14px; border: 2px dashed rgba(255,255,255,.28); background: none; color: #fff; text-align: start; font: inherit; cursor: pointer; }
-.hub-sugg-btn strong { display: block; font-size: 16px; font-weight: 800; }
-.hub-sugg-btn span { font-size: 13px; color: #9aa6bf; }
+.hub-sugg-btn { display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: 0 16px; border-radius: 14px; border: 0; background: #fff; color: #e30613; font: 900 16px Heebo, system-ui, sans-serif; text-align: start; cursor: pointer; }
+.hub-sugg-btn:hover { background: #ffe9ea; }
 .hub #share-btn { margin: 18px 0 0; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 999px; border: 0; background: #1FAF54; color: #fff; font: 900 17px Heebo, system-ui, sans-serif; cursor: pointer; }
 .hub #share-btn svg { width: 20px; height: 20px; }
 .hub .site-credit { margin: 16px 0 0; font-size: 13px; color: #7d89a3; text-align: center; }
@@ -93,7 +92,8 @@
   .hub-card.wide h3 { font-size: 30px; }
   .hub-card.wide p { font-size: 16px; }
   .hub-support { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .hub-support h2, .hub-sugg-btn { grid-column: 1 / -1; }
+  .hub-support h2 { grid-column: 1 / -1; }
+  .hub-sugg-btn { grid-column: 1 / -1; justify-self: center; min-width: 280px; }
   .hub #share-btn { width: auto; padding: 0 32px; margin-inline: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .hub-count i { animation: none; } }
