@@ -743,7 +743,7 @@ function scoreOf(f){
   return {s:clamp(Math.round(s),0,10),why};
 }
 function endButtons(v,title){
-  const link=/yallahapoel/.test(location.hostname)?location.origin+location.pathname:'https://claude.ai/artifact/G42Et22VqTEN8VNPuyAJUp';
+  const link=/yallahapoel/.test(location.hostname)?location.origin+location.pathname+'?src=true_friend_share':'https://claude.ai/artifact/G42Et22VqTEN8VNPuyAJUp';
   const t=`הבאתי לחבר׳ה בשער 5 ציון ${v.toFixed(1)} מתוך 10 ב״להביא לך משהו?״ (${title}). נראה אותך: ${link}`;
   return `<div class="endrow"><a class="cta share" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">שתף לחבר בוואטסאפ</a><button class="cta alt" id="share" data-t="${t.replace(/"/g,'&quot;')}">העתק</button></div><button class="cta ghost" id="finish">סיום</button>`;
 }
