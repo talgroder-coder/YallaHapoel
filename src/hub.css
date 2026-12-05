@@ -138,5 +138,4 @@ html[data-ab="b"] .hub-support h2 { font-size: 18px; margin: 0 2px 2px; }
   html[data-ab="b"] .hub-wrap { width: min(640px, 100%); }
   html[data-ab="b"] .hub-support { display: flex; }
 }
-.feed-body .lead { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .feed-body .pic img, .feed-body > .hub-card.wide .pic img { height: 160px; }
