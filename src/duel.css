@@ -38,3 +38,6 @@
 /* the home page button under "שחקו עכשיו" */
 .hub-main .hub-duel { min-height: 48px; margin-top: 2px; background: transparent; border: 2px solid #fff; color: #fff; font-size: 17px; }
 .hub-main .hub-duel:hover { background: rgba(255, 255, 255, .12); }
+/* "חדש: שחקו נגד חבר" on the main game's picture, like on the Derby Day and wheel cards */
+.hub-main .pic { position: relative; }
+.hub-main .pic .hub-chip { position: absolute; top: 10px; right: 10px; font-size: 12px; padding: 3px 10px; }
