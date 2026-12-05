@@ -16,7 +16,7 @@ export const STAGES = [
   { mode: 'quiz', q: 'tifo', distance: 0, guide: 'tifo' },
   { mode: 'quiz', q: 'titles', distance: 0, guide: 'titles' },
   { mode: 'quiz', q: 'scorer', distance: 0, guide: 'scorer' },
-  { pool: 'eu', mode: 'sky', distance: 0, guide: 'sky2' },
+  { pool: 'il', mode: 'walk', distance: 1000, guide: 'walk2' }, // another Ligat HaAl ground on foot (was a second European ground from above)
   { mode: 'quiz', q: 'squad', distance: 0, guide: 'squad' },
   { mode: 'quiz', q: 'europe', distance: 0, guide: 'europe' },
   { mode: 'speed', distance: 0, guide: 'speed' },

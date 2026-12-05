@@ -164,10 +164,10 @@ test('Yalla Hapoel: 10 mixed stages, never two of a kind in a row', async () => 
   const { QUESTIONS, SPEED } = await import('../src/data/questions.js');
   const { GUIDES } = await import('../src/data/guides.js');
   assert.equal(ROUNDS, 10);
-  assert.deepEqual(STAGES.map((x) => x.mode), ['quiz', 'walk', 'sky', 'quiz', 'quiz', 'quiz', 'sky', 'quiz', 'quiz', 'speed']);
+  assert.deepEqual(STAGES.map((x) => x.mode), ['quiz', 'walk', 'sky', 'quiz', 'quiz', 'quiz', 'walk', 'quiz', 'quiz', 'speed']);
   const { BANK } = await import('../src/data/bank.js');
   const kinds = STAGES.map((x) => x.q || x.mode);
-  assert.equal(new Set(kinds.filter((k) => k !== 'sky')).size, kinds.length - 2, 'every stage but the two sky stages is its own kind');
+  assert.equal(new Set(kinds.filter((k) => k !== 'walk')).size, kinds.length - 2, 'every stage but the two walk stages is its own kind');
   for (const st of STAGES) {
     assert.ok(GUIDES[st.guide], st.guide);
     if (st.mode === 'quiz') {
