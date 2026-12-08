@@ -141,7 +141,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireShare); else wireShare();
 
-  // the home page A/B test (index.html sets data-ab): the version rides on the visit, e.g. '/ ab:b'
-  var ab = location.pathname === '/' && document.documentElement.getAttribute('data-ab');
-  log('visit', page, null, location.pathname.slice(0, 30) + (ab ? ' ab:' + ab : ''));
+  log('visit', page, null, location.pathname.slice(0, 40));
 })();

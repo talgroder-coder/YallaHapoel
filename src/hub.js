@@ -29,9 +29,7 @@ async function loadCounts() {
     if (r.ok) showCounts(await r.json());
   } catch (e) { /* offline or not set up yet: the numbers already in the page stay */ }
 }
-// ---- A/B test: version b turns the games into a feed, one game open and the others as bars ----
-// (the version is picked in index.html before the page draws; analytics.js adds it to the home visit: '/ ab:a' or '/ ab:b')
-const AB = document.documentElement.getAttribute('data-ab') === 'b' ? 'b' : 'a';
+// ---- the home page is a feed: the cards in the markup become one open game and the others as bars ----
 function buildFeed() {
   const wrap = $('.hub-wrap'), support = $('.hub-support');
   if (!wrap || !support) return;
@@ -65,8 +63,7 @@ function buildFeed() {
   wrap.insertBefore(feed, support);
   open(0);
 }
-if (AB === 'b') buildFeed();
-track('ab_view', { variant: AB.toUpperCase() }); // Google Analytics only
+buildFeed();
 
 loadCounts();
 
