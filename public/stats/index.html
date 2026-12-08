@@ -52,6 +52,18 @@ td small{color:var(--mute);font-weight:500}
 .chart i.s{background:var(--red)}
 .axis{display:flex;justify-content:space-between;color:var(--mute);font-size:11px;margin-top:4px}
 .legend{color:var(--mute);font-size:12px}
+.lvlist{display:flex;flex-direction:column;gap:8px}
+.lvrow{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:inherit;font:inherit;text-align:start;cursor:pointer}
+.lvrow:hover,.lvrow[aria-pressed=true]{border-color:#e30613;background:rgba(227,6,19,.08)}
+.lvrow .dot{width:9px;height:9px;border-radius:50%;background:#ff3b45;flex:none;animation:pulse 1.4s infinite}
+.lvrow .g{font-size:12px;color:var(--mute);min-width:92px}.lvrow .who{flex:1;font-weight:700}.lvrow .sc{font-variant-numeric:tabular-nums;font-size:13px;color:var(--mute)}
+.lvview{margin-top:12px;padding:12px;border-radius:12px;background:rgba(255,255,255,.04)}
+.lvview h3{margin:0 0 8px;font-size:15px}
+.lane{display:grid;grid-template-columns:110px 1fr auto;gap:4px 10px;align-items:center;margin:8px 0;font-size:13px}
+.lane .tr{height:10px;border-radius:10px;background:var(--line);overflow:hidden}.lane .tr i{display:block;height:100%;background:#e30613;border-radius:10px;transition:width .6s}
+.lane b{font-variant-numeric:tabular-nums}.lane small{grid-column:2/-1;color:var(--mute)}
+.board{font:700 18px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.18em;direction:rtl;word-break:break-word;margin:4px 0}
+.lvgo{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#e30613;color:#fff;font-weight:800;text-decoration:none}
 .legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
 .feed{max-height:330px;overflow:auto;font-size:13px}
 .feed div{display:grid;grid-template-columns:62px 80px minmax(0,1fr);gap:8px;padding:4px 0;border-top:1px solid var(--line)}
@@ -90,11 +102,6 @@ td small{color:var(--mute);font-weight:500}
 .hero .hv{font-size:84px;font-weight:900;line-height:1;margin:4px 0 2px;font-variant-numeric:tabular-nums}
 .hero .hs{color:var(--soft);font-size:13.5px}
 .lg{display:flex;flex-direction:column;gap:6px;margin-top:12px}
-.hero.h2h{background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(227,6,19,.10));border-color:rgba(255,255,255,.35)}
-.hero.h2h .hl i{background:#fff;animation:none}
-.h2h .pp{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;font-size:14px;align-items:baseline}
-.h2h .pp b{font-size:20px;font-variant-numeric:tabular-nums;text-align:left}
-.h2h .pp small{color:var(--mute);font-variant-numeric:tabular-nums;text-align:left}
 /* desktop: the big number on one side, the games list next to it at phone width (names close to their numbers) */
 @media(min-width:760px){
   .hero{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,460px);column-gap:40px;align-items:center}
@@ -156,11 +163,10 @@ details.more>summary::after{content:" ▾"}details.more[open]>summary::after{con
     <div class="hs" id="ovLiveSub">people on the site in the last 5 minutes</div>
     <div class="lg" id="ovLiveGames"></div>
   </section>
-  <section class="hero h2h">
-    <div class="hl"><i></i>Played head-to-head · all games</div>
-    <div class="hv" id="h2hPeople">–</div>
-    <div class="hs" id="h2hSub">people who played against a friend, since the first duel</div>
-    <div class="lg pp" id="h2hGames"></div>
+  <section class="card live1v1" id="lv">
+    <h2>Live 1v1 <span>head-to-head games happening now · updates every few seconds</span></h2>
+    <div id="lvList" class="lvlist"><div class="legend">Looking…</div></div>
+    <div id="lvView" class="lvview" hidden></div>
   </section>
   <div class="grid ov4" id="ovKpis"></div>
   <section class="card ovc"><h2>Who played what <span id="ovPeriod1">today</span></h2><table class="gt" id="ovGames"></table></section>
@@ -425,22 +431,68 @@ details.more>summary::after{content:" ▾"}details.more[open]>summary::after{con
     $('upd').textContent = 'Updates every 15 seconds · last update ' + new Date().toLocaleTimeString('en-GB', {timeZone: 'Asia/Jerusalem'}) + ' (Israel time)';
   }
 
-  // head-to-head across all games: its own call, so the page works even before supabase/duel_people.sql is run
-  function h2h() {
-    fetch(SB + '/rest/v1/rpc/duel_people', {method: 'POST', headers: {apikey: KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({code: code, days: days})})
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (d) {
-        var when = days === 1 ? 'today' : 'in the last ' + days + ' days';
-        $('h2hPeople').textContent = n(d.people);
-        $('h2hSub').textContent = 'people played against a friend since ' + (d.first ? new Date(d.first).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', timeZone: 'Asia/Jerusalem'}) : 'the start') + ' · ' + n(d.people_period) + ' ' + when + ' · ' + n(d.duels) + ' duels';
-        var B = d.by_game || {}, NAMES = [['acharaich', 'אחרייך הפועל'], ['derby', 'Derby Day'], ['wheel', 'גלגל המזל נאחס']];
-        $('h2hGames').innerHTML = NAMES.map(function (g) { var x = B[g[0]] || {}; return '<span>' + g[1] + '</span><b>' + n(x.people || 0) + '</b><small>' + n(x.duels || 0) + ' duels</small>'; }).join('');
-      })
-      .catch(function () { $('h2hSub').textContent = 'not available yet: supabase/duel_people.sql needs to be run once in Supabase'; });
+  // ---- Live 1v1: rooms where a friend joined and someone was seen in the last 10 minutes (supabase/live_duels.sql) ----
+  var LV_NAMES = {derby: 'Derby Day', acharaich: 'אחרייך הפועל', wheel: 'גלגל המזל נאחס'};
+  var LV_STAGES = ['מה קרה קודם?', 'הליכה למגרש', 'מגרש אירופי מלמעלה', 'זהה את התפאורה', 'הבאנו תואר', 'מי כבש?', 'עוד מגרש', 'מי לא היה בסגל?', 'הלילות האירופיים', 'סיבוב מהיר'];
+  var lvOpen = null, lvViewT = 0, lvListT = 0;
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  function rpcPub(fn, args) { return fetch(SB + '/rest/v1/rpc/' + fn, {method: 'POST', headers: {apikey: KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(args)}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  function liveList() {
+    clearTimeout(lvListT); lvListT = setTimeout(liveList, 5000);
+    if (document.hidden) return;
+    rpcPub('live_duels', {code: code}).then(function (rows) {
+      if (!rows.length) { $('lvList').innerHTML = '<div class="legend">No one is playing head-to-head right now.</div>'; if (lvOpen) closeView(); return; }
+      $('lvList').innerHTML = rows.map(function (r) {
+        var st = r.state === 'done' ? 'finished' : 'round ' + r.round;
+        return '<button type="button" class="lvrow" data-g="' + esc(r.game) + '" data-c="' + esc(r.code) + '" aria-pressed="' + (!!lvOpen && lvOpen.code === r.code && lvOpen.game === r.game) + '">' +
+          (r.state === 'done' ? '<span class="dot" style="background:#5c6780;animation:none"></span>' : '<span class="dot"></span>') +
+          '<span class="g">' + esc(LV_NAMES[r.game] || r.game) + '</span><span class="who">' + esc(r.host) + ' · ' + esc(r.guest) + '</span><span class="sc">' + st + '</span></button>';
+      }).join('');
+      $('lvList').querySelectorAll('.lvrow').forEach(function (b) { b.addEventListener('click', function () { openView(b.dataset.g, b.dataset.c); }); });
+    }).catch(function () { $('lvList').innerHTML = '<div class="legend">Not available yet.</div>'; });
+  }
+  function closeView() { lvOpen = null; clearTimeout(lvViewT); $('lvView').hidden = true; }
+  function openView(g, c) {
+    if (lvOpen && lvOpen.code === c && lvOpen.game === g) { closeView(); liveList(); return; }
+    lvOpen = {game: g, code: c}; $('lvView').hidden = false;
+    $('lvList').querySelectorAll('.lvrow').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === c && b.dataset.g === g)); });
+    if (g === 'derby') {
+      clearTimeout(lvViewT);
+      $('lvView').innerHTML = '<h3>Derby Day · ' + esc(c) + '</h3><p class="legend" style="margin:0 0 10px">The game itself, live, as the other player sees it. Opens in a new tab; watching changes nothing in the game.</p>' +
+        '<a class="lvgo" target="_blank" rel="noopener" href="../derby-day/?watch=' + encodeURIComponent(c) + '">Watch live</a>';
+      return;
+    }
+    viewTick();
+  }
+  function lane(name, done, steps, score, extra) {
+    return '<div class="lane"><span>' + esc(name) + '</span><span class="tr"><i style="width:' + Math.min(100, done / steps * 100) + '%"></i></span><b>' + n(score || 0) + '</b>' + (extra ? '<small>' + extra + '</small>' : '') + '</div>';
+  }
+  function viewTick() {
+    clearTimeout(lvViewT); if (!lvOpen) return;
+    lvViewT = setTimeout(viewTick, 1500);
+    var o = lvOpen;
+    rpcPub('duel_state', {p_code: o.code}).then(function (v) {
+      if (!lvOpen || lvOpen !== o || !v) return;
+      var steps = v.steps || 10;
+      var html = '<h3>' + esc(LV_NAMES[o.game] || o.game) + ' · ' + esc(v.host) + ' ' + (v.host_wins || 0) + '–' + (v.guest_wins || 0) + ' ' + esc(v.guest) + (v.state === 'done' ? ' · finished' : ' · round ' + v.round) + '</h3>';
+      ['host', 'guest'].forEach(function (r) {
+        var L = v[r + '_live'] || {}, name = v[r] || r, idle = v[r + '_idle'];
+        var away = idle != null && idle > 45 ? ' · <span style="color:#ff8a8f">not seen for ' + idle + 's</span>' : '';
+        if (o.game === 'wheel') {
+          var done = (L.r || []).filter(function (x) { return x; }).length;
+          html += lane(name, done, steps, L.s != null ? L.s : v[r + '_score'], (L.i ? 'stage ' + L.i + '/' + steps + ' · ' + esc(L.c || '') + ' · strikes ' + (L.k || 0) : 'waiting') + away);
+          if (L.b) html += '<div class="board">' + esc(L.b) + '</div>' + (L.m ? '<div class="legend">' + esc(L.m) + '</div>' : '');
+        } else {
+          var t = L.t || [], k = t.length, sc = k ? t[k - 1] : 0, right = (L.c || [])[k - 1] || 0;
+          html += lane(name, k, steps, sc, (k >= steps ? 'finished all ' + steps + ' stages' : 'now on stage ' + (k + 1) + ': ' + (LV_STAGES[k] || '')) + ' · ' + right + ' right' + away);
+        }
+      });
+      $('lvView').innerHTML = html;
+    }).catch(function () {});
   }
   async function tick() {
     clearTimeout(timer);
-    h2h();
+    if (!lvListT) liveList();
     try { render(await fetchStats()); }
     catch (e) {
       if (e.message === 'code') { try { localStorage.removeItem('yhStatsCode'); } catch (err) {} $('app').hidden = true; $('gate').hidden = false; $('gateErr').textContent = 'That code did not work.'; return; }

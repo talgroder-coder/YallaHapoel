@@ -193,7 +193,7 @@ kbd{background:rgba(255,255,255,.12);border-radius:6px;padding:1px 7px;font-fami
   <div id="hint"></div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="duelBar" hidden><span><b id="dbOpN">החבר</b> <strong id="dbOp">0</strong></span><i>נגד</i><span>אתה <strong id="dbMe">0</strong></span><em id="dbGoal"></em></div>
+<div id="duelBar" hidden><span><b id="dbOpN">החבר</b> <strong id="dbOp">0</strong></span><i>נגד</i><span><b id="dbMeN">אתה</b> <strong id="dbMe">0</strong></span><em id="dbGoal"></em></div>
 <div id="watchBar" hidden><span class="live"><i></i>בלייב</span><b id="wName">משחק</b><button type="button" id="wNudge">תזרז אותו</button><button type="button" id="wLeft" hidden>הוא נעלם? ניצחון טכני</button></div>
 
 <div id="duelOv" class="screen" hidden>
@@ -1455,7 +1455,8 @@ const DUEL = (() => {
   let me = null, S = null, poller = null, turn = -1, playing = false, watching = false, waitT = null;
   let seq = 0, out = [], sendT = 0, capT = 0, t0 = 0, nudgeSeen = 0, nudgeAt = 0, lastSent = -1;
   let buf = [], seen = -1, pt = null, evDone = 0, ghostTurn = -1;
-  const other = () => (me.role === 'host' ? 'guest' : 'host');
+  const SPEC = () => !!me && me.role === 'spec';      // ?watch=CODE from the stats page: watches both players, changes nothing
+  const other = () => (SPEC() ? ((S && S.active) || 'host') : me.role === 'host' ? 'guest' : 'host');
   const nameOf = r => (S && S[r]) || (r === me.role ? 'אתה' : 'החבר');
   const opName = () => nameOf(other());
   const res = r => (S && S[r + '_res']) || [];
@@ -1498,6 +1499,12 @@ const DUEL = (() => {
   // ---- the room's state, every poll ----
   function update(v) {
     S = v;
+    if (SPEC() && v.state !== 'playing') {
+      stopPlay(); clearTimeout(waitT); view('turn'); $('dtSum').hidden = false; specScore();
+      $('dtK').textContent = 'צפייה · Derby Day ראש בראש'; $('dtHow').textContent = ''; $('dtGo').textContent = '';
+      $('dtT').textContent = v.state === 'waiting' ? 'מחכים שהחבר יצטרף' : v.forfeit ? `${S[v.forfeit]} יצא מהמשחק` : 'המשחק נגמר';
+      $('dtM').textContent = v.state === 'done' ? `${S.host} ${won('host')} · ${S.guest} ${won('guest')}` : ''; return;
+    }
     if (v.state === 'waiting') { if (me.role === 'host') { $('dCode').textContent = me.code; view('room'); } return; }
     if (v.state === 'done') { stopPlay(); final(); return; }
     // nudges from the watcher while I play
@@ -1507,6 +1514,14 @@ const DUEL = (() => {
     if (watching) feed(v.live || []);
     if (watching) $('wLeft').hidden = !(v[other() + '_idle'] > 60);
     if (!playing && !watching && !$('duelOv').hidden) betweenText();
+    if (SPEC()) { $('wNudge').hidden = true; $('wLeft').hidden = true; }
+  }
+  // a spectator's scoreboard: the two players by name
+  function specScore() {
+    $('dtMe').textContent = S.host; $('dtMs').textContent = won('host');
+    $('dtOp').textContent = S.guest || ''; $('dtOs').textContent = won('guest');
+    const g = roundOf(Math.max(0, S.turn)), h = res('host')[g], q = res('guest')[g];
+    $('dtLead').textContent = h || q ? `בסיבוב הזה: ${[h ? S.host + ' ' + nf(h.s) : '', q ? S.guest + ' ' + nf(q.s) : ''].filter(Boolean).join(' · ')}` : '';
   }
 
   // ---- between turns: who's next, the score so far, a countdown ----
@@ -1521,7 +1536,7 @@ const DUEL = (() => {
     $('dtM').textContent = `סיבוב ${g + 1} מתוך 3`;
     $('dtHow').textContent = mine
       ? (half ? `${opName()} עשה ${nf((res(other())[g] || {}).s)}. המשחק המלא, עד שנתפסים או בורחים. צריך לעבור אותו.` : 'המשחק המלא: כל המשימות, עד שנתפסים או בורחים. החבר צופה בך בלייב.')
-      : 'צופים בו בלייב. אפשר להציק לו עם "תזרז אותו".';
+      : SPEC() ? 'צופים בלייב. הצפייה לא משנה כלום במשחק.' : 'צופים בו בלייב. אפשר להציק לו עם "תזרז אותו".';
     betweenText(); view('turn');
     const go = () => {
       const left = S && S.turn === turn && S.turn_in_ms != null ? S.turn_in_ms - (Date.now() - S._at) : 0;
@@ -1533,6 +1548,7 @@ const DUEL = (() => {
   }
   function betweenText() {
     if (!S || !me) return;
+    if (SPEC()) { specScore(); return; }
     const a = won(me.role), b = won(other()), g = roundOf(Math.max(0, S.turn));
     $('dtMe').textContent = nameOf(me.role); $('dtMs').textContent = a;
     $('dtOp').textContent = opName(); $('dtOs').textContent = b;
@@ -1550,6 +1566,7 @@ const DUEL = (() => {
   function barText() {
     if (!S || !me) return;
     const g = roundOf(Math.max(0, S.turn)), o = res(other())[g];
+    if (SPEC()) { $('dbOpN').textContent = S.host; $('dbOp').textContent = won('host'); $('dbMeN').textContent = S.guest || ''; $('dbMe').textContent = won('guest'); $('dbGoal').textContent = `סיבוב ${g + 1}/3`; return; }
     $('dbMe').textContent = won(me.role); $('dbOp').textContent = won(other()); $('dbOpN').textContent = opName();
     $('dbGoal').textContent = o && S.turn % 2 ? `צריך לעבור ${nf(o.s)}` : `סיבוב ${g + 1}/3`;
   }
@@ -1742,7 +1759,12 @@ const DUEL = (() => {
   document.querySelectorAll('[data-dclose]').forEach(b => b.addEventListener('click', () => { if (!me) { close(); $('menu').hidden = false; } }));
   // a link with ?c=CODE: back into my room after a refresh, or join a friend's
   const code = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
-  if (on && code) {
+  const watchCode = (new URLSearchParams(location.search).get('watch') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+  if (on && watchCode) {
+    me = {code: watchCode, token: null, role: 'spec'};
+    $('menu').hidden = true; view('turn'); $('dtT').textContent = 'מתחברים לשידור…'; $('dtSum').hidden = true; $('dtM').textContent = ''; $('dtHow').textContent = ''; $('dtGo').textContent = '';
+    startPolling();
+  } else if (on && code) {
     const mine = ls('derbyDuel:' + code);
     $('menu').hidden = true;
     if (mine && mine.token) { me = mine; startPolling(); view('turn'); $('dtT').textContent = 'חוזרים לחדר…'; $('dtSum').hidden = true; $('dtM').textContent = ''; $('dtHow').textContent = ''; $('dtGo').textContent = ''; }
